@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script src="desk-check.js" defer></script>
+<script src="ai.js?v=3" defer></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Studio">
@@ -96,10 +97,6 @@
   .tabs .sep{flex:none;width:10px;border-right:1px solid var(--g-line)}
 
   /* ---- Letterboxd (cố định bên trái) ---- */
-  .lb-head{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;gap:8px;padding:7px 12px;background:#000;border-bottom:1px dashed var(--g-line);font:12px/1.4 var(--mono);color:var(--g-mid)}
-  .lb-head .live{color:var(--g)}
-  .lb-head span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lb-head .live{flex:1}
   .lb-list{list-style:none}
   .lb-item{display:flex;gap:12px;width:100%;padding:10px 12px;text-align:left;border-bottom:1px solid #0b2a14}
   .lb-item:hover,.lb-item:focus-visible{background:var(--g-bg);outline:none}
@@ -437,13 +434,9 @@
   .rd-del{flex:none;margin-top:5px;padding:0 2px;background:none;border:0;font:10.5px/1.4 var(--mono);color:var(--g-dim);letter-spacing:.04em;cursor:pointer;opacity:.7}
   .rd-del:hover,.rd-del:focus-visible{color:var(--amber);opacity:1;outline:none;text-decoration:underline}
   .td-reads .s.nt{white-space:pre-wrap;color:var(--g-hi);opacity:.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  /* ---- Instagram: cửa sổ mở từ biểu tượng ---- */
+  /* ---- cửa sổ app ---- */
   .app{position:absolute;left:calc(clamp(290px,25vw,380px) + 32px);top:14px;right:calc(clamp(320px,28vw,430px) + 46px);bottom:calc(var(--bar) + 12px);min-width:300px;min-height:220px;z-index:20}
-  .ig{display:flex;flex-direction:column;height:100%}
-  .ig .frame{flex:1;min-height:0;background:#fff}
   #w-poolsuite{right:18px}
-  .ig-out{margin-left:auto;align-self:center;padding:0 10px;font:12px/1 var(--mono);color:var(--g-mid);white-space:nowrap}
-  .ig .frame iframe{display:block;width:100%;height:100%;border:0}
 
   /* thanh tác vụ */
   /* thanh dưới: cả thanh (kể cả START) cuộn ngang được — kéo chuột, lăn chuột hoặc vuốt */
@@ -638,28 +631,20 @@
     <div class="wb rd" id="rdBody"></div>
   </section>
 
-  <!-- Instagram -->
-  <section class="win app drag" id="w-instagram" data-app="instagram" aria-label="Instagram" hidden>
-    <div class="tb"><span class="t">instagram</span><button type="button" data-act="close" aria-label="Ẩn Instagram">_</button></div>
-    <div class="wb ig">
-      <div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-ig="_haanvie_">@_haanvie_</button><button type="button" role="tab" aria-selected="false" data-ig="anrevy_">@anrevy_</button><a class="ig-out" id="igOut" href="https://www.instagram.com/_haanvie_/" target="_blank" rel="noopener" title="Nếu khung không hiện, mở Instagram ở thẻ mới">mở instagram ↗</a></div>
-      <div class="frame"><iframe id="igFrame" title="Instagram" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-    </div>
-  </section>
-
   <footer class="taskbar">
     <button class="start" id="start" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">≡ START</button>
+    <a class="start hoc-go" href="./hoc/" title="Phòng học tiếng Trung + TOEIC" style="display:inline-flex;align-items:center;text-decoration:none;background:#000;color:var(--g)">学 HỌC</a>
     <div class="tasks" id="tasks"></div>
     <span class="clock" id="clock"></span>
   </footer>
   <div class="menu" id="menu" role="menu" hidden>
     <p>vy@studio · anrevy house</p>
-    <button type="button" role="menuitem" data-app="today">☀ hôm nay · bài đọc · ghi chép</button>
+    <a role="menuitem" href="./hoc/">学 Study</a>
+    <button type="button" role="menuitem" data-app="today">☀ Today</button>
     <button type="button" role="menuitem" data-app="spotify">♪ spotify</button>
     <button type="button" role="menuitem" data-app="music">◎ new music</button>
     <button type="button" role="menuitem" data-app="letterboxd">▣ letterboxd</button>
     <button type="button" role="menuitem" data-app="lastfm">▮ last.fm</button>
-    <button type="button" role="menuitem" data-app="instagram">◫ instagram</button>
     <a role="menuitem" href="https://streamimdb.ru/" target="_blank" rel="noopener noreferrer">▶ imdb ↗</a>
     <p>♫ web nhạc</p>
     <button type="button" role="menuitem" data-app="plaza">▤ plaza.one · radio</button>
@@ -670,6 +655,7 @@
     <a role="menuitem" href="https://pitchfork.com/" target="_blank" rel="noopener">☰ pitchfork ↗</a>
     <a role="menuitem" href="https://www.pastemagazine.com/music" target="_blank" rel="noopener">☰ paste music ↗</a>
     <a role="menuitem" href="https://musicboard.app/albums?order_by=new" target="_blank" rel="noopener">☰ musicboard · album mới ↗</a>
+    <a role="menuitem" href="https://www.albumoftheyear.org/" target="_blank" rel="noopener">☰ aoty · album of the year ↗</a>
     <p>✎ ghi chú</p>
     <a role="menuitem" href="https://keep.google.com/u/0/#home" target="_blank" rel="noopener">✎ google keep ↗</a>
     <a role="menuitem" href="https://app.standardnotes.com/" target="_blank" rel="noopener">✎ standard notes ↗</a>
@@ -704,7 +690,6 @@
   const LASTFM_USER = 'Anrevy';
   const LASTFM_KEY = '';                                   // API key Last.fm (không bắt buộc — có key thì hiện thêm danh sách bài vừa nghe)
   const LASTFM_POLL = 15000;                               // cập nhật bài đang nghe mỗi 15 giây
-  const IG_USERS = ['_haanvie_', 'anrevy_'];
   const IMDB = 'https://streamimdb.ru/';
   const SITES = {
     npr: ['npr music', 'https://www.npr.org/music/'],
@@ -724,6 +709,7 @@
     set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
     del(k){ try { localStorage.removeItem(k); } catch (e) {} },
   };
+  try { Object.keys(localStorage).filter(k => k.startsWith('tn-') || k.startsWith('red-')).forEach(k => localStorage.removeItem(k)); } catch (e) {}   // dọn khoá cũ không còn dùng
   const ph = cls => `<span class="ph ${cls || ''}" aria-hidden="true"></span>`;
   function ago(iso){
     const t = typeof iso === 'number' ? iso : Date.parse(iso); if (!t) return '';
@@ -772,8 +758,8 @@
   /* ---------- 3. cửa sổ, thanh tác vụ, menu ---------- */
   let z = 10;
   const wins = {}, tasks = $('#tasks');
-  ['plaza', 'letterboxd', 'music', 'spotify', 'lastfm', 'instagram', 'poolsuite', 'today', 'reader'].forEach(a => { wins[a] = $('#w-' + a); });
-  const NAMES = { plaza: 'plaza', spotify: 'spotify', music: 'new music', letterboxd: 'letterboxd', lastfm: 'last.fm', instagram: 'instagram', today: '☀ hôm nay', reader: '▤ đọc' };
+  ['plaza', 'letterboxd', 'music', 'spotify', 'lastfm', 'poolsuite', 'today', 'reader'].forEach(a => { wins[a] = $('#w-' + a); });
+  const NAMES = { plaza: 'plaza', spotify: 'spotify', music: 'new music', letterboxd: 'letterboxd', lastfm: 'last.fm', today: '☀ hôm nay', reader: '▤ đọc' };
   function front(w){
     Object.values(wins).forEach(x => x.classList.remove('front'));
     w.classList.add('front'); w.style.zIndex = ++z;
@@ -801,8 +787,7 @@
     w.hidden = false; taskBtn(app).classList.remove('min'); front(w);
     if (HID.delete(app)) saveHid();
     updBare();
-    if (app === 'instagram'){ igShow(igCur); document.querySelectorAll('.icon[data-app="instagram"]').forEach(i => i.classList.add('on')); }
-    else if (app === 'spotify'){ if (narrow()) setBig(true); else $('#spQ').focus({ preventScroll: true }); }
+    if (app === 'spotify'){ if (narrow()) setBig(true); else $('#spQ').focus({ preventScroll: true }); }
     else if (narrow()) w.scrollIntoView({ block: 'start' });
     if (app === 'lastfm') lfPoll();
     if (app === 'today') tdRender();
@@ -825,8 +810,6 @@
   function closeApp(app){
     const w = wins[app]; w.hidden = true;
     const b = tasks.querySelector(`[data-app="${app}"]`); if (b) b.remove();
-    if (app === 'instagram') $('#igFrame').removeAttribute('src');
-    document.querySelectorAll(`.icon[data-app="${app}"]`).forEach(i => i.classList.remove('on'));
   }
   document.querySelectorAll('.menu [data-app]').forEach(el => el.addEventListener('click', () => openApp(el.dataset.app)));
   $('#poolBtn').addEventListener('click', openPool);
@@ -837,7 +820,7 @@
     w.addEventListener('pointerdown', () => { if (!w.classList.contains('front')) front(w); });
     w.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); if (b.dataset.act === 'hide') hideApp(app); else closeApp(app); }));
   });
-  // kéo cửa sổ Instagram (máy tính)
+  // kéo cửa sổ (máy tính)
   document.querySelectorAll('.win.drag').forEach(w => {
     const bar = w.querySelector('.tb');
     bar.addEventListener('pointerdown', e => {
@@ -2168,28 +2151,16 @@
     if (TD.tab === 'today' && revealed().length !== TD.shown) tdRender();
   }, 30000);
 
-  /* ================= INSTAGRAM ================= */
-  let igCur = IG_USERS[0];
-  function igShow(u){
-    igCur = u;
-    document.querySelectorAll('[data-ig]').forEach(b => b.setAttribute('aria-selected', b.dataset.ig === u));
-    const f = $('#igFrame'), src = `https://www.instagram.com/${u}/embed/`;
-    if (f.getAttribute('src') !== src) f.src = src;
-    f.title = 'Instagram @' + u;
-    $('#igOut').href = `https://www.instagram.com/${u}/`;
-  }
-  document.querySelectorAll('[data-ig]').forEach(b => b.addEventListener('click', () => igShow(b.dataset.ig)));
-
   /* ================= MỞ STUDIO ================= */
   let opened = false;
   async function openDesk(){
     if (opened) return; opened = true;
     $('#desk').hidden = false; document.body.classList.remove('locked');
     ['today', 'plaza', 'spotify', 'music', 'letterboxd', 'lastfm'].forEach(taskBtn);
-    openApp('today'); tdLoad();                      // thẻ Hôm nay hiện ngay khi mở Studio
+    openApp('today'); tdLoad();        // thẻ Hôm nay hiện ngay khi mở Studio
     $('#plFrame').src = 'https://plaza.one/';
     if (!narrow()) front(wins.today);
-    HID.forEach(app => { if (wins[app] && app !== 'instagram'){ wins[app].hidden = true; taskBtn(app).classList.add('min'); } });
+    HID.forEach(app => { if (wins[app]){ wins[app].hidden = true; taskBtn(app).classList.add('min'); } });
     updBare();
     renderChips(); spFoot();
     await spReturn();
