@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f2ec">
+<title>Phòng học · Studio</title>
+<link rel="icon" href="../icons/favicon.ico" sizes="any">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="gate" id="gate" hidden>
+  <div class="box">
+    <div class="brand"><div class="seal">学</div></div>
+    <b>Nhập mã Studio để vào phòng học</b>
+    <input id="gateIn" type="password" inputmode="numeric" autocomplete="off" aria-label="Mã Studio">
+    <small style="color:var(--ink-3)">Mã giống mã mở Studio.</small>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <aside class="side">
+    <div class="brand"><div class="seal">学</div><div><b>Phòng học</b><small>Tiếng Trung · TOEIC</small></div></div>
+    <nav class="nav" id="nav">
+      <a href="#/" data-r="home"><span class="ic sky">今</span>Hôm nay</a>
+      <a href="#/on" data-r="on"><span class="ic lilac">习</span>Ôn thẻ</a>
+      <a href="#/chu" data-r="chu"><span class="ic peach">字</span>Chữ Hán</a>
+      <a href="#/cau" data-r="cau"><span class="ic mint">句</span>Ngữ pháp &amp; câu</a>
+      <a href="#/noi" data-r="noi"><span class="ic rose">说</span>Nghe &amp; nói</a>
+      <a href="#/toeic" data-r="toeic"><span class="ic butter" style="font-family:var(--sans);font-size:12px">EN</span>TOEIC</a>
+      <div class="sep"></div>
+      <a href="#/lo-trinh" data-r="lo-trinh"><span class="ic sky">路</span>Lộ trình</a>
+      <a href="#/so" data-r="so"><span class="ic lilac">记</span>Sổ tay &amp; lỗi</a>
+    </nav>
+    <div class="foot">
+      <a href="../">← Về Studio</a>
+      <div style="margin-top:6px">Phím tắt: <span class="kbd">⌘K</span> tìm · <span class="kbd">G</span> rồi <span class="kbd">O</span> ôn thẻ</div>
+    </div>
+  </aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+
+<div class="dock" id="dock" aria-label="Công cụ nhanh">
+  <button class="sky" data-act="search" title="Tìm nhanh (⌘K)">搜</button>
+  <button class="lilac" data-act="review" title="Ôn thẻ đến hạn">习</button>
+  <button class="peach" data-act="chars" title="Chữ Hán">字</button>
+  <button class="mint" data-act="sent" title="Luyện câu">句</button>
+  <button class="rose" data-act="speak" title="Nghe & nói">说</button>
+  <button class="butter" data-act="note" title="Ghi chép nhanh">记</button>
+  <span class="div"></span>
+  <button class="play" data-act="five" title="Chế độ 5 phút">5′</button>
+</div>
+<div class="timer" id="timer" hidden></div>
+<div id="layer"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js" defer></script>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
