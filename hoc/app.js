@@ -72,7 +72,9 @@ function rubyHTML(toks, showPy = true){
 const inkSentence = toks => toks.map(k => esc(k.t)).join('');
 const exampleFor = w => D.sentences.find(s => s.l >= w.l && s.toks.some(k => k.t === w.h)) || D.sentences.find(s => s.zh.includes(w.h));
 const stripPunct = s => s.replace(/[\s，。！？、,.!?：:；;“”"'…—-]/g, '');
-const noTone = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ü/g, 'v').toLowerCase();
+const noTone = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ü/g, 'v').replace(/[đĐ]/g, 'd').toLowerCase();
+const viHit = (text, q) => noTone(text).includes(q);
+const hvHit = (hv, q) => noTone(hv).split(/[\s|,]+/).includes(q);
 
 /* ===================== giọng đọc ===================== */
 let voices = [];
@@ -92,7 +94,7 @@ function speak(text, lang = 'zh-CN', rate = 0.85){
 let toastT = 0;
 function toast(msg, ms = 3200){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms); }
 async function copyText(t){ try { await navigator.clipboard.writeText(t); return true; } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (er) {} a.remove(); return ok; } }
-async function toClaude(text){ const ok = await copyText(text); window.open('https://claude.ai/new', '_blank', 'noopener'); toast(ok ? 'Đã chép bài làm. Dán (⌘V) vào khung chat Claude vừa mở.' : 'Không chép tự động được — hãy bôi đen và chép tay.', 5200); }
+async function toClaude(text){ const ok = await copyText(text); window.open('https://claude.ai/new', '_blank', 'noopener'); toast(ok ? 'Đã chép bài làm. Dán (Ctrl+V) vào khung chat Claude vừa mở.' : 'Không chép tự động được — hãy bôi đen và chép tay.', 5200); }
 function beep(){ try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .18, .36].forEach(t => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.12, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t + .16); o.start(a.currentTime + t); o.stop(a.currentTime + t + .17); }); } catch (e) {} }
 function closeLayer(){ $('#layer').innerHTML = ''; layerKeys = null; }
 let layerKeys = null;
@@ -192,7 +194,10 @@ function streak(){
   }
   return n;
 }
-function topHTML(){
+const focus = () => S.settings.focus || ([2, 4].includes(new Date().getDay()) ? 'en' : 'zh');
+function monthXP(){ const m = TODAY().slice(0, 7); return Object.entries(S.log).filter(([d]) => d.startsWith(m)).reduce((a, [, g]) => a + (g.xp || 0), 0); }
+function nextTaskHref(){ const p = buildPlan(); const t = p.find(x => !x.ok && x.href); return t ? t.href : '#/on'; }
+function topHTML(full){
   const now = new Date(); const g = day();
   const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
   let week = '';
@@ -200,27 +205,44 @@ function topHTML(){
     const d = new Date(monday); d.setDate(monday.getDate() + i); const ds = dstr(d);
     const lg = S.log[ds]; const done = lg && lg.stamp; const isT = ds === TODAY();
     const off = !schedOn(ds).length;
-    week += `<i class="${done ? 'done' : ''} ${isT ? 'today' : ''} ${off && !done ? 'off' : ''}" title="${WDL[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}">${done ? '到' : WD[d.getDay()]}</i>`;
+    week += `<span class="${done ? 'done' : ''} ${isT ? 'today' : ''} ${off && !done && !isT ? 'off' : ''}" title="${WDL[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}">${WD[d.getDay()]}<i>${done ? '到' : d.getDate()}</i></span>`;
   }
-  return `<div class="top">
-    <span class="date">${WDL[now.getDay()]}, ${now.getDate()}/${now.getMonth() + 1}</span>
-    <span class="chip" title="Chuỗi ngày học liên tiếp"><span class="flame">●</span>${streak()} ngày</span>
-    <div class="week" aria-label="Tuần này">${week}</div>
-    <span class="grow"></span>
-    <span class="chip" title="Điểm hôm nay / mục tiêu">${g.xp}/${S.settings.goal} XP</span>
-    <button class="stamp ${g.stamp ? 'done' : ''}" id="stampBtn" ${g.stamp ? 'disabled' : ''}><span class="s">到</span>${g.stamp ? 'Đã điểm danh' : 'Điểm danh'}</button>
-  </div>`;
+  const pct = Math.min(1, g.xp / S.settings.goal); const R = 27, L = 2 * Math.PI * R;
+  const bar1 = `<div class="bar1">
+      <div class="datebox">${WDL[now.getDay()]}<br>${pad(now.getDate())}/${pad(now.getMonth() + 1)}</div>
+      <div class="fire" title="Chuỗi ngày học liên tiếp"><span class="fl">火</span><span class="n">${streak()}<small>ngày lửa</small></span><div class="wk">${week}</div></div>
+      <span class="grow"></span>
+      <div class="xp" title="Điểm hôm nay / mục tiêu ${S.settings.goal}"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${R}" fill="none" stroke="#eadfcb" stroke-width="5"/><circle cx="30" cy="30" r="${R}" fill="none" stroke="var(--fire)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - pct)}" transform="rotate(-90 30 30)"/></svg><span>${g.xp}/${S.settings.goal}<br>XP</span></div>
+      <button class="stamp ${g.stamp ? 'done' : ''}" id="stampBtn" ${g.stamp ? 'disabled' : ''}><span class="s">到</span>${g.stamp ? 'Đã điểm danh' : 'Điểm danh'}</button>
+    </div>`;
+  if (!full) return `<div class="hello ptop">${bar1}</div>`;
+  const h = now.getHours();
+  const hi = h < 11 ? 'Chào buổi sáng, Vy.' : h < 13 ? 'Nghỉ trưa rồi, Vy.' : h < 18 ? 'Chào Vy, chiều nay thế nào?' : 'Chào Vy, học tiếp nhé.';
+  const rows = schedOn(TODAY());
+  const evening = rows.filter(r => !r.k.startsWith('Cuối'));
+  const sub = rows.length ? (evening.length ? 'Tối nay: ' + evening.map(r => r.t).join(' · ') : rows[0].t) : (TODAY() < schedStart ? 'Lộ trình bắt đầu Thứ 2, 30/11.' : 'Hôm nay không có khối học tối — ôn 5 phút để giữ lửa.');
+  return `<div class="hello">${bar1}
+    <div class="row2"><div><h1>${hi}</h1><div class="sub">${esc(sub)}</div></div>
+      <div class="seg" role="group" aria-label="Trọng tâm hôm nay"><button data-f="zh" class="${focus() === 'zh' ? 'on' : ''}">中 Trung</button><button data-f="en" class="${focus() === 'en' ? 'on' : ''}">EN Anh</button></div>
+      <a class="btn" href="${nextTaskHref()}" id="goNext">Học tiếp</a></div></div>`;
 }
-function paintTop(){ const t = $('.top'); if (t) { t.outerHTML = topHTML(); bindTop(); } }
+function paintTop(){ const t = $('.hello'); if (t) { t.outerHTML = topHTML(!t.classList.contains('ptop')); bindTop(); } renderMe(); }
 function bindTop(){
+  $$('.seg button').forEach(b => b.onclick = () => { S.settings.focus = b.dataset.f; save(); if (route().name === 'home') render(); });
   const b = $('#stampBtn'); if (!b || b.disabled) return;
   b.onclick = () => {
     const g = day(); g.stamp = true; g.xp += 10; save();
-    paintTop(); const nb = $('#stampBtn'); nb.classList.add('press');
+    paintTop(); const nb = $('#stampBtn'); if (nb) nb.classList.add('press');
     const rows = schedOn(TODAY());
-    toast(rows.length ? `Đã điểm danh. Hôm nay: ${rows.map(r => r.t).join(' · ')}` : 'Đã điểm danh. Hôm nay là ngày nghỉ — ôn 5 phút là đủ giữ chuỗi.', 4200);
+    toast(rows.length ? `Đã điểm danh. Hôm nay: ${rows.map(r => r.t).join(' · ')}` : 'Đã điểm danh. Hôm nay là ngày nghỉ — ôn 5 phút là đủ giữ lửa.', 4200);
     if (route().name === 'home') render();
   };
+}
+function renderMe(){
+  const el = $('#me'); if (!el) return;
+  el.innerHTML = `<div class="who"><span class="av">薇</span><div><b>Vy</b><small>HSK1 3.0 · TOEIC</small></div></div>
+    <div class="two"><div><b>${streak()}</b>ngày lửa</div><div><b>${monthXP()}</b>XP tháng này</div></div>
+    <a class="back" href="../">← Về Studio</a>`;
 }
 
 /* ===================== đồng hồ học ===================== */
@@ -261,9 +283,9 @@ function render(){
   const r = route(); setNav(r.name);
   const main = $('#main');
   if (r.name !== 'on') session = null;
-  const views = { home: vHome, on: vReview, chu: vChars, cau: vSentences, noi: vSpeak, toeic: vToeic, 'lo-trinh': vPath, so: vNotes };
+  const views = { home: vHome, on: vReview, chu: vChars, cau: vSentences, noi: vSpeak, toeic: vToeic, 'lo-trinh': vPath, so: vNotes, video: vVideo, tra: vTra, thi: vThi };
   (views[r.name] || vHome)(main, r.arg);
-  bindTop();
+  bindTop(); renderMe();
   main.focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', () => { closeLayer(); render(); window.scrollTo(0, 0); });
@@ -272,96 +294,115 @@ window.addEventListener('hashchange', () => { closeLayer(); render(); window.scr
 const STAGES_ZH = [['Ôn & video', 'Kiểm tra chữ cũ ẩn pinyin, xem video bài mới', 45], ['Đào sâu', 'Chiết tự, Hán-Việt, bản chất ngữ pháp', 90], ['Thực chiến', 'Bài tập từng phần, chấm sau khi làm xong', 60], ['Chốt sổ', 'Tóm tắt + 3 câu mồi cho buổi sau', 15]];
 const STAGES_EN = [['Cụm 1', 'Part 5 — từ loại, cấu trúc', 40], ['Cụm 2', 'Part 6/7 — đọc hiểu', 60], ['Mổ xẻ lỗi', 'Bẫy đề, collocation, câu phức', 60], ['Chốt', '5–8 collocation đắt giá + câu mồi', 15]];
 const STAGES_TIRED = [['Ôn nhẹ', '10 thẻ đến hạn', 10], ['Một câu', 'Sắp xếp hoặc nói đuổi 1 câu', 10], ['Ghi 1 dòng', 'Điều nhớ nhất hôm nay', 5]];
-function vHome(main){
-  const t = TODAY(); const rows = schedOn(t); const g = day();
-  const tired = !!S.settings.tired[t];
-  const row = rows.find(r => r.k.startsWith('Tiếng Trung')) || rows.find(r => r.k.startsWith('TOEIC')) || rows[0];
-  const isEN = row && row.k.startsWith('TOEIC');
+function buildPlan(){
+  const g = day(); const t = TODAY(); const tired = !!S.settings.tired[t]; const en = focus() === 'en';
+  const U = Math.max(1, unlocked());
   const dueZh = dueCards(zhFilter).length, dueEn = dueCards(enFilter).length;
   const nl = Math.min(newLeftToday(), newCandidates().length);
-  const U = unlocked();
-  let hero;
+  const P = [];
+  P.push({ k: 'stamp', a: 'Đóng dấu điểm danh', ok: g.stamp, href: null, m: '1 cú bấm' });
+  if (tired){
+    P.push({ k: 'rev', a: 'Ôn 10 thẻ', ok: g.rev >= 10, href: '#/on', m: `${g.rev}/10 · 10 phút` });
+    P.push({ k: 'drill', a: 'Một câu (xếp câu hoặc nói đuổi)', ok: g.drill + g.speak >= 1, href: `#/cau/${U}`, m: '10 phút' });
+    P.push({ k: 'note', a: 'Ghi 1 dòng vào sổ', ok: g.note >= 1, href: '#/so', m: '5 phút' });
+  } else if (en){
+    P.push({ k: 'rev', a: 'Ôn cụm TOEIC đến hạn', ok: dueEn === 0 && g.rev > 0, href: '#/on/en', m: `còn ${dueEn} · ${Math.max(5, Math.ceil(dueEn / 3))} phút` });
+    P.push({ k: 'p5', a: 'Làm 10 câu Part 5', ok: (g.p5 || 0) >= 10, href: '#/toeic/p5', m: `${g.p5 || 0}/10 · 15 phút` });
+    P.push({ k: 'rev2', a: 'Ôn thẻ tiếng Trung (giữ nhịp)', ok: dueZh === 0, href: '#/on', m: `còn ${dueZh}` });
+    P.push({ k: 'speak', a: 'Nghe & nói 3 câu tiếng Trung', ok: g.speak >= 3, href: '#/noi', m: `${g.speak}/3 · 5 phút` });
+    P.push({ k: 'note', a: 'Ghi lỗi đắt giá vào sổ', ok: g.note >= 1, href: '#/so', m: '3 phút' });
+  } else {
+    P.push({ k: 'rev', a: 'Ôn hết thẻ đến hạn', ok: dueZh === 0 && g.rev > 0, href: '#/on', m: `còn ${dueZh} · ${Math.max(5, Math.ceil(dueZh / 3))} phút` });
+    P.push({ k: 'neu', a: `Học ${Math.min(5, Math.max(1, nl + (g.neu || 0)))} thẻ mới`, ok: (g.neu || 0) >= 5 || (nl === 0 && g.neu > 0), href: '#/on', m: `${g.neu || 0} đã học · 8 phút` });
+    P.push({ k: 'write', a: 'Tập viết 3 chữ Hán', ok: (g.write || 0) >= 3, href: '#/chu', m: `${g.write || 0}/3 · 6 phút` });
+    P.push({ k: 'drill', a: 'Gõ câu & dịch 3 câu', ok: g.drill >= 3, href: `#/cau/${U}`, m: `${g.drill}/3 · 8 phút` });
+    P.push({ k: 'speak', a: 'Nghe & nói 5 câu', ok: g.speak >= 5, href: '#/noi', m: `${g.speak}/5 · 6 phút` });
+    P.push({ k: 'note', a: 'Ghi 1 dòng vào sổ', ok: g.note >= 1, href: '#/so', m: '3 phút' });
+  }
+  return P;
+}
+function vHome(main){
+  const t = TODAY(); const rows = schedOn(t); const tired = !!S.settings.tired[t];
+  const row = rows.find(r => r.k.startsWith('Tiếng Trung')) || rows.find(r => r.k.startsWith('TOEIC')) || rows[0];
+  const isEN = row && row.k.startsWith('TOEIC');
+  const U = unlocked(), U1 = Math.max(1, U);
+  const dueZh = dueCards(zhFilter).length, dueEn = dueCards(enFilter).length;
+  const nl = Math.min(newLeftToday(), newCandidates().length);
+  const learnedW = D.words.filter(w => S.cards['r:' + w.id] && S.cards['r:' + w.id].reps >= 2).length;
+  const writtenC = D.chars.filter(c => S.cards['w:' + c.c] && S.cards['w:' + c.c].reps >= 1).length;
+  const learnedT = D.colloc.filter(x => S.cards['t:' + x.id] && S.cards['t:' + x.id].reps >= 2).length;
+  const p5done = Object.values(S.p5).reduce((a, x) => a + x.r, 0);
+  const en = focus() === 'en';
+  const mods = [
+    ['sky', en ? '#/on/en' : '#/on', '习', en ? `${dueEn} cụm` : `${dueZh} thẻ · ${nl} mới`, 'Ôn thẻ', 'Gợi nhớ chủ động, lặp lại ngắt quãng.'],
+    ['peach', '#/chu', '字', `${writtenC}/${D.chars.length}`, 'Chữ Hán', 'Chiết tự, Hán-Việt, tập viết nét.'],
+    ['mint', `#/cau/${U1}`, '句', `${(SEN_BY_L[U1] || []).length} câu · bài ${U1}`, 'Gõ câu & dịch', 'Sắp xếp, gõ dịch, nghe chép.'],
+    ['rose', '#/noi', '说', `${D.sentences.filter(s => s.l <= U1).length} câu`, 'Nghe & nói', 'Đuổi theo giọng chuẩn, máy chấm phát âm.'],
+    ['butter', '#/thi', 'EN/中', `${Math.round(learnedW / D.words.length * 100)}% · ${Math.round(learnedT / D.colloc.length * 100)}%`, 'TOEIC & HSK', 'Kiểm tra lên cấp, đề thi thử.', 'sm'],
+    ['lilac', '#/so', '记', `${S.errors.length} lỗi`, 'Sổ tay & lỗi', 'Lưu lỗi sai, ghi chú nhanh.'],
+    ['red', '#/video', '听', `${LESSONS.length} bài`, 'Video & nghe', 'Video giảng tiếng Việt theo từng bài.'],
+    ['sand', '#/tra', '典', `${D.words.length + D.colloc.length} mục`, 'Tra từ điển', 'Trung – Việt – Anh, Hán-Việt, ví dụ.'],
+  ];
+  const plan = buildPlan();
+  const nextI = plan.findIndex(p => !p.ok);
+  const carry = (() => { const y = new Date(); y.setDate(y.getDate() - 1); return Object.values(S.cards).filter(c => c.due < new Date(dstr(new Date()) + 'T00:00:00').getTime()).length; })();
+  let todayLine;
   if (!row){
     const before = t < schedStart;
-    hero = `<span class="kind sky">${before ? 'Chuẩn bị' : 'Ngày nghỉ'}</span>
-      <h2>${before ? 'Lộ trình bắt đầu Thứ 2, 30/11' : 'Hôm nay không có khối học tối'}</h2>
-      <p class="f">${before ? 'Làm quen phòng học trước: cài bàn phím pinyin trên Mac, xem bảng chữ cái pinyin, thử nghe – nói vài câu chào hỏi.' : 'Ôn 5 phút là đủ giữ chuỗi. Bộ não củng cố trí nhớ trong lúc nghỉ, nên đừng học dồn.'}</p>
-      <div class="row"><button class="btn" data-go="#/on">Ôn 5 phút</button><a class="btn ghost" href="#/lo-trinh">Xem lộ trình</a></div>`;
+    todayLine = `<span class="kind sky">${before ? 'Chuẩn bị' : 'Ngày nghỉ'}</span><b>${before ? 'Lộ trình bắt đầu Thứ 2, 30/11' : 'Không có khối học tối'}</b>
+      <span class="f">${before ? 'Làm quen phòng học: bật bàn phím pinyin trên Windows (Cài đặt → Thời gian & ngôn ngữ → Ngôn ngữ → thêm Tiếng Trung giản thể), thử nghe – nói vài câu chào hỏi.' : 'Ôn 5 phút là đủ giữ lửa. Não củng cố trí nhớ trong lúc nghỉ, đừng học dồn.'}</span>`;
   } else {
-    const kindCls = isEN ? 'butter' : row.k.startsWith('Tiếng Trung') ? 'peach' : 'lilac';
     const stages = tired ? STAGES_TIRED : isEN ? STAGES_EN : row.k.startsWith('Tiếng Trung') ? STAGES_ZH : null;
     const runLabel = S.timer && S.timer.label;
-    hero = `<span class="kind ${kindCls}">${esc(row.k)}</span>
-      <h2>${esc(row.t)}</h2>
-      <p class="f">${esc(tired ? 'Bản nhẹ 25 phút hôm nay — vẫn tính là giữ chuỗi.' : row.f || '')}</p>
-      ${stages ? `<div class="stages" style="grid-template-columns:repeat(${stages.length},1fr)">${stages.map(([a, b, m], i) => `<button class="stage ${runLabel === a ? 'run' : ''}" data-timer="${esc(a)}" data-min="${m}"><em>${m} phút</em><b>${i + 1}. ${esc(a)}</b><span>${esc(b)}</span></button>`).join('')}</div>` : ''}
-      <div class="row">
-        ${row.v && /^https?:/.test(row.v) ? `<a class="btn" href="${esc(row.v)}" target="_blank" rel="noopener">Xem video bài</a>` : ''}
-        ${isEN ? `<a class="btn" href="#/toeic">Mở TOEIC</a><a class="btn ghost" href="https://www.coursera.org/" target="_blank" rel="noopener">Coursera</a>` : `<a class="btn ${row.v && /^https?:/.test(row.v) ? 'ghost' : ''}" href="#/cau/${Math.max(1, U)}">Luyện câu bài ${Math.max(1, U)}</a>`}
-        <a class="btn ghost" href="https://claude.ai/recents" target="_blank" rel="noopener">Mở buổi học với Claude</a>
-      </div>
-      <div class="energy"><button class="switch ${tired ? 'on' : ''}" id="tiredSw" aria-pressed="${tired}" aria-label="Hôm nay mệt"></button> Hôm nay đi làm về mệt — chuyển sang bản nhẹ 25 phút</div>`;
+    todayLine = `<span class="kind ${isEN ? 'butter' : row.k.startsWith('Tiếng Trung') ? 'peach' : 'lilac'}">${esc(row.k)}</span><b>${esc(row.t)}</b>
+      <span class="f">${esc(tired ? 'Bản nhẹ 25 phút hôm nay — vẫn tính là giữ lửa.' : row.f || '')}</span>
+      ${stages ? `<div class="stages" style="grid-template-columns:repeat(${stages.length},1fr)">${stages.map(([a, b, m], i) => `<button class="stage ${runLabel === a ? 'run' : ''}" data-timer="${esc(a)}" data-min="${m}"><em>${m} phút · bấm để bấm giờ</em><b>${i + 1}. ${esc(a)}</b><span>${esc(b)}</span></button>`).join('')}</div>` : ''}
+      <div class="acts">
+        ${row.v && /^https?:/.test(row.v) ? `<a class="btn small" href="${esc(row.v)}" target="_blank" rel="noopener">▶ Video bài</a>` : `<a class="btn small" href="#/video">▶ Video bài</a>`}
+        <a class="btn small ghost" href="https://claude.ai/recents" target="_blank" rel="noopener">Mở buổi học với Claude</a>
+        <span class="energy" style="flex-basis:auto;margin-left:auto"><button class="switch ${tired ? 'on' : ''}" id="tiredSw" aria-pressed="${tired}" aria-label="Hôm nay mệt"></button>Mệt — bản nhẹ 25 phút</span>
+      </div>`;
   }
-  const mods = [
-    ['sky', '#/on', '习', `${dueZh} thẻ đến hạn · ${nl} thẻ mới`, 'Ôn thẻ', 'Gợi nhớ chủ động, lặp lại đúng lúc sắp quên.'],
-    ['peach', '#/chu', '字', `${D.chars.filter(c => c.l <= U).length}/${D.chars.length} chữ đã mở`, 'Chữ Hán', 'Chiết tự, Hán-Việt, xem nét và tập viết.'],
-    ['mint', `#/cau/${Math.max(1, U)}`, '句', `Bài ${Math.max(1, U)}`, 'Ngữ pháp & câu', 'Sắp xếp câu, dịch, nghe chép.'],
-    ['rose', '#/noi', '说', `${D.sentences.filter(s => s.l <= Math.max(1, U)).length} câu`, 'Nghe & nói', 'Nói đuổi theo giọng chuẩn, máy chấm phát âm.'],
-    ['butter', '#/toeic', 'EN', `${dueEn} cụm đến hạn`, 'TOEIC', 'Collocation, Part 5, sổ lỗi đề Coursera.'],
-    ['lilac', '#/so', '记', `${S.errors.length} lỗi đã ghi`, 'Sổ tay & lỗi', 'Ghi chép theo bài, ôn lại đúng chỗ sai.'],
-  ];
-  // kế hoạch hôm nay
-  const plan = [];
-  plan.push(['stamp', 'Đóng dấu điểm danh', 'Một cú bấm để bắt đầu', g.stamp, null]);
-  if (tired){
-    plan.push(['rev', 'Ôn 10 thẻ', `${g.rev}/10`, g.rev >= 10, '#/on']);
-    plan.push(['drill', 'Một câu', `${g.drill + g.speak}/1`, g.drill + g.speak >= 1, `#/cau/${Math.max(1, U)}`]);
-    plan.push(['note', 'Ghi 1 dòng', `${g.note}/1`, g.note >= 1, '#/so']);
-  } else if (isEN){
-    plan.push(['rev', 'Ôn cụm TOEIC đến hạn', `còn ${dueEn}`, dueEn === 0 && g.rev > 0, '#/toeic']);
-    plan.push(['p5', 'Làm 10 câu Part 5', `${g.p5 || 0}/10`, (g.p5 || 0) >= 10, '#/toeic/p5']);
-    plan.push(['rev2', 'Ôn thẻ tiếng Trung (giữ nhịp)', `còn ${dueZh}`, dueZh === 0, '#/on']);
-    plan.push(['note', 'Ghi lỗi đắt giá vào sổ', `${g.note}/1`, g.note >= 1, '#/so']);
-  } else {
-    plan.push(['rev', 'Ôn hết thẻ đến hạn', `còn ${dueZh}`, dueZh === 0 && g.rev > 0, '#/on']);
-    plan.push(['neu', `Học ${Math.min(5, nl + (g.neu || 0)) || 5} thẻ mới`, `${g.neu || 0} đã học`, (g.neu || 0) >= 5 || (nl === 0 && g.neu > 0), '#/on']);
-    plan.push(['drill', 'Luyện 3 câu', `${g.drill}/3`, g.drill >= 3, `#/cau/${Math.max(1, U)}`]);
-    plan.push(['speak', 'Nói đuổi 5 câu', `${g.speak}/5`, g.speak >= 5, '#/noi']);
-    plan.push(['note', 'Ghi 1 dòng vào sổ', `${g.note}/1`, g.note >= 1, '#/so']);
-  }
-  const pct = Math.min(1, g.xp / S.settings.goal);
-  const R = 26, L = 2 * Math.PI * R;
-  // heatmap 13 tuần
-  const cells = []; const end = new Date(); const start = new Date(end); start.setDate(end.getDate() - 90 - ((end.getDay() + 6) % 7));
-  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  // tiến độ lộ trình song hành
+  const past = D.sched.filter(r => r.d <= t && r.k !== 'Nghỉ Tết').length;
+  const roadPct = Math.round(past / D.sched.filter(r => r.k !== 'Nghỉ Tết').length * 100);
+  const hskPct = Math.round(learnedW / D.words.length * 100);
+  const toeicPct = Math.round((learnedT / D.colloc.length * 0.6 + Math.min(1, p5done / D.p5.length) * 0.4) * 100);
+  const overall = Math.round((hskPct * 0.6 + toeicPct * 0.4));
+  const testAt = Math.round(D.sched.findIndex(r => /Thi thử/.test(r.t)) / D.sched.length * 100);
+  const cells = []; const end = new Date(); const start = new Date(end); start.setDate(end.getDate() - 90); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)){
     const lg = S.log[dstr(d)]; const x = lg ? lg.xp : 0;
     cells.push(`<i class="${x >= S.settings.goal ? 'l3' : x >= 30 ? 'l2' : x > 0 ? 'l1' : ''}" title="${d.getDate()}/${d.getMonth() + 1}: ${x} XP"></i>`);
   }
-  main.innerHTML = topHTML() + `
-  <div class="home">
+  main.innerHTML = topHTML(true) + `
+  <div class="mods">${mods.map(([c, href, gl, n, b, s, sm], i) => `<a class="mod ${c} ${(en ? i === 4 : i === 0) ? 'hot' : ''}" href="${href}"><span class="n">${esc(n)}</span><b>${esc(b)}</b><span class="d">${esc(s)}</span><span class="glyph ${sm || ''}" aria-hidden="true">${gl}</span></a>`).join('')}</div>
+  <div class="home2">
+    <section class="plan-card">
+      <header><span class="ic butter">计</span><h2>Kế hoạch hôm nay.</h2><span class="cnt">${plan.filter(p => p.ok).length}/${plan.length}<small>việc</small></span></header>
+      <p class="carry">${carry ? `⟲ Còn ${carry} thẻ từ hôm trước chưa ôn` : '✓ Không còn thẻ nợ từ hôm trước'}</p>
+      <div class="today-line">${todayLine}</div>
+      ${plan.map((p, i) => `<button class="task ${p.ok ? 'ok' : ''} ${i === nextI ? 'next' : ''}" data-k="${p.k}" ${p.href ? `data-href="${p.href}"` : ''}><span class="bx">${p.ok ? '✓' : ''}</span>${esc(p.a)}${i === nextI ? '<span class="go" style="margin-left:auto">Tiếp tục</span>' : `<span class="meta">${esc(p.m)}</span>`}</button>`).join('')}
+    </section>
     <div>
-      <section class="block today">${hero}</section>
-      <div class="mods">${mods.map(([c, href, gl, n, b, s]) => `<a class="mod ${c}" href="${href}"><span class="n">${esc(n)}</span><b>${esc(b)}</b><span>${esc(s)}</span><span class="glyph" aria-hidden="true">${gl}</span></a>`).join('')}</div>
-    </div>
-    <div>
-      <section class="panel">
-        <h3>Kế hoạch hôm nay <span class="grow"></span><small style="color:var(--ink-3);font-weight:600">${plan.filter(p => p[3]).length}/${plan.length}</small></h3>
-        <ul class="plan">${plan.map(([k, a, b, ok, href]) => `<li class="${ok ? 'ok' : ''}" data-k="${k}" ${href ? `data-href="${href}"` : ''}><span class="bx">${ok ? '✓' : ''}</span><div>${esc(a)}<small>${esc(b)}</small></div></li>`).join('')}</ul>
-      </section>
-      <section class="panel">
-        <div class="ring">
-          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--paper-2)" stroke-width="7"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--seal)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - pct)}" transform="rotate(-90 32 32)"/></svg>
-          <div><b>${g.xp} XP</b><small>Mục tiêu ${S.settings.goal} XP · ${g.min} phút tập trung</small></div>
+      <section class="road">
+        <header><span class="ic">路</span><h2>Lộ trình song hành</h2><a href="#/lo-trinh">Mở →</a></header>
+        <div class="big"><b>${overall}%</b><span>chặng đường tới HSK1 &amp; TOEIC</span></div>
+        <div class="track"><i style="width:${overall}%"></i><em style="left:${testAt}%" title="Thi thử HSK1"></em></div>
+        <div class="tl" style="justify-content:flex-start;padding-left:calc(${testAt}% - 40px)">Thi thử HSK1 11/01</div>
+        <div class="tracks" style="margin-top:12px">
+          <div><span>HSK1 (từ)</span><div class="mini"><i style="width:${hskPct}%;background:var(--peach-ink)"></i></div><small>${hskPct}%</small></div>
+          <div><span>TOEIC</span><div class="mini"><i style="width:${toeicPct}%;background:var(--butter-ink)"></i></div><small>${toeicPct}%</small></div>
+          <div><span>Lịch 123 buổi</span><div class="mini"><i style="width:${roadPct}%;background:var(--lilac-ink)"></i></div><small>${roadPct}%</small></div>
         </div>
-        <h3 style="margin-top:16px">13 tuần gần nhất</h3>
-        <div class="heat">${cells.join('')}</div>
+        <div class="stats"><div>Bài đã mở<b>${U}/15</b></div><div>Từ đã thuộc<b>${learnedW}/${D.words.length}</b></div><div>Chữ đã viết<b>${writtenC}/${D.chars.length}</b></div></div>
+        <a class="test" href="#/thi">考 Kiểm tra lên cấp <small>20 câu · 15 phút</small></a>
       </section>
+      <section class="heatwrap"><h3>13 tuần gần nhất <small>${day().min} phút tập trung hôm nay</small></h3><div class="heat">${cells.join('')}</div></section>
     </div>
   </div>`;
   $$('.stage[data-timer]', main).forEach(b => b.onclick = () => { startTimer(b.dataset.timer, +b.dataset.min); render(); });
-  $$('[data-go]', main).forEach(b => b.onclick = () => { location.hash = b.dataset.go; });
-  $$('.plan li', main).forEach(li => li.onclick = () => { if (li.dataset.k === 'stamp') { const sb = $('#stampBtn'); if (sb && !sb.disabled) sb.click(); } else if (li.dataset.href) location.hash = li.dataset.href; });
+  $$('.task', main).forEach(li => li.onclick = () => { if (li.dataset.k === 'stamp') { const sb = $('#stampBtn'); if (sb && !sb.disabled) sb.click(); } else if (li.dataset.href) { session = null; location.hash = li.dataset.href; } });
   const sw = $('#tiredSw'); if (sw) sw.onclick = () => { S.settings.tired[t] = !S.settings.tired[t]; save(); render(); };
 }
 
@@ -370,11 +411,13 @@ function vReview(main, arg){
   if (!session || session.done){
     const opts = arg === 'en' ? { filter: enFilter, cap: 20, newCap: 6 }
       : arg === 'five' ? (([2, 4].includes(new Date().getDay())) ? { filter: enFilter, cap: 3, newCap: 3 } : { cap: 5, newCap: 2 })
+      : arg === 'test' ? { onlyIds: shuffle(Object.keys(S.cards).filter(id => id[0] !== 't' && S.cards[id].reps >= 1 && cardUnlocked(id))), cap: 20 }
       : arg === 'loi' ? { onlyIds: [...new Set(S.errors.filter(e => e.ref && S.cards[e.ref]).map(e => e.ref))], cap: 20 }
       : S.settings.tired[TODAY()] ? { cap: 10, newCap: 2 } : {};
     const q = buildQueue(opts);
     session = { q, i: 0, ok: 0, bad: 0, start: Date.now(), kind: arg || 'zh', seen: new Set() };
     if (arg === 'five') startTimer('Chế độ 5 phút', 5);
+    if (arg === 'test') startTimer('Kiểm tra lên cấp', 15);
   }
   paintSession(main);
 }
@@ -394,7 +437,7 @@ function paintSession(main){
     main.innerHTML = topHTML() + `<div class="session"><div class="scard done-card"><div class="big">完</div>
       <div class="ask">Xong ${s.q.length} thẻ trong ${mins} phút</div>
       <p style="color:var(--ink-2)">Nhớ ngay: ${s.ok} · Cần ôn lại: ${s.bad}. Thẻ sai sẽ quay lại sau vài phút rồi giãn dần theo ngày.</p>
-      <div class="row" style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="btn" id="again">Ôn tiếp</button><a class="btn ghost" href="#/">Về Hôm nay</a></div></div></div>`;
+      <div class="row" style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="btn" id="again">Ôn tiếp</button><a class="btn ghost" href="#/">Về trang chủ</a></div></div></div>`;
     $('#again').onclick = () => { session = null; render(); };
     return;
   }
@@ -524,7 +567,7 @@ function cardWrite(box, id){
   if (!window.HanziWriter){ $('#hw').innerHTML = `<span class="g" style="font-size:150px">${esc(ch.c)}</span>`; $('#res').innerHTML = `<p class="hint">Chưa tải được công cụ viết (cần mạng). Viết ra giấy rồi tự chấm.</p>${rateBar(id)}`; bindRates(box, id); return; }
   const writer = HanziWriter.create('hw', ch.c, { width: 230, height: 230, padding: 14, showCharacter: false, showOutline: false, strokeColor: '#25272c', radicalColor: '#c23b33', drawingColor: '#25272c', drawingWidth: 18, showHintAfterMisses: 2, highlightOnComplete: true });
   writer.quiz({ onComplete: d => {
-    const m = d.totalMistakes; const q = m === 0 ? 4 : m <= 2 ? 3 : m <= 5 ? 2 : 1;
+    const m = d.totalMistakes; const q = m === 0 ? 4 : m <= 2 ? 3 : m <= 5 ? 2 : 1; day().write = (day().write || 0) + 1;
     $('#res').innerHTML = `<span class="verdict ${q >= 3 ? 'ok' : 'no'}">${m} lỗi nét — gợi ý chấm: ${['', 'Quên', 'Khó', 'Nhớ', 'Dễ'][q]}</span>${rateBar(id)}`;
     bindRates(box, id);
   } });
@@ -602,7 +645,7 @@ function openChar(c){
   let writer = null;
   const mk = () => { if (writer || !window.HanziWriter) return writer; const box = $('#cdHw'); box.innerHTML = ''; writer = HanziWriter.create(box, c, { width: 150, height: 150, padding: 10, strokeColor: '#25272c', radicalColor: '#c23b33', outlineColor: '#ece4d8', delayBetweenStrokes: 180 }); return writer; };
   $('#anim', dr).onclick = () => { const w = mk(); if (w) w.animateCharacter(); else toast('Cần mạng để tải dữ liệu nét chữ.'); };
-  $('#quiz', dr).onclick = () => { const w = mk(); if (w) { w.hideCharacter(); w.quiz({ onComplete: d => { toast(`Xong — ${d.totalMistakes} lỗi nét.`); addXP(2); } }); } else toast('Cần mạng để tải dữ liệu nét chữ.'); };
+  $('#quiz', dr).onclick = () => { const w = mk(); if (w) { w.hideCharacter(); w.quiz({ onComplete: d => { toast(`Xong — ${d.totalMistakes} lỗi nét.`); addXP(2, 'write'); } }); } else toast('Cần mạng để tải dữ liệu nét chữ.'); };
   $('#say', dr).onclick = () => speak(c);
   const mn = $('#mn', dr);
   mn.onchange = () => { const had = !!S.mnemo[c]; S.mnemo[c] = mn.value.trim(); if (!S.mnemo[c]) delete S.mnemo[c]; save(); if (!had && S.mnemo[c]) addXP(2, 'note'); toast('Đã lưu mẹo nhớ.'); };
@@ -852,17 +895,92 @@ function quickNote(v){
   addXP(2, 'note'); toast('Đã ghi vào sổ.');
 }
 
+/* ===================== VIDEO & NGHE ===================== */
+const YT = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+const VIDEO_FIXED = { 1: 'https://www.youtube.com/watch?v=TG9tlgl2P98', 2: 'https://www.youtube.com/watch?v=QCMNev3x0TM', 4: 'https://www.youtube.com/watch?v=9ZC3e8CKBW4' };
+function vVideo(main){
+  const U = Math.max(1, unlocked());
+  const lessonItems = LESSONS.map(n => {
+    const g = D.grammar.find(x => x.l === n);
+    const fixed = VIDEO_FIXED[n];
+    return `<div class="vitem" style="${n === U ? 'box-shadow:0 0 0 3px var(--ink),var(--sh)' : ''}${n > U ? ';opacity:.6' : ''}">
+      <span class="tag ${palOf(n)}">Bài ${n}${n === U ? ' · đang học' : ''}</span>
+      <b><span class="han">${esc(g.title)}</span> — ${esc(g.vi)}</b>
+      <span>${fixed ? 'Bài giảng tiếng Việt, đúng giáo trình 新HSK教程1.' : 'Tìm bài giảng tiếng Việt theo đúng tên bài.'}</span>
+      <div class="tools">
+        ${fixed ? `<a class="btn small" href="${fixed}" target="_blank" rel="noopener">▶ Xem bài ${n}</a>` : ''}
+        <a class="btn small ${fixed ? 'ghost' : ''}" href="${YT(`[HSK 3.0 - HSK 1] Bài ${n}`)}" target="_blank" rel="noopener">${fixed ? 'Video khác' : `▶ Tìm video bài ${n}`}</a>
+        <a class="btn small ghost" href="${YT(`HSK1 3.0 bài ${n} file nghe`)}" target="_blank" rel="noopener">Nghe bài khóa</a>
+      </div></div>`;
+  }).join('');
+  main.innerHTML = topHTML(false) + `<h1 class="h1">Video &amp; nghe</h1>
+    <p class="lead">Mỗi bài một video giảng tiếng Việt để xem ở Chặng 1 buổi tối. Xem xong, quay lại phòng học luyện câu và nói đuổi ngay trong ngày — nhớ lâu hơn hẳn xem dồn.</p>
+    <h2 class="h2">Nguồn nghe cả giáo trình</h2>
+    <div class="vlist" style="margin-bottom:8px">
+      <div class="vitem"><span class="tag sky">Trọn bộ</span><b>Tiếng Trung Nanxi — HSK1 chương trình mới 3.0</b><span>Khoá chia theo buổi, giảng tiếng Việt.</span><div class="tools"><a class="btn small" href="https://www.youtube.com/watch?v=_PwDLTtV3Ls" target="_blank" rel="noopener">▶ Mở</a></div></div>
+      <div class="vitem"><span class="tag rose">File nghe</span><b>New HSK 1 — audio cả cuốn</b><span>Nghe lại bài khóa khi rảnh tay, đeo một bên tai nghe cũng được.</span><div class="tools"><a class="btn small" href="https://www.youtube.com/watch?v=gkA0iF14y9s" target="_blank" rel="noopener">▶ Mở</a><a class="btn small ghost" href="https://www.youtube.com/watch?v=UsoJinpFa6c" target="_blank" rel="noopener">Bài 1 (Thuý Phượng)</a></div></div>
+      <div class="vitem"><span class="tag mint">Coursera</span><b>Chinese for HSK 1 · HSK 2 — Đại học Bắc Kinh</b><span>Module ngắn, có bài tập; khớp chủ đề HSK1.</span><div class="tools"><a class="btn small" href="https://www.coursera.org/learn/hsk-1" target="_blank" rel="noopener">HSK 1</a><a class="btn small ghost" href="https://www.coursera.org/learn/hsk-2" target="_blank" rel="noopener">HSK 2</a></div></div>
+      <div class="vitem"><span class="tag butter">TOEIC</span><b>Chữa đề TOEIC tiếng Việt</b><span>Part 5–7, mẹo bẫy đề; dùng cho Thứ 3 – Thứ 5.</span><div class="tools"><a class="btn small" href="${YT('chữa đề TOEIC Part 5 bẫy')}" target="_blank" rel="noopener">▶ Part 5</a><a class="btn small ghost" href="${YT('chữa đề TOEIC Part 7 đọc hiểu')}" target="_blank" rel="noopener">Part 7</a></div></div>
+    </div>
+    <h2 class="h2">Theo từng bài HSK1</h2><div class="vlist">${lessonItems}</div>`;
+}
+
+/* ===================== TRA TỪ ĐIỂN ===================== */
+let traQ = '';
+function vTra(main, arg){
+  if (arg != null) traQ = arg;
+  main.innerHTML = topHTML(false) + `<h1 class="h1">Tra từ điển</h1>
+    <p class="lead">Tra trong kho của phòng học (HSK1 + TOEIC) bằng chữ Hán, pinyin không dấu, nghĩa tiếng Việt, âm Hán-Việt hoặc tiếng Anh. Không có thì mở từ điển ngoài ngay bên dưới.</p>
+    <div class="search-big"><input id="tq" value="${esc(traQ)}" placeholder="Ví dụ: 学, xuexi, học sinh, học, deadline…" autocomplete="off" lang="zh-CN"></div>
+    <div class="ext" id="ext"></div><div id="tres"></div>`;
+  const inp = $('#tq'); setTimeout(() => inp.focus(), 30);
+  const paint = () => {
+    const q = inp.value.trim(); traQ = q; const ql = q.toLowerCase(); const qn = noTone(ql).replace(/\s/g, '');
+    $('#ext').innerHTML = q ? `<a class="btn small ghost" href="https://hanzii.net/search/word/${encodeURIComponent(q)}?hl=vi" target="_blank" rel="noopener">Hanzii (Trung – Việt)</a>
+      <a class="btn small ghost" href="https://www.mdbg.net/chinese/dictionary?wdqb=${encodeURIComponent(q)}" target="_blank" rel="noopener">MDBG (Trung – Anh)</a>
+      <a class="btn small ghost" href="https://dictionary.cambridge.org/dictionary/english-vietnamese/${encodeURIComponent(ql)}" target="_blank" rel="noopener">Cambridge (Anh – Việt)</a>` : '';
+    if (!q){ $('#tres').innerHTML = '<p class="hint">Gõ để tra. Bấm vào một kết quả để xem chi tiết, nghe phát âm và chữ trong câu.</p>'; return; }
+    const qv = noTone(ql);
+    const ws = D.words.filter(w => w.h.includes(q) || noTone(w.p).replace(/\s/g, '').startsWith(qn) || viHit(w.m, qv) || hvHit(w.hv, qv) || noTone(w.hv) === qv).slice(0, 40);
+    const ts = D.colloc.filter(x => x.en.toLowerCase().includes(ql) || viHit(x.vi, qv)).slice(0, 12);
+    $('#tres').innerHTML = (ws.length ? `<h2 class="h2">Tiếng Trung <small>${ws.length}</small></h2><div class="wlist">${ws.map(w => `<button class="wrow" data-w="${w.id}" style="text-align:left;width:100%"><span class="h">${hanHTML(w.h, w.tn)}</span><span class="p">${pyHTML(w.s)}</span><span class="m">${esc(w.m)}</span><span class="hv">${esc(w.hv)}<br>Bài ${w.l}${w.l > unlocked() ? ' · chưa học' : ''}</span></button>`).join('')}</div>` : '')
+      + (ts.length ? `<h2 class="h2">TOEIC <small>${ts.length}</small></h2><div class="wlist">${ts.map(x => `<div class="wrow"><span class="p" style="min-width:200px">${esc(x.en)}</span><span class="m">${esc(x.vi)}</span><span class="hv" style="max-width:280px">${esc(x.ex)}</span></div>`).join('')}</div>` : '')
+      || '<p class="hint">Không có trong kho phòng học — thử các từ điển ngoài ở trên.</p>';
+    $$('[data-w]', $('#tres')).forEach(b => b.onclick = () => openWord(W[b.dataset.w]));
+  };
+  inp.oninput = paint; paint();
+}
+
+/* ===================== LUYỆN THI ===================== */
+function vThi(main){
+  const learned = Object.entries(S.cards).filter(([id, c]) => id[0] !== 't' && c.reps >= 1 && cardUnlocked(id)).length;
+  const learnedT = Object.keys(S.cards).filter(id => id[0] === 't').length;
+  main.innerHTML = topHTML(false) + `<h1 class="h1">Luyện thi HSK &amp; TOEIC</h1>
+    <p class="lead">Tự kiểm tra đúng điều kiện thi: có giờ, trộn mọi dạng bài, không xem gợi ý. Làm bài kiểm tra cũng là một cách ôn — mỗi lần gợi nhớ khó khăn là một lần nhớ sâu thêm.</p>
+    <div class="cards3">
+      <div class="bigcard peach"><span class="glyph">考</span><b>Kiểm tra lên cấp HSK</b><span>20 câu trộn nhận diện, gõ chữ, nghe, viết tay từ những gì bạn đã học · 15 phút. Hiện có ${learned} thẻ đã học.</span><button class="btn" id="tHsk" ${learned < 8 ? 'disabled' : ''}>Bắt đầu</button>${learned < 8 ? '<span class="hint">Cần học ít nhất 8 thẻ trước.</span>' : ''}</div>
+      <div class="bigcard butter"><span class="glyph" style="font-family:var(--sans);font-size:32px;font-weight:800">EN</span><b>TOEIC Part 5 nhanh</b><span>10 câu, mỗi câu khoảng 30 giây như thi thật. Sai câu nào, câu đó tự vào sổ lỗi.</span><button class="btn" id="tP5">Bắt đầu</button></div>
+      <div class="bigcard sky"><span class="glyph">卷</span><b>Đề thi thử HSK1 (3.0)</b><span>Đề + file nghe + đáp án trong Drive của bạn. Làm vào buổi thi thử 11/01, Claude chấm từng câu.</span><a class="btn" href="https://drive.google.com/drive/folders/18cauY9-FUXwGBiS0MlDi3Prt_vZ3GAg8" target="_blank" rel="noopener">Mở đề trong Drive</a></div>
+      <div class="bigcard mint"><span class="glyph">题</span><b>12 đề HSK1 · bộ bổ trợ</b><span>Đề cũ để luyện phản xạ nghe – đọc sau khi xong HSK1.</span><a class="btn" href="https://drive.google.com/drive/folders/1hXzcjUQe4b1cZwnGdvCYvj39EkBL7Ue3" target="_blank" rel="noopener">Mở thư mục</a></div>
+      <div class="bigcard lilac"><span class="glyph" style="font-family:var(--sans);font-size:30px;font-weight:800">C</span><b>Đề TOEIC trên Coursera</b><span>Làm xong, dán câu sai vào TOEIC → Sổ lỗi để Claude mổ xẻ.</span><a class="btn" href="https://www.coursera.org/search?query=toeic" target="_blank" rel="noopener">Mở Coursera</a></div>
+      <div class="bigcard rose"><span class="glyph">错</span><b>Ôn lại chỗ sai</b><span>Chỉ ôn các thẻ từng trả lời sai — nơi trí nhớ đang yếu nhất. Đã học ${learnedT} cụm TOEIC.</span><button class="btn" id="tErr" ${S.errors.some(e => e.ref && S.cards[e.ref]) ? '' : 'disabled'}>Ôn chỗ sai</button></div>
+    </div>`;
+  const h = $('#tHsk'); if (h && !h.disabled) h.onclick = () => { session = null; location.hash = '#/on/test'; };
+  $('#tP5').onclick = () => { location.hash = '#/toeic/p5'; startTimer('TOEIC Part 5 · 10 câu', 5); };
+  const e = $('#tErr'); if (e && !e.disabled) e.onclick = () => { session = null; location.hash = '#/on/loi'; };
+}
+
 /* ===================== tìm nhanh ===================== */
 function openPalette(){
-  $('#layer').innerHTML = `<div class="pal-bg"><div class="pal" role="dialog" aria-label="Tìm nhanh"><input id="palIn" placeholder="Tìm chữ Hán, pinyin (không dấu cũng được), nghĩa, Hán-Việt…" autocomplete="off"><ul id="palList"></ul></div></div>`;
+  $('#layer').innerHTML = `<div class="pal-bg"><div class="pal" role="dialog" aria-label="Tìm nhanh"><input id="palIn" placeholder="Tìm chữ Hán, pinyin không dấu, nghĩa, Hán-Việt… (Ctrl+K)" autocomplete="off"><ul id="palList"></ul></div></div>`;
   const inp = $('#palIn'), ul = $('#palList'); let items = [], sel = 0;
-  const pages = [['今', 'Hôm nay', 'Kế hoạch và buổi học tối nay', '#/'], ['习', 'Ôn thẻ đến hạn', 'Bắt đầu phiên ôn', '#/on'], ['字', 'Chữ Hán', 'Theo từng bài', '#/chu'], ['句', 'Luyện câu', 'Ngữ pháp và câu', '#/cau'], ['说', 'Nghe & nói', 'Nói đuổi, chấm phát âm', '#/noi'], ['EN', 'TOEIC', 'Collocation, Part 5', '#/toeic'], ['记', 'Sổ tay & lỗi', 'Ghi chép, sổ lỗi, sao lưu', '#/so'], ['路', 'Lộ trình', '123 buổi', '#/lo-trinh']];
+  const pages = [['今', 'Trang chủ', 'Kế hoạch và buổi học tối nay', '#/'], ['习', 'Ôn thẻ đến hạn', 'Bắt đầu phiên ôn', '#/on'], ['字', 'Chữ Hán', 'Theo từng bài', '#/chu'], ['句', 'Luyện câu', 'Ngữ pháp và câu', '#/cau'], ['说', 'Nghe & nói', 'Nói đuổi, chấm phát âm', '#/noi'], ['EN', 'TOEIC', 'Collocation, Part 5', '#/toeic'], ['记', 'Sổ tay & lỗi', 'Ghi chép, sổ lỗi, sao lưu', '#/so'], ['路', 'Lộ trình', '123 buổi', '#/lo-trinh'], ['听', 'Video & nghe', 'Video giảng theo bài', '#/video'], ['典', 'Tra từ điển', 'Trung – Việt – Anh', '#/tra'], ['考', 'Luyện thi', 'Kiểm tra lên cấp, đề thi thử', '#/thi']];
   const paint = () => {
     const q = inp.value.trim().toLowerCase(); const qn = noTone(q).replace(/\s/g, '');
     let words = [], chars = [];
     if (q){
-      words = D.words.filter(w => w.h.includes(q) || noTone(w.p).replace(/\s/g, '').startsWith(qn) || w.m.toLowerCase().includes(q) || w.hv.toLowerCase().includes(q)).slice(0, 12);
-      chars = D.chars.filter(c => c.c === q || c.hv.some(h => h === q)).slice(0, 6);
+      const qv = noTone(q); words = D.words.filter(w => w.h.includes(q) || noTone(w.p).replace(/\s/g, '').startsWith(qn) || viHit(w.m, qv) || hvHit(w.hv, qv)).slice(0, 12);
+      chars = D.chars.filter(c => c.c === q || c.hv.some(h => noTone(h) === noTone(q))).slice(0, 6);
     }
     const pg = pages.filter(p => !q || noTone(p[1]).toLowerCase().includes(qn) || p[1].toLowerCase().includes(q));
     items = [...pg.map(p => ({ k: 'p', p })), ...chars.map(c => ({ k: 'c', c })), ...words.map(w => ({ k: 'w', w }))];
@@ -907,7 +1025,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '/') { e.preventDefault(); openPalette(); return; }
   if (e.key === 'g') { gPending = Date.now(); return; }
   if (Date.now() - gPending < 900){
-    const map = { h: '#/', o: '#/on', c: '#/chu', u: '#/cau', n: '#/noi', t: '#/toeic', s: '#/so', l: '#/lo-trinh' };
+    const map = { h: '#/', o: '#/on', c: '#/chu', u: '#/cau', n: '#/noi', t: '#/toeic', s: '#/so', l: '#/lo-trinh', v: '#/video', d: '#/tra', k: '#/thi' };
     if (map[e.key]) { e.preventDefault(); location.hash = map[e.key]; }
     gPending = 0;
   }
