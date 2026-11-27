@@ -128,7 +128,7 @@ function rate(id, q){
 const cardWord = id => W[id.slice(2)];
 function cardUnlocked(id){
   const t = id[0];
-  if (t === 't') return true;
+  if (t === 't' || t === 'b') return true;
   if (t === 'w') { const ch = C[id.slice(2)]; return ch && ch.l <= unlocked(); }
   const w = cardWord(id); return w && w.l <= unlocked();
 }
@@ -153,6 +153,7 @@ function newCandidates(filter){
     const w = D.words.find(x => x.h.includes(ch.c));
     if (w && S.cards['r:' + w.id] && S.cards['r:' + w.id].reps >= 1) out.push('w:' + ch.c);
   }
+  RADS.forEach((r, i) => { if (!S.cards['b:' + i]) out.push('b:' + i); });
   return filter ? out.filter(filter) : out;
 }
 const newLeftToday = () => Math.max(0, S.settings.newPerDay - (day().neu || 0));
@@ -283,7 +284,7 @@ function render(){
   const r = route(); setNav(r.name);
   const main = $('#main');
   if (r.name !== 'on') session = null;
-  const views = { home: vHome, on: vReview, chu: vChars, cau: vSentences, noi: vSpeak, toeic: vToeic, 'lo-trinh': vPath, so: vNotes, video: vVideo, tra: vTra, thi: vThi };
+  const views = { home: vHome, on: vReview, chu: vChars, cau: vSentences, noi: vSpeak, toeic: vToeic, 'lo-trinh': vPath, so: vNotes, video: vVideo, tra: vTra, thi: vThi, 'nhap-mon': vNhapMon };
   (views[r.name] || vHome)(main, r.arg);
   bindTop(); renderMe();
   main.focus({ preventScroll: true });
@@ -301,6 +302,16 @@ function buildPlan(){
   const nl = Math.min(newLeftToday(), newCandidates().length);
   const P = [];
   P.push({ k: 'stamp', a: 'Đóng dấu điểm danh', ok: g.stamp, href: null, m: '1 cú bấm' });
+  if (t <= '2026-12-13' && !tired){
+    P.push({ k: 'tone', a: 'Luyện nghe thanh điệu 10 câu', ok: (g.tone || 0) >= 10, href: '#/nhap-mon/pinyin', m: `${g.tone || 0}/10 · 5 phút` });
+    P.push({ k: 'rad', a: 'Học 5 bộ thủ', ok: (g.rad || 0) >= 5, href: '#/on/bo', m: `${g.rad || 0}/5 · 6 phút` });
+  }
+  if (t < schedStart && !tired){
+    P.push({ k: 'write', a: 'Xem và tự viết 3 chữ ở phần 8 nét cơ bản', ok: (g.write || 0) >= 3, href: '#/nhap-mon/net', m: `${g.write || 0}/3 · 8 phút` });
+    P.push({ k: 'py', a: 'Nghe và đọc theo bảng thanh mẫu – vận mẫu', ok: (g.tone || 0) >= 20, href: '#/nhap-mon/pinyin', m: '10 phút' });
+    P.push({ k: 'rev', a: 'Ôn lại bộ thủ đến hạn', ok: dueCards(id => id[0] === 'b').length === 0 && (g.rev || 0) > 0, href: '#/on/bo', m: `còn ${dueCards(id => id[0] === 'b').length}` });
+    return P;
+  }
   if (tired){
     P.push({ k: 'rev', a: 'Ôn 10 thẻ', ok: g.rev >= 10, href: '#/on', m: `${g.rev}/10 · 10 phút` });
     P.push({ k: 'drill', a: 'Một câu (xếp câu hoặc nói đuổi)', ok: g.drill + g.speak >= 1, href: `#/cau/${U}`, m: '10 phút' });
@@ -350,7 +361,8 @@ function vHome(main){
   if (!row){
     const before = t < schedStart;
     todayLine = `<span class="kind sky">${before ? 'Chuẩn bị' : 'Ngày nghỉ'}</span><b>${before ? 'Lộ trình bắt đầu Thứ 2, 30/11' : 'Không có khối học tối'}</b>
-      <span class="f">${before ? 'Làm quen phòng học: bật bàn phím pinyin trên Windows (Cài đặt → Thời gian & ngôn ngữ → Ngôn ngữ → thêm Tiếng Trung giản thể), thử nghe – nói vài câu chào hỏi.' : 'Ôn 5 phút là đủ giữ lửa. Não củng cố trí nhớ trong lúc nghỉ, đừng học dồn.'}</span>`;
+      <span class="f">${before ? 'Học nền tảng trước buổi đầu: 4 thanh điệu, thanh mẫu – vận mẫu, 8 nét cơ bản và các bộ thủ thường gặp. Gõ chữ Hán: bật bàn phím pinyin trên Windows (Cài đặt → Thời gian & ngôn ngữ → Ngôn ngữ → thêm Tiếng Trung giản thể, chuyển bằng Win + Space).' : 'Ôn 5 phút là đủ giữ lửa. Não củng cố trí nhớ trong lúc nghỉ, đừng học dồn.'}</span>
+      ${before ? `<div class="acts"><a class="btn small" href="#/nhap-mon/pinyin">Bắt đầu Nhập môn</a><a class="btn small ghost" href="#/nhap-mon/net">8 nét cơ bản</a><a class="btn small ghost" href="#/on/bo">Học bộ thủ</a></div>` : ''}`;
   } else {
     const stages = tired ? STAGES_TIRED : isEN ? STAGES_EN : row.k.startsWith('Tiếng Trung') ? STAGES_ZH : null;
     const runLabel = S.timer && S.timer.label;
@@ -409,7 +421,8 @@ function vHome(main){
 /* ===================== ÔN THẺ ===================== */
 function vReview(main, arg){
   if (!session || session.done){
-    const opts = arg === 'en' ? { filter: enFilter, cap: 20, newCap: 6 }
+    const opts = arg === 'bo' ? { filter: id => id[0] === 'b', cap: 15, newCap: Math.max(5, newLeftToday()) }
+      : arg === 'en' ? { filter: enFilter, cap: 20, newCap: 6 }
       : arg === 'five' ? (([2, 4].includes(new Date().getDay())) ? { filter: enFilter, cap: 3, newCap: 3 } : { cap: 5, newCap: 2 })
       : arg === 'test' ? { onlyIds: shuffle(Object.keys(S.cards).filter(id => id[0] !== 't' && S.cards[id].reps >= 1 && cardUnlocked(id))), cap: 20 }
       : arg === 'loi' ? { onlyIds: [...new Set(S.errors.filter(e => e.ref && S.cards[e.ref]).map(e => e.ref))], cap: 20 }
@@ -450,7 +463,7 @@ function paintSession(main){
     <p class="hint" style="text-align:center;margin-top:10px">Phím: <span class="kbd">Space</span> hiện đáp án · <span class="kbd">1</span>–<span class="kbd">4</span> chấm · <span class="kbd">Enter</span> kiểm tra / tiếp</p>
   </div>`;
   const box = $('#sc');
-  ({ r: cardRecognize, p: cardProduce, l: cardListen, w: cardWrite, t: cardToeic })[type](box, id);
+  ({ r: cardRecognize, p: cardProduce, l: cardListen, w: cardWrite, t: cardToeic, b: cardRadical })[type](box, id);
 }
 function nextCard(){ session.i++; paintSession($('#main')); }
 function rateBar(id, onRated){
@@ -462,8 +475,8 @@ function bindRates(box, id){
   const go = q => {
     const isNew = !S.cards[id];
     rate(id, q);
-    if (isNew) addXP(3, 'neu'); else addXP(q >= 3 ? 2 : 1, 'rev');
-    if (q === 1){ session.bad++; const w = id[0] === 't' ? T[id.slice(2)] : cardWord(id) || C[id.slice(2)]; logError(id[0] === 't' ? 'en' : 'zh', id, w ? (w.h || w.c || w.en) : id, 'Quên', w ? (w.m || w.vi || '') : ''); if (session.q.length < 80) session.q.push(id); }
+    if (isNew) { addXP(3, 'neu'); if (id[0] === 'b') day().rad = (day().rad || 0) + 1; } else addXP(q >= 3 ? 2 : 1, 'rev');
+    if (q === 1){ session.bad++; const w = id[0] === 't' ? T[id.slice(2)] : id[0] === 'b' ? { h: RADS[+id.slice(2)][0], m: 'bộ ' + RADS[+id.slice(2)][2] + ' – ' + RADS[+id.slice(2)][3] } : cardWord(id) || C[id.slice(2)]; logError(id[0] === 't' ? 'en' : 'zh', id, w ? (w.h || w.c || w.en) : id, 'Quên', w ? (w.m || w.vi || '') : ''); if (session.q.length < 80) session.q.push(id); }
     else session.ok++;
     nextCard();
   };
@@ -970,11 +983,191 @@ function vThi(main){
   const e = $('#tErr'); if (e && !e.disabled) e.onclick = () => { session = null; location.hash = '#/on/loi'; };
 }
 
+/* ===================== NHẬP MÔN: pinyin · nét · bộ thủ ===================== */
+// Thanh mẫu: [âm, chữ mẫu để nghe, pinyin mẫu, gần giống tiếng Việt]
+const INITIALS = [
+  ['Hai môi · môi răng', [['b', '爸', 'bà', '"p" không bật hơi'], ['p', '怕', 'pà', '"p" bật hơi mạnh'], ['m', '妈', 'mā', '"m"'], ['f', '发', 'fā', '"ph"']]],
+  ['Đầu lưỡi', [['d', '大', 'dà', '"t" không bật hơi'], ['t', '他', 'tā', '"th" bật hơi'], ['n', '拿', 'ná', '"n"'], ['l', '拉', 'lā', '"l"']]],
+  ['Cuống lưỡi', [['g', '哥', 'gē', '"c/k" không bật hơi'], ['k', '渴', 'kě', '"kh" bật hơi'], ['h', '喝', 'hē', '"h" khàn, gần "kh"']]],
+  ['Mặt lưỡi', [['j', '鸡', 'jī', '"ch" (chi)'], ['q', '七', 'qī', '"ch" bật hơi'], ['x', '西', 'xī', '"x"']]],
+  ['Uốn lưỡi', [['zh', '知', 'zhī', '"tr" uốn lưỡi'], ['ch', '吃', 'chī', '"tr" bật hơi'], ['sh', '诗', 'shī', '"s" uốn lưỡi'], ['r', '日', 'rì', '"r" nhẹ, gần "d"']]],
+  ['Đầu lưỡi phẳng', [['z', '字', 'zì', '"ch" lưỡi thẳng'], ['c', '次', 'cì', '"ch" lưỡi thẳng, bật hơi'], ['s', '四', 'sì', '"x" lưỡi thẳng']]],
+  ['Bán nguyên âm', [['y', '衣', 'yī', '"i" đầu âm'], ['w', '五', 'wǔ', '"u" đầu âm']]],
+];
+const FINALS = [
+  ['Đơn', [['a', '啊', 'ā'], ['o', '哦', 'ò'], ['e', '饿', 'è'], ['i', '一', 'yī'], ['u', '五', 'wǔ'], ['ü', '鱼', 'yú'], ['er', '二', 'èr']]],
+  ['Kép', [['ai', '爱', 'ài'], ['ei', '黑', 'hēi'], ['ao', '好', 'hǎo'], ['ou', '口', 'kǒu']]],
+  ['Mũi', [['an', '安', 'ān'], ['en', '很', 'hěn'], ['ang', '忙', 'máng'], ['eng', '冷', 'lěng'], ['ong', '东', 'dōng']]],
+  ['Bắt đầu bằng i', [['ia', '家', 'jiā'], ['ie', '谢', 'xiè'], ['iao', '小', 'xiǎo'], ['iu', '六', 'liù'], ['ian', '天', 'tiān'], ['in', '新', 'xīn'], ['iang', '想', 'xiǎng'], ['ing', '星', 'xīng'], ['iong', '熊', 'xióng']]],
+  ['Bắt đầu bằng u', [['ua', '花', 'huā'], ['uo', '我', 'wǒ'], ['uai', '快', 'kuài'], ['ui', '对', 'duì'], ['uan', '晚', 'wǎn'], ['un', '春', 'chūn'], ['uang', '黄', 'huáng'], ['ueng', '翁', 'wēng']]],
+  ['Bắt đầu bằng ü', [['üe', '学', 'xué'], ['üan', '远', 'yuǎn'], ['ün', '云', 'yún']]],
+];
+const TONES = [[1, 'mā', '妈', 'mẹ', 'Ngang, cao và đều — cao hơn thanh ngang tiếng Việt, giữ hơi như hát một nốt.'], [2, 'má', '麻', 'cây gai', 'Đi lên — gần dấu sắc, kéo từ giữa lên cao.'], [3, 'mǎ', '马', 'con ngựa', 'Xuống thấp rồi lên — trong câu thường chỉ đọc nửa đầu (xuống thấp, trầm).'], [4, 'mà', '骂', 'mắng', 'Rơi mạnh từ cao xuống — dứt khoát như ra lệnh, giữa dấu huyền và dấu nặng.'], [5, 'ma', '吗', '(trợ từ hỏi)', 'Thanh nhẹ — ngắn, nhẹ, không nhấn.']];
+const STROKES = [['横', 'héng', 'Ngang', 'trái → phải', '一二三'], ['竖', 'shù', 'Sổ', 'trên → dưới', '十中'], ['撇', 'piě', 'Phẩy', 'chéo xuống trái', '人八'], ['捺', 'nà', 'Mác', 'chéo xuống phải, đuôi xoè', '人大'], ['点', 'diǎn', 'Chấm', 'chấm ngắn', '六小'], ['提', 'tí', 'Hất', 'hất lên phải', '我打'], ['折', 'zhé', 'Gập', 'đổi hướng một lần', '口日'], ['钩', 'gōu', 'Móc', 'cuối nét móc lên', '小了']];
+const RULES = [['Ngang trước, sổ sau', '十'], ['Phẩy trước, mác sau', '人'], ['Trên trước, dưới sau', '三'], ['Trái trước, phải sau', '明'], ['Ngoài trước, trong sau', '月'], ['Vào nhà rồi mới đóng cửa', '国'], ['Giữa trước, hai bên sau', '小']];
+// Bộ thủ thường gặp nhất trong HSK1: [dạng, biến thể, Hán-Việt, nghĩa, gợi nhớ]
+const RADS = [
+  ['人', '亻', 'nhân', 'người', 'Đứng bên trái chữ: 你 他 们 — chữ về con người'],
+  ['口', '', 'khẩu', 'miệng', 'Chữ về nói, ăn, hỏi: 吃 喝 叫 吗'],
+  ['女', '', 'nữ', 'phụ nữ', '妈 姐 妹 好 — người nữ'],
+  ['子', '', 'tử', 'con', '好 学 孩 字'],
+  ['木', '', 'mộc', 'cây, gỗ', '本 机 桌 椅 — đồ gỗ, cây cối'],
+  ['日', '', 'nhật', 'mặt trời, ngày', '明 时 昨 星 — thời gian, ánh sáng'],
+  ['月', '⺼', 'nguyệt / nhục', 'trăng; bên trái thường là thịt (肉)', '明 朋 脑 — bên trái chữ thường là "thịt, cơ thể"'],
+  ['言', '讠', 'ngôn', 'lời nói', '说 话 请 认 识 谁 — chữ về nói năng'],
+  ['水', '氵', 'thuỷ', 'nước', '没 汉 — ba chấm nước'],
+  ['火', '灬', 'hoả', 'lửa', '点 热 — bốn chấm lửa ở đáy chữ'],
+  ['土', '', 'thổ', 'đất', '在 坐 地'],
+  ['手', '扌', 'thủ', 'tay', '打 找 拿 — hành động bằng tay'],
+  ['心', '忄', 'tâm', 'tim, lòng', '想 您 忙 怎 — cảm xúc, suy nghĩ'],
+  ['宀', '', 'miên', 'mái nhà', '家 字 室 — dưới mái nhà'],
+  ['艸', '艹', 'thảo', 'cỏ', '茶 菜 苹 — cây cỏ, rau'],
+  ['辵', '辶', 'sước', 'bước đi', '这 还 进 远 — chuyển động, đường đi'],
+  ['门', '', 'môn', 'cửa', '们 问 间 — có cánh cửa'],
+  ['囗', '', 'vi', 'vây quanh', '国 四 回 因 — khung bao'],
+  ['王', '玉', 'vương / ngọc', 'vua; bên trái là ngọc', '玩 现 — viên ngọc'],
+  ['食', '饣', 'thực', 'ăn', '饭 饺 饿 — đồ ăn'],
+  ['糸', '纟', 'mịch', 'sợi tơ', '红 给 级 — sợi, dây'],
+  ['金', '钅', 'kim', 'kim loại, tiền', '钱 钟'],
+  ['贝', '', 'bối', 'vỏ sò, tiền', '贵 买 卖 — tiền bạc, mua bán'],
+  ['见', '', 'kiến', 'nhìn thấy', '视 觉 现'],
+  ['走', '', 'tẩu', 'đi, chạy', '起 超'],
+  ['足', '⻊', 'túc', 'chân', '跑 跳 路'],
+  ['刀', '刂', 'đao', 'dao', '到 别 分'],
+  ['力', '', 'lực', 'sức', '男 动 办'],
+  ['大', '', 'đại', 'to, lớn', '太 天 头'],
+  ['小', '⺌', 'tiểu', 'nhỏ', '少 当 尝'],
+  ['山', '', 'sơn', 'núi', '出 岁'],
+  ['田', '', 'điền', 'ruộng', '男 里 电'],
+  ['雨', '', 'vũ', 'mưa', '雪 零 — thời tiết'],
+  ['车', '', 'xa', 'xe', '辆 转'],
+  ['衣', '衤', 'y', 'áo', '衣 裤 — quần áo'],
+  ['犬', '犭', 'khuyển', 'chó', '狗 猫 — con vật'],
+  ['疒', '', 'nạch', 'bệnh', '病 疼 — ốm đau'],
+  ['阜', '阝', 'phụ / ấp', 'gò đất (trái) · vùng đất (phải)', '院 那 都'],
+  ['彳', '', 'xích', 'bước chân', '很 得 行'],
+  ['冫', '', 'băng', 'băng, lạnh', '冷 冰 — hai chấm băng'],
+  ['夕', '', 'tịch', 'buổi chiều tối', '多 名 外'],
+  ['十', '', 'thập', 'mười', '午 半 卖'],
+  ['一', '', 'nhất', 'một', '不 下 天'],
+  ['又', '', 'hựu', 'lại, tay phải', '对 友 欢 难'],
+  ['儿', '', 'nhân (đi)', 'người đi, đứa trẻ', '先 兄 元'],
+  ['八', '丷', 'bát', 'tám, chia ra', '分 公 只'],
+  ['米', '', 'mễ', 'gạo', '米 粥'],
+  ['目', '', 'mục', 'mắt', '看 睡 眼 — nhìn, ngủ'],
+];
+const radOf = i => RADS[i];
+function radExamples(i){
+  const [a, b] = RADS[i]; const forms = [a, b].filter(Boolean);
+  const out = D.chars.filter(c => c.c !== a && c.parts.some(p => forms.includes(p.c)));
+  return out.length ? out : D.chars.filter(c => forms.some(f => c.c.includes(f)) && c.c !== a);
+}
+let nmTab = 'pinyin', toneQ = null;
+function vNhapMon(main, arg){
+  if (arg) nmTab = arg;
+  const g = day();
+  const learnedR = RADS.filter((r, i) => S.cards['b:' + i] && S.cards['b:' + i].reps >= 1).length;
+  const tabs = [['pinyin', 'Pinyin & thanh điệu'], ['net', 'Nét cơ bản & bút thuận'], ['bo', 'Bộ thủ']];
+  let body = '';
+  if (nmTab === 'pinyin'){
+    body = `<div class="nm-grid">
+      <section class="drill" style="margin-top:0"><div class="q">4 thanh + thanh nhẹ <small class="hint">— bấm để nghe, đọc to theo 3 lần</small></div>
+        <div class="tones">${TONES.map(([t, py, ch, vi, how]) => `<button class="tone t${t}" data-say="${ch}"><span class="py">${py}</span><span class="han">${ch}</span><small>${vi}</small><em>${how}</em></button>`).join('')}</div>
+        <p class="hint">Biến điệu cần nhớ ngay: 3 + 3 → 2 + 3 (你好 đọc ní hǎo) · 不 trước thanh 4 thành bú (不是 bú shì) · 一 trước thanh 4 thành yí, trước thanh 1–3 thành yì.</p></section>
+      <section class="drill" style="margin-top:0"><div class="q">Luyện nghe thanh điệu <small class="hint">— nghe chữ, chọn thanh (phím 1–4)</small></div><div id="toneBox"></div></section>
+    </div>
+    <h2 class="h2">Thanh mẫu <small>phụ âm đầu · bấm để nghe chữ mẫu</small></h2>
+    <div class="pygroups">${INITIALS.map(([grp, list]) => `<div class="pyg"><b>${grp}</b><div>${list.map(([x, ch, py, vi]) => `<button class="pyk" data-say="${ch}" title="${esc(vi)}"><span class="k">${x}</span><span class="e">${ch} ${py}</span><small>${esc(vi)}</small></button>`).join('')}</div></div>`).join('')}</div>
+    <h2 class="h2">Vận mẫu <small>phần vần</small></h2>
+    <div class="pygroups">${FINALS.map(([grp, list]) => `<div class="pyg"><b>${grp}</b><div>${list.map(([x, ch, py]) => `<button class="pyk" data-say="${ch}"><span class="k">${x}</span><span class="e">${ch} ${py}</span></button>`).join('')}</div></div>`).join('')}</div>
+    <p class="hint">Quy tắc viết: ü sau j q x y viết thành u (ju, qu, xu, yu) · iou, uei, uen khi có phụ âm đầu viết gọn thành iu, ui, un · dấu thanh đặt trên a, o, e trước; không có thì đặt trên nguyên âm sau (guì, liù).</p>`;
+  } else if (nmTab === 'net'){
+    body = `<h2 class="h2" style="margin-top:0">8 nét cơ bản <small>mọi chữ Hán đều ghép từ các nét này · bấm chữ ví dụ để xem viết</small></h2>
+    <div class="strokes">${STROKES.map(([n, py, vi, how, ex]) => `<div class="stk"><span class="g han">${n}</span><b>${vi}</b><small>${py} · ${how}</small><div>${[...ex].map(c => `<button class="ex han" data-anim="${c}">${c}</button>`).join('')}</div></div>`).join('')}</div>
+    <h2 class="h2">7 quy tắc bút thuận <small>thứ tự viết — sai thứ tự thì chữ xấu và khó nhớ</small></h2>
+    <div class="rules">${RULES.map(([r, c], i) => `<button class="rule" data-anim="${c}"><span class="g han">${c}</span><div><b>${i + 1}. ${r}</b><small>Bấm để xem ${c} viết từng nét</small></div></button>`).join('')}</div>
+    <div class="drill"><div class="q">Bảng tập viết</div><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="tian" id="nmHw" style="width:220px;height:220px"><span class="g" style="font-size:150px">永</span></div>
+      <div style="max-width:46ch"><p>Chữ <b class="han">永</b> (vĩnh – mãi mãi) chứa gần đủ 8 nét cơ bản — người xưa dùng nó để luyện bút. Chọn một chữ bên trên để xem cách viết, rồi bấm <b>Tự viết</b> để vẽ bằng chuột / touchpad.</p>
+      <div class="tools"><button class="btn" id="nmAnim">Xem viết</button><button class="btn ghost" id="nmQuiz">Tự viết</button></div></div></div></div>`;
+  } else {
+    body = `<div class="drill" style="margin-top:0;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:280px"><div class="q" style="margin:0">${RADS.length} bộ thủ gặp nhiều nhất trong HSK1 · đã học ${learnedR}</div>
+      <p class="hint" style="margin-top:4px">Bộ thủ là "mảnh ghép" của chữ: nhìn bộ là đoán được chữ thuộc nhóm nghĩa nào (讠→ nói năng, 氵→ nước, 扌→ tay). Học 5 bộ mỗi ngày, kèm âm Hán-Việt — người Việt nhớ nhanh hơn hẳn.</p></div>
+      <button class="btn" id="goRad">Học & ôn bộ thủ</button></div>
+      <div class="rads">${RADS.map(([a, b, hv, mean], i) => { const ex = radExamples(i).slice(0, 5); const known = S.cards['b:' + i] && S.cards['b:' + i].reps >= 1; return `<button class="rad ${PAL[i % PAL.length]} ${known ? 'known' : ''}" data-r="${i}"><span class="g han">${a}${b ? `<small>${b}</small>` : ''}</span><b>bộ ${esc(hv)}</b><span>${esc(mean)}</span><span class="exs han">${ex.map(c => c.c).join(' ')}</span></button>`; }).join('')}</div>`;
+  }
+  main.innerHTML = topHTML(false) + `<h1 class="h1">Nhập môn: pinyin · nét chữ · bộ thủ</h1>
+    <p class="lead">Tiếng Trung không có bảng chữ cái: chữ Hán ghép từ <b>nét</b> thành <b>bộ thủ</b>, rồi bộ thủ ghép thành chữ; còn cách đọc ghi bằng <b>pinyin</b> (chữ La-tinh + dấu thanh). Ba thứ này là nền móng — học trước và ôn song song suốt HSK1.</p>
+    <div class="tabs">${tabs.map(([k, t]) => `<button class="${k === nmTab ? 'on' : ''}" data-t="${k}">${t}</button>`).join('')}</div>${body}`;
+  $$('.tabs button', main).forEach(b => b.onclick = () => { location.hash = '#/nhap-mon/' + b.dataset.t; });
+  $$('[data-say]', main).forEach(b => b.onclick = () => speak(b.dataset.say, 'zh-CN', .7));
+  if (nmTab === 'pinyin') paintTone();
+  if (nmTab === 'net'){
+    let cur = '永', writer = null;
+    const mk = c => { if (!window.HanziWriter) { toast('Cần mạng để tải dữ liệu nét chữ.'); return null; } cur = c; const box = $('#nmHw'); box.innerHTML = ''; writer = HanziWriter.create(box, c, { width: 220, height: 220, padding: 14, strokeColor: '#2a2622', radicalColor: '#d2462f', outlineColor: '#eadfcb', delayBetweenStrokes: 260, strokeAnimationSpeed: .9 }); return writer; };
+    $$('[data-anim]', main).forEach(b => b.onclick = () => { const w = mk(b.dataset.anim); if (w) { w.animateCharacter(); $('#nmHw').scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
+    $('#nmAnim').onclick = () => { const w = writer || mk(cur); if (w) w.animateCharacter(); };
+    $('#nmQuiz').onclick = () => { const w = writer || mk(cur); if (w) { w.hideCharacter(); w.quiz({ showHintAfterMisses: 2, onComplete: d => { toast(`Xong chữ ${cur} — ${d.totalMistakes} lỗi nét.`); addXP(2, 'write'); } }); } };
+  }
+  if (nmTab === 'bo'){
+    $('#goRad').onclick = () => { session = null; location.hash = '#/on/bo'; };
+    $$('[data-r]', main).forEach(b => b.onclick = () => openRad(+b.dataset.r));
+  }
+}
+function paintTone(){
+  const box = $('#toneBox'); if (!box) return;
+  const pool = D.words.filter(w => [...w.h].length === 1 && w.tn[0] >= 1 && w.tn[0] <= 4);
+  if (!toneQ) toneQ = { w: pool[Math.floor(Math.random() * pool.length)], n: 0, ok: 0 };
+  const w = toneQ.w;
+  box.innerHTML = `<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><button class="btn" id="tPlay">🔊 Nghe</button><span class="hint" style="margin:0">Đúng ${toneQ.ok}/${toneQ.n}</span></div>
+    <div class="tonepick">${[1, 2, 3, 4].map(t => `<button class="t${t}" data-t="${t}"><b>${t}</b><small>${['', 'ngang ˉ', 'lên ˊ', 'xuống-lên ˇ', 'rơi ˋ'][t]}</small></button>`).join('')}</div><div id="tRes"></div>`;
+  const play = () => speak(w.h, 'zh-CN', .75); play();
+  $('#tPlay').onclick = play;
+  let done = false;
+  const pick = t => {
+    if (done) return; done = true; const ok = t === w.tn[0]; toneQ.n++; if (ok) toneQ.ok++;
+    $$('.tonepick button', box).forEach(b => { const v = +b.dataset.t; if (v === w.tn[0]) b.classList.add('right'); else if (v === t) b.classList.add('wrong'); });
+    addXP(ok ? 2 : 1, 'tone'); if (!ok) logError('zh', null, 'Thanh điệu: ' + w.h, 'thanh ' + t, `thanh ${w.tn[0]} (${w.p})`);
+    $('#tRes').innerHTML = `<div class="tone-ans"><span class="han t${w.tn[0]}" style="font-size:44px">${w.h}</span><div><b class="t${w.tn[0]}" style="font-size:20px">${esc(w.p)}</b> · ${esc(w.m)}<br><small class="hint">Hán-Việt: ${esc(w.hv)}</small></div><button class="btn small" id="tNext">Câu tiếp (Enter)</button></div>`;
+    $('#tNext').onclick = () => { toneQ.w = pool[Math.floor(Math.random() * pool.length)]; paintTone(); };
+  };
+  $$('.tonepick button', box).forEach(b => b.onclick = () => pick(+b.dataset.t));
+  layerKeys = null;
+  setKeys(null);
+  toneKeys = e => { if (/^[1-4]$/.test(e.key) && !done) { e.preventDefault(); pick(+e.key); } else if (e.key === 'Enter' && done) { e.preventDefault(); $('#tNext').click(); } else if (e.key === ' ' && !done) { e.preventDefault(); play(); } };
+}
+let toneKeys = null;
+function openRad(i){
+  const [a, b, hv, mean, tip] = RADS[i]; const ex = radExamples(i);
+  const dr = drawer(`<div class="cd-head"><div class="tian" id="rdHw" style="width:150px;height:150px"><span class="g" style="font-size:108px">${a}</span></div>
+    <div class="cd-meta"><b>Bộ ${esc(hv)}</b><div class="py">${b ? `Biến thể khi đứng cạnh: <span class="han" style="font-size:30px">${b}</span>` : ''}</div><div class="hv">Nghĩa: ${esc(mean)}</div>
+    <div class="tools"><button class="btn small" id="rdAnim">Xem viết</button><button class="btn small ghost" id="rdQuiz">Tự viết</button></div></div></div>
+    <h3 class="h2">Gợi nhớ</h3><p>${esc(tip)}</p>
+    <h3 class="h2">Chữ HSK1 có bộ này <small>${ex.length} chữ</small></h3>
+    <div class="wlist">${ex.slice(0, 16).map(c => `<button class="wrow" data-ch="${c.c}" style="text-align:left;width:100%"><span class="h t${c.tn}">${c.c}</span><span class="p">${esc(c.hv.join(', '))}</span><span class="m">${esc(c.m || '')}</span><span class="hv">Bài ${c.l}</span></button>`).join('') || '<p class="hint">Chưa có chữ HSK1 nào dùng bộ này.</p>'}</div>`);
+  let w = null;
+  const mk = () => { if (w || !window.HanziWriter) return w; const box = $('#rdHw'); box.innerHTML = ''; w = HanziWriter.create(box, a, { width: 150, height: 150, padding: 10, strokeColor: '#2a2622', outlineColor: '#eadfcb', onLoadCharDataError: () => { box.innerHTML = `<span class="g" style="font-size:108px">${a}</span>`; toast('Chưa có dữ liệu nét cho bộ này.'); } }); return w; };
+  $('#rdAnim', dr).onclick = () => { const x = mk(); if (x) x.animateCharacter(); else toast('Cần mạng để tải dữ liệu nét chữ.'); };
+  $('#rdQuiz', dr).onclick = () => { const x = mk(); if (x) { x.hideCharacter(); x.quiz({ onComplete: d => { toast(`Xong — ${d.totalMistakes} lỗi nét.`); addXP(2, 'write'); } }); } };
+  $$('[data-ch]', dr).forEach(x => x.onclick = () => openChar(x.dataset.ch));
+  speak(a, 'zh-CN', .7);
+}
+function cardRadical(box, id){
+  const i = +id.slice(2); const [a, b, hv, mean, tip] = RADS[i]; const isNew = !S.cards[id];
+  const ex = radExamples(i).slice(0, 6);
+  const back = () => `<div class="ans"><div class="m" style="font-size:24px;font-weight:800">Bộ ${esc(hv)} — ${esc(mean)}</div>${b ? `<div class="hv">Biến thể: <span class="han" style="font-size:24px">${b}</span></div>` : ''}<div class="ex">${esc(tip)}<div class="zh" style="margin-top:6px">${ex.map(c => `<span class="t${c.tn}">${c.c}</span>`).join(' ')}</div></div></div>${rateBar(id)}`;
+  box.innerHTML = `<div class="mode">Bộ thủ${isNew ? ' mới' : ''} · nhớ tên Hán-Việt và nghĩa</div><div class="tian"><span class="g">${a}</span></div>` +
+    (isNew ? back() : `<div class="ask" style="font-size:16px;font-weight:600;color:var(--ink-3)">Bộ gì? Nghĩa là gì? Kể 2 chữ có bộ này.</div><button class="btn" id="flip" style="margin-top:auto">Hiện đáp án</button>`);
+  if (isNew){ bindRates(box, id); return; }
+  const flip = () => { $('#flip').remove(); box.insertAdjacentHTML('beforeend', back()); bindRates(box, id); };
+  $('#flip').onclick = flip;
+  setKeys(e => { if (e.key === ' ' && $('#flip')) { e.preventDefault(); flip(); } });
+}
+
 /* ===================== tìm nhanh ===================== */
 function openPalette(){
   $('#layer').innerHTML = `<div class="pal-bg"><div class="pal" role="dialog" aria-label="Tìm nhanh"><input id="palIn" placeholder="Tìm chữ Hán, pinyin không dấu, nghĩa, Hán-Việt… (Ctrl+K)" autocomplete="off"><ul id="palList"></ul></div></div>`;
   const inp = $('#palIn'), ul = $('#palList'); let items = [], sel = 0;
-  const pages = [['今', 'Trang chủ', 'Kế hoạch và buổi học tối nay', '#/'], ['习', 'Ôn thẻ đến hạn', 'Bắt đầu phiên ôn', '#/on'], ['字', 'Chữ Hán', 'Theo từng bài', '#/chu'], ['句', 'Luyện câu', 'Ngữ pháp và câu', '#/cau'], ['说', 'Nghe & nói', 'Nói đuổi, chấm phát âm', '#/noi'], ['EN', 'TOEIC', 'Collocation, Part 5', '#/toeic'], ['记', 'Sổ tay & lỗi', 'Ghi chép, sổ lỗi, sao lưu', '#/so'], ['路', 'Lộ trình', '123 buổi', '#/lo-trinh'], ['听', 'Video & nghe', 'Video giảng theo bài', '#/video'], ['典', 'Tra từ điển', 'Trung – Việt – Anh', '#/tra'], ['考', 'Luyện thi', 'Kiểm tra lên cấp, đề thi thử', '#/thi']];
+  const pages = [['今', 'Trang chủ', 'Kế hoạch và buổi học tối nay', '#/'], ['习', 'Ôn thẻ đến hạn', 'Bắt đầu phiên ôn', '#/on'], ['字', 'Chữ Hán', 'Theo từng bài', '#/chu'], ['句', 'Luyện câu', 'Ngữ pháp và câu', '#/cau'], ['说', 'Nghe & nói', 'Nói đuổi, chấm phát âm', '#/noi'], ['EN', 'TOEIC', 'Collocation, Part 5', '#/toeic'], ['记', 'Sổ tay & lỗi', 'Ghi chép, sổ lỗi, sao lưu', '#/so'], ['路', 'Lộ trình', '123 buổi', '#/lo-trinh'], ['听', 'Video & nghe', 'Video giảng theo bài', '#/video'], ['典', 'Tra từ điển', 'Trung – Việt – Anh', '#/tra'], ['考', 'Luyện thi', 'Kiểm tra lên cấp, đề thi thử', '#/thi'], ['一', 'Nhập môn', 'Pinyin, nét cơ bản, bộ thủ', '#/nhap-mon']];
   const paint = () => {
     const q = inp.value.trim().toLowerCase(); const qn = noTone(q).replace(/\s/g, '');
     let words = [], chars = [];
@@ -1022,10 +1215,11 @@ document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if (typing) return;
   if (keyHandler && route().name === 'on') { keyHandler(e); if (e.defaultPrevented) return; }
+  if (toneKeys && route().name === 'nhap-mon' && nmTab === 'pinyin') { toneKeys(e); if (e.defaultPrevented) return; }
   if (e.key === '/') { e.preventDefault(); openPalette(); return; }
   if (e.key === 'g') { gPending = Date.now(); return; }
   if (Date.now() - gPending < 900){
-    const map = { h: '#/', o: '#/on', c: '#/chu', u: '#/cau', n: '#/noi', t: '#/toeic', s: '#/so', l: '#/lo-trinh', v: '#/video', d: '#/tra', k: '#/thi' };
+    const map = { m: '#/nhap-mon', h: '#/', o: '#/on', c: '#/chu', u: '#/cau', n: '#/noi', t: '#/toeic', s: '#/so', l: '#/lo-trinh', v: '#/video', d: '#/tra', k: '#/thi' };
     if (map[e.key]) { e.preventDefault(); location.hash = map[e.key]; }
     gPending = 0;
   }
