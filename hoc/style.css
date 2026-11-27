@@ -318,6 +318,53 @@ textarea.note:focus{outline:none;border-color:var(--ink-3);background:#fff}
 .search-big input:focus{outline:none;border-color:var(--ink)}
 .ext{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 
+/* ---------- nhập môn ---------- */
+.nm-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:start}
+.tones{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.tone{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:16px;background:var(--panel);border:1.5px solid var(--line);text-align:center}
+.tone:hover{border-color:currentColor}
+.tone .py{font-size:26px;font-weight:800}
+.tone .han{font-size:34px;line-height:1.1;color:var(--ink)}
+.tone small{font-size:12.5px;color:var(--ink-2);font-weight:600}
+.tone em{font-style:normal;font-size:11.5px;line-height:1.35;color:var(--ink-3);margin-top:4px}
+.tonepick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.tonepick button{padding:14px 6px;border-radius:15px;background:var(--panel);border:1.5px solid var(--line-2);display:flex;flex-direction:column;align-items:center}
+.tonepick button b{font-size:26px}
+.tonepick button small{font-size:12px;color:var(--ink-2);font-weight:600}
+.tonepick button.right{background:var(--mint);border-color:var(--mint-ink)}.tonepick button.wrong{background:var(--rose);border-color:var(--rose-ink)}
+.tone-ans{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.tone-ans .btn{margin-left:auto}
+.pygroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-bottom:12px}
+.pyg{background:var(--panel);border-radius:var(--r-lg);box-shadow:var(--sh);padding:14px}
+.pyg > b{display:block;font-size:13.5px;color:var(--ink-2);margin-bottom:8px}
+.pyg > div{display:flex;flex-wrap:wrap;gap:8px}
+.pyk{display:flex;flex-direction:column;align-items:flex-start;padding:8px 12px;border-radius:13px;background:var(--card);border:1.5px solid var(--line);min-width:84px;text-align:left}
+.pyk:hover{border-color:var(--ink-3)}
+.pyk .k{font-size:22px;font-weight:800;color:var(--sky-ink)}
+.pyk .e{font-family:var(--han);font-size:14px;color:var(--ink-2)}
+.pyk small{font-size:11.5px;color:var(--ink-3);line-height:1.3}
+.strokes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stk{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh);padding:14px 16px;display:flex;flex-direction:column;gap:3px}
+.stk .g{font-size:38px;line-height:1;color:var(--seal)}
+.stk b{font-size:17px}
+.stk small{color:var(--ink-3);font-size:12.5px}
+.stk .ex{font-size:26px;padding:4px 8px;border-radius:9px;background:var(--panel);margin:6px 6px 0 0}
+.stk .ex:hover{background:var(--sand)}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rule{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;background:var(--card);box-shadow:var(--sh);text-align:left}
+.rule .g{font-size:40px;line-height:1;color:var(--sky-ink)}
+.rule b{display:block;font-size:15px}
+.rule small{color:var(--ink-3);font-size:12.5px}
+.rads{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;margin-top:16px}
+.rad{border-radius:var(--r-lg);padding:14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:2px;text-align:left;position:relative}
+.rad .g{font-size:46px;line-height:1.05}
+.rad .g small{font-size:26px;margin-left:8px;opacity:.75}
+.rad b{font-size:15.5px;color:var(--ink);margin-top:4px}
+.rad span{font-size:13px;color:var(--ink);opacity:.8}
+.rad .exs{font-size:17px;opacity:.9;margin-top:4px}
+.rad.known::after{content:'✓';position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+@media (max-width:1200px){.nm-grid{grid-template-columns:1fr}.strokes{grid-template-columns:repeat(2,1fr)}.tones{grid-template-columns:repeat(3,1fr)}}
+
 /* ---------- sổ ---------- */
 .notes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .nitem{background:var(--card);border-radius:17px;box-shadow:var(--sh);padding:14px 16px}
