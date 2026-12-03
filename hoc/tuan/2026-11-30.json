@@ -1,0 +1,1211 @@
+{
+ "week": "2026-11-30",
+ "made": "2026-12-03T09:30:00+07:00",
+ "plan": "Tuần chuyển tiếp: từ Thứ 5 03/12 chuyển sang mô hình soạn bài theo tuần. Trung: ôn sâu Bài 1 (chào hỏi, 您/你, 不 biến điệu) rồi vào Bài 2 (叫, 什么, 是/不是, 很, 也). Hàn: khởi động 10 nguyên âm, chưa bắt buộc. TOEIC: collocation hợp đồng – mua sắm, rồi Part 7 email + đề mini. Từ tuần 07/12 bắt đầu Hangul chính thức.",
+ "days": {
+  "2026-12-03": {
+   "zh": {
+    "title": "Ôn Bài 1: chào hỏi – cảm ơn – tạm biệt",
+    "goal": "Chào đúng đối tượng (你/您/大家), đáp lời cảm ơn, đọc đúng biến điệu của 不 và 你好.",
+    "steps": [
+     [
+      "Ôn thẻ Bài 1",
+      10
+     ],
+     [
+      "Đọc phần giảng + nghe mẫu câu",
+      15
+     ],
+     [
+      "Bài tập",
+      25
+     ],
+     [
+      "Tập viết 7 chữ",
+      10
+     ]
+    ],
+    "intro": "• 你 và 您: cùng nghĩa “bạn / anh / chị”, nhưng 您 có thêm 心 (tim) ở dưới — nói “bằng cả tấm lòng”, dùng với thầy cô, người lớn tuổi, khách hàng. Trong công việc, gặp đối tác lần đầu hãy nói 您好.\n• 们 biến danh từ chỉ người thành số nhiều: 你 → 你们, 同学 → 同学们. Không dùng 们 khi phía trước đã có số đếm (không nói “三个同学们”).\n• 你好 đọc là ní hǎo: hai thanh 3 đứng liền nhau thì thanh 3 đầu đổi thành thanh 2 — chữ viết vẫn giữ dấu thanh 3.\n• 不客气 đọc là bú kèqi: 不 đứng trước thanh 4 (客 kè) thì đổi thành thanh 2.\n• 谢谢 đọc xièxie — chữ thứ hai đọc thanh nhẹ, ngắn và nhẹ.",
+    "grammar": [
+     {
+      "t": "你好 / 您好 / 大家好",
+      "vi": "Công thức chào: đối tượng + 好. Muốn chào một nhóm thì dùng 大家 hoặc ‘danh từ + 们’.",
+      "ex": [
+       [
+        "老师好！",
+        "lǎoshī hǎo",
+        "Em chào thầy/cô!"
+       ],
+       [
+        "同学们好！",
+        "tóngxuémen hǎo",
+        "Chào các bạn!"
+       ],
+       [
+        "大家好！",
+        "dàjiā hǎo",
+        "Chào mọi người!"
+       ]
+      ]
+     },
+     {
+      "t": "谢谢 — 不客气",
+      "vi": "Cảm ơn và đáp lời. 不客气 nghĩa đen là “đừng khách sáo”.",
+      "ex": [
+       [
+        "谢谢您！",
+        "xièxie nín",
+        "Cảm ơn ông/bà!"
+       ],
+       [
+        "不客气。",
+        "bú kèqi",
+        "Không có gì."
+       ]
+      ]
+     },
+     {
+      "t": "再见",
+      "vi": "Tạm biệt: 再 (lại) + 见 (gặp) = hẹn gặp lại. Có thể thêm người được chào phía trước: 老师再见！",
+      "ex": [
+       [
+        "老师再见！",
+        "lǎoshī zàijiàn",
+        "Em chào thầy/cô ạ (khi ra về)!"
+       ]
+      ]
+     }
+    ],
+    "write": [
+     "你",
+     "好",
+     "您",
+     "们",
+     "谢",
+     "再",
+     "见"
+    ],
+    "ex": [
+     {
+      "t": "mcq",
+      "q": "Sáng đến lớp gặp cô giáo, em nói:",
+      "o": [
+       "老师好！",
+       "你们好！",
+       "再见！",
+       "不客气！"
+      ],
+      "a": 0,
+      "why": "Chào thầy cô: 老师 + 好. 你们好 là chào nhiều người ngang hàng."
+     },
+     {
+      "t": "mcq",
+      "q": "Gặp đối tác lớn tuổi lần đầu, câu chào lịch sự nhất là:",
+      "o": [
+       "你好！",
+       "您好！",
+       "你们好！",
+       "大家好！"
+      ],
+      "a": 1,
+      "why": "您 là dạng kính trọng của 你, dùng với người lớn tuổi, cấp trên, khách hàng."
+     },
+     {
+      "t": "mcq",
+      "q": "谢谢！",
+      "o": [
+       "再见！",
+       "不客气！",
+       "你好！",
+       "老师好！"
+      ],
+      "a": 1,
+      "why": "Đáp lại lời cảm ơn: 不客气 (không có gì)."
+     },
+     {
+      "t": "tf",
+      "q": "Trong 你好, chữ 你 được đọc với thanh 2.",
+      "a": true,
+      "why": "Hai thanh 3 liền nhau: thanh 3 đầu đổi thành thanh 2 → ní hǎo."
+     },
+     {
+      "t": "tf",
+      "q": "Muốn chào nhiều thầy cô cùng lúc, có thể nói 老师们好。",
+      "a": true,
+      "why": "Danh từ chỉ người + 们 = số nhiều: 老师们好 (chào các thầy cô). Nhưng đã có số đếm thì bỏ 们: 三个老师, không nói 三个老师们."
+     },
+     {
+      "t": "mcq",
+      "q": "不客气",
+      "o": [
+       "bù kèqi",
+       "bú kèqi",
+       "bǔ kèqi",
+       "bū kèqi"
+      ],
+      "a": 1,
+      "why": "不 đứng trước thanh 4 (客 kè) đổi thành thanh 2: bú kèqi."
+     },
+     {
+      "t": "mcq",
+      "q": "Chữ nào là cách gọi kính trọng (ông/bà, thầy/cô)?",
+      "o": [
+       "你",
+       "您",
+       "好",
+       "们"
+      ],
+      "a": 1,
+      "why": "您 = 你 + 心 (tim) — nói bằng cả tấm lòng."
+     },
+     {
+      "t": "fill",
+      "q": "谢谢！—— ＿＿＿。",
+      "a": [
+       "不客气"
+      ],
+      "why": "Gõ bằng bàn phím pinyin: bukeqi."
+     },
+     {
+      "t": "order",
+      "q": "Sắp xếp thành câu chào cả lớp",
+      "toks": [
+       "同学",
+       "们",
+       "好"
+      ],
+      "a": "同学们好",
+      "vi": "Chào các bạn!"
+     },
+     {
+      "t": "order",
+      "q": "Sắp xếp thành câu chào khi ra về",
+      "toks": [
+       "老师",
+       "再",
+       "见"
+      ],
+      "a": "老师再见",
+      "vi": "Em chào cô ạ (tạm biệt)."
+     },
+     {
+      "t": "read",
+      "title": "Đọc hiểu: cuối buổi học",
+      "text": "学生：老师好！\n老师：同学们好！\n学生：谢谢老师！\n老师：不客气。再见！\n学生：老师再见！",
+      "vi": "Học sinh: Em chào cô!\nCô giáo: Chào các em!\nHọc sinh: Em cảm ơn cô!\nCô giáo: Không có gì. Tạm biệt!\nHọc sinh: Em chào cô ạ!",
+      "qs": [
+       {
+        "t": "tf",
+        "q": "Người trả lời 同学们好 là giáo viên.",
+        "a": true,
+        "why": "老师：同学们好！"
+       },
+       {
+        "t": "mcq",
+        "q": "Học sinh nói câu nào để cảm ơn?",
+        "o": [
+         "谢谢老师！",
+         "老师好！",
+         "老师再见！"
+        ],
+        "a": 0,
+        "why": "谢谢 = cảm ơn."
+       },
+       {
+        "t": "tf",
+        "q": "Giáo viên đáp lời cảm ơn bằng 再见.",
+        "a": false,
+        "why": "Cô đáp 不客气 trước, sau đó mới chào 再见."
+       }
+      ]
+     },
+     {
+      "t": "tr",
+      "q": "Chào mọi người! Cảm ơn mọi người!",
+      "a": "大家好！谢谢大家！",
+      "lang": "zh",
+      "why": "大家 đứng trước 好 khi chào, đứng sau 谢谢 khi cảm ơn."
+     }
+    ]
+   },
+   "ko": {
+    "title": "Khởi động: 10 nguyên âm cơ bản (không bắt buộc)",
+    "goal": "Làm quen hình dáng và âm của 10 nguyên âm trước khi vào Hangul chính thức Thứ 2 tới.",
+    "steps": [
+     [
+      "Xem bảng nguyên âm + nghe",
+      8
+     ],
+     [
+      "Bài tập nghe",
+      7
+     ]
+    ],
+    "intro": "Nguyên âm Hangul được tạo từ 3 yếu tố: nét chấm/ngắn (trời), nét ngang ㅡ (đất), nét sổ ㅣ (người). Nguyên âm có nét chính đứng (ㅏ ㅓ ㅣ…) và nguyên âm có nét chính nằm (ㅗ ㅜ ㅡ…).\nThêm một nét ngắn thì thêm âm “i” phía trước: ㅏ a → ㅑ ya, ㅓ eo → ㅕ yeo, ㅗ o → ㅛ yo, ㅜ u → ㅠ yu.\nKhi viết một nguyên âm đứng một mình, phải thêm ㅇ câm ở vị trí phụ âm đầu: 아, 어, 오, 우.",
+    "vocab": [
+     {
+      "w": "아이",
+      "m": "đứa trẻ"
+     },
+     {
+      "w": "오이",
+      "m": "dưa chuột"
+     },
+     {
+      "w": "우유",
+      "m": "sữa",
+      "h": "牛乳",
+      "hv": "ngưu nhũ"
+     },
+     {
+      "w": "여우",
+      "m": "con cáo"
+     },
+     {
+      "w": "이유",
+      "m": "lý do",
+      "h": "理由",
+      "hv": "lý do"
+     }
+    ],
+    "write": [
+     "ㅏ",
+     "ㅓ",
+     "ㅗ",
+     "ㅜ",
+     "ㅡ",
+     "ㅣ"
+    ],
+    "ex": [
+     {
+      "t": "mcq",
+      "q": "Nghe và chọn chữ đúng",
+      "say": "아",
+      "sayLang": "ko",
+      "o": [
+       "아",
+       "어",
+       "오",
+       "우"
+      ],
+      "a": 0,
+      "why": "아 = ㅇ câm + ㅏ (a)."
+     },
+     {
+      "t": "mcq",
+      "q": "Nghe và chọn chữ đúng",
+      "say": "우",
+      "sayLang": "ko",
+      "o": [
+       "오",
+       "우",
+       "으",
+       "이"
+      ],
+      "a": 1,
+      "why": "우 = u. 오 là ô (tròn môi hơn, miệng nhỏ hơn)."
+     },
+     {
+      "t": "mcq",
+      "q": "ㅓ đọc gần với âm nào của tiếng Việt?",
+      "o": [
+       "ô",
+       "ơ",
+       "u",
+       "ư"
+      ],
+      "a": 1,
+      "why": "ㅓ (eo) gần “ơ” nhưng miệng mở rộng hơn."
+     },
+     {
+      "t": "mcq",
+      "q": "Thêm một nét ngắn vào ㅗ thì được chữ nào?",
+      "o": [
+       "ㅛ",
+       "ㅠ",
+       "ㅑ",
+       "ㅕ"
+      ],
+      "a": 0,
+      "why": "ㅗ o → ㅛ yo."
+     },
+     {
+      "t": "mcq",
+      "q": "우유",
+      "say": "우유",
+      "sayLang": "ko",
+      "o": [
+       "sữa",
+       "con cáo",
+       "đứa trẻ",
+       "dưa chuột"
+      ],
+      "a": 0,
+      "why": "우유 (牛乳 ngưu nhũ) — sữa."
+     },
+     {
+      "t": "tf",
+      "q": "Viết nguyên âm a đứng một mình phải viết là 아.",
+      "a": true,
+      "why": "Âm tiết không có phụ âm đầu luôn có ㅇ câm."
+     }
+    ]
+   },
+   "en": {
+    "title": "Part 5 · Collocation hợp đồng & mua sắm",
+    "goal": "Nhận ra cặp từ đi liền (collocation) — dạng câu từ vựng gặp nhiều nhất ở Part 5.",
+    "steps": [
+     [
+      "Học 8 collocation",
+      10
+     ],
+     [
+      "Làm 8 câu có giờ (4 phút)",
+      15
+     ],
+     [
+      "Đọc giải thích, ghi bẫy",
+      15
+     ],
+     [
+      "Dịch 1 câu",
+      5
+     ]
+    ],
+    "intro": "Câu từ vựng Part 5 thường có 4 phương án cùng nghĩa gần nhau; đáp án là từ đi được với từ bên cạnh chỗ trống. Mẹo: nhìn từ ngay sau chỗ trống (giới từ, danh từ) trước khi nhìn nghĩa. Ví dụ: comply WITH, be subject TO, in accordance WITH, meet A DEADLINE.",
+    "vocab": [
+     {
+      "w": "comply with",
+      "m": "tuân thủ",
+      "ex": "All bidders must comply with the safety regulations."
+     },
+     {
+      "w": "award a contract",
+      "m": "trao hợp đồng",
+      "ex": "The contract was awarded to Delta Engineering."
+     },
+     {
+      "w": "submit a bid",
+      "m": "nộp hồ sơ dự thầu",
+      "ex": "Please submit your bid by Friday."
+     },
+     {
+      "w": "be subject to",
+      "m": "tuỳ thuộc vào, phải qua",
+      "ex": "The design is subject to the Owner's approval."
+     },
+     {
+      "w": "meet a deadline",
+      "m": "kịp hạn chót",
+      "ex": "We worked overtime to meet the deadline."
+     },
+     {
+      "w": "be responsible for",
+      "m": "chịu trách nhiệm",
+      "ex": "She is responsible for subcontractor meetings."
+     },
+     {
+      "w": "in accordance with",
+      "m": "theo đúng",
+      "ex": "Payments are made in accordance with the contract."
+     },
+     {
+      "w": "place an order",
+      "m": "đặt hàng",
+      "ex": "We placed an order for 500 safety helmets."
+     }
+    ],
+    "ex": [
+     {
+      "t": "mcq",
+      "q": "All bidders must ------- with the safety regulations listed in Section 4.",
+      "o": [
+       "comply",
+       "follow",
+       "obey",
+       "meet"
+      ],
+      "a": 0,
+      "why": "Chỉ 'comply' đi với 'with'. follow/obey không cần giới từ; meet đi với requirements/standards."
+     },
+     {
+      "t": "mcq",
+      "q": "The contract was ------- to Delta Engineering after a three-week evaluation.",
+      "o": [
+       "awarded",
+       "rewarded",
+       "won",
+       "given up"
+      ],
+      "a": 0,
+      "why": "award a contract to sb = trao hợp đồng cho ai. 'reward' là thưởng cho thành tích; 'won' cần chủ ngữ là bên thắng."
+     },
+     {
+      "t": "mcq",
+      "q": "Please ------- your bid no later than 5 p.m. on Friday.",
+      "o": [
+       "submit",
+       "commit",
+       "admit",
+       "permit"
+      ],
+      "a": 0,
+      "why": "submit a bid/proposal/report = nộp."
+     },
+     {
+      "t": "mcq",
+      "q": "The final design is ------- to approval by the Owner's engineer.",
+      "o": [
+       "subject",
+       "subjected",
+       "subjecting",
+       "subjective"
+      ],
+      "a": 0,
+      "why": "be subject to + N = phải được (phê duyệt)… Cụm cố định hay gặp trong hợp đồng."
+     },
+     {
+      "t": "mcq",
+      "q": "We worked overtime to ------- the deadline set by the client.",
+      "o": [
+       "meet",
+       "reach",
+       "catch",
+       "make up"
+      ],
+      "a": 0,
+      "why": "meet a deadline = kịp hạn. 'reach' đi với agreement/target."
+     },
+     {
+      "t": "mcq",
+      "q": "Ms. Hoang is ------- for coordinating all subcontractor meetings.",
+      "o": [
+       "responsible",
+       "responsive",
+       "response",
+       "responsibly"
+      ],
+      "a": 0,
+      "why": "be responsible for + V-ing. 'responsive' = phản hồi nhanh."
+     },
+     {
+      "t": "mcq",
+      "q": "All payments will be made in ------- with the terms of the contract.",
+      "o": [
+       "accordance",
+       "according",
+       "accord",
+       "accordingly"
+      ],
+      "a": 0,
+      "why": "in accordance with = theo đúng. 'according to' không đi với 'in … with'."
+     },
+     {
+      "t": "mcq",
+      "q": "The purchasing team ------- an order for 500 safety helmets yesterday.",
+      "o": [
+       "placed",
+       "put",
+       "set",
+       "ordered for"
+      ],
+      "a": 0,
+      "why": "place an order = đặt hàng."
+     },
+     {
+      "t": "tr",
+      "q": "Vui lòng nộp hồ sơ dự thầu trước 5 giờ chiều thứ Sáu.",
+      "a": "Please submit your bid by 5 p.m. on Friday.",
+      "lang": "en",
+      "why": "'by' = chậm nhất là (hạn chót)."
+     }
+    ]
+   }
+  },
+  "2026-12-04": {
+   "zh": {
+    "title": "Bài 2: 我叫李文 — giới thiệu tên, 是/不是, 很, 也",
+    "goal": "Hỏi và nói tên, phủ định bằng 不, xin lỗi – đáp lời, nói ‘rất vui được quen’.",
+    "steps": [
+     [
+      "Video bài 2",
+      20
+     ],
+     [
+      "Từ mới + chiết tự",
+      25
+     ],
+     [
+      "Ngữ pháp",
+      20
+     ],
+     [
+      "Bài tập",
+      20
+     ],
+     [
+      "Tập viết",
+      5
+     ]
+    ],
+    "video": "https://www.youtube.com/watch?v=QCMNev3x0TM",
+    "intro": "• Trật tự câu tiếng Trung cơ bản giống tiếng Việt: Chủ ngữ – Động từ – Tân ngữ (我叫李文 = Tôi tên là Lý Văn).\n• Câu hỏi có từ để hỏi (什么 = cái gì) giữ nguyên vị trí của thông tin cần hỏi — không đảo lên đầu như tiếng Anh: 你叫什么名字？ (Bạn tên là gì?).\n• 不 phủ định đặt trước động từ/tính từ: 我不是老师。Nhớ 不是 đọc bú shì.\n• 很 thường đứng trước tính từ cho câu tròn nhịp, nghĩa ‘rất’ khá nhẹ: 我很高兴。\n• 也 (cũng) luôn đứng sau chủ ngữ, trước động từ: 我也是学生 — không nói 也我是学生.\n• Chiết tự: 叫 = 口 (miệng) + 丩 → gọi, kêu; 名 = 夕 (buổi tối) + 口: tối trời không thấy mặt, phải gọi tên — cách giải thích phổ biến trong sách chữ Hán.",
+    "vocab": [
+     {
+      "w": "请问",
+      "p": "qǐngwèn",
+      "m": "xin hỏi",
+      "hv": "thỉnh vấn"
+     },
+     {
+      "w": "你",
+      "p": "nǐ",
+      "m": "bạn, anh, chị",
+      "hv": "nễ"
+     },
+     {
+      "w": "叫",
+      "p": "jiào",
+      "m": "tên là; gọi",
+      "hv": "khiếu"
+     },
+     {
+      "w": "什么",
+      "p": "shénme",
+      "m": "cái gì",
+      "hv": "thậm ma"
+     },
+     {
+      "w": "名字",
+      "p": "míngzi",
+      "m": "tên",
+      "hv": "danh tự"
+     },
+     {
+      "w": "我",
+      "p": "wǒ",
+      "m": "tôi",
+      "hv": "ngã"
+     },
+     {
+      "w": "不",
+      "p": "bù",
+      "m": "không",
+      "hv": "bất"
+     },
+     {
+      "w": "是",
+      "p": "shì",
+      "m": "là",
+      "hv": "thị"
+     },
+     {
+      "w": "对不起",
+      "p": "duìbuqǐ",
+      "m": "xin lỗi",
+      "hv": "đối bất khởi"
+     },
+     {
+      "w": "没关系",
+      "p": "méi guānxi",
+      "m": "không sao",
+      "hv": "một quan hệ"
+     },
+     {
+      "w": "没事",
+      "p": "méishì",
+      "m": "không sao, không có gì",
+      "hv": "một sự"
+     },
+     {
+      "w": "很",
+      "p": "hěn",
+      "m": "rất",
+      "hv": "ngận"
+     },
+     {
+      "w": "高兴",
+      "p": "gāoxìng",
+      "m": "vui, vui mừng",
+      "hv": "cao hứng"
+     },
+     {
+      "w": "认识",
+      "p": "rènshi",
+      "m": "quen biết",
+      "hv": "nhận thức"
+     },
+     {
+      "w": "也",
+      "p": "yě",
+      "m": "cũng",
+      "hv": "dã"
+     }
+    ],
+    "grammar": [
+     {
+      "t": "叫 + tên",
+      "vi": "Nói tên. Lịch sự hơn: 您叫什么名字？ hoặc 请问，你叫什么名字？",
+      "ex": [
+       [
+        "我叫李文。",
+        "wǒ jiào Lǐ Wén",
+        "Tôi tên là Lý Văn."
+       ],
+       [
+        "你叫什么名字？",
+        "nǐ jiào shénme míngzi",
+        "Bạn tên là gì?"
+       ]
+      ]
+     },
+     {
+      "t": "A 是 B / A 不是 B",
+      "vi": "Câu chữ 是: ‘A là B’. Phủ định thêm 不 trước 是.",
+      "ex": [
+       [
+        "我是学生。",
+        "wǒ shì xuésheng",
+        "Tôi là học sinh."
+       ],
+       [
+        "我不是老师。",
+        "wǒ bú shì lǎoshī",
+        "Tôi không phải giáo viên."
+       ]
+      ]
+     },
+     {
+      "t": "也 / 很",
+      "vi": "也 đứng trước động từ; 很 đứng trước tính từ.",
+      "ex": [
+       [
+        "我也是学生。",
+        "wǒ yě shì xuésheng",
+        "Tôi cũng là học sinh."
+       ],
+       [
+        "认识你很高兴。",
+        "rènshi nǐ hěn gāoxìng",
+        "Rất vui được quen bạn."
+       ]
+      ]
+     },
+     {
+      "t": "对不起 — 没关系 / 没事",
+      "vi": "Xin lỗi và đáp lời. 没事 thân mật hơn.",
+      "ex": [
+       [
+        "对不起！",
+        "duìbuqǐ",
+        "Xin lỗi!"
+       ],
+       [
+        "没关系。",
+        "méi guānxi",
+        "Không sao."
+       ]
+      ]
+     }
+    ],
+    "write": [
+     "我",
+     "叫",
+     "什",
+     "么",
+     "名",
+     "字",
+     "是",
+     "认",
+     "识"
+    ],
+    "ex": [
+     {
+      "t": "mcq",
+      "q": "你叫什么名字？",
+      "o": [
+       "Bạn là ai?",
+       "Bạn tên là gì?",
+       "Bạn có khoẻ không?",
+       "Bạn là học sinh à?"
+      ],
+      "a": 1,
+      "why": "叫 = tên là, 什么 = gì, 名字 = tên."
+     },
+     {
+      "t": "fill",
+      "q": "我＿＿李文。",
+      "a": [
+       "叫"
+      ],
+      "why": "叫 + tên: 我叫李文."
+     },
+     {
+      "t": "order",
+      "q": "Sắp xếp thành câu hỏi",
+      "toks": [
+       "你",
+       "叫",
+       "什么",
+       "名字"
+      ],
+      "a": "你叫什么名字",
+      "vi": "Bạn tên là gì?"
+     },
+     {
+      "t": "order",
+      "q": "Sắp xếp thành câu",
+      "toks": [
+       "我",
+       "也",
+       "是",
+       "学生"
+      ],
+      "a": "我也是学生",
+      "vi": "Tôi cũng là học sinh."
+     },
+     {
+      "t": "mcq",
+      "q": "不是",
+      "o": [
+       "bù shì",
+       "bú shì",
+       "bǔ shì",
+       "bū shì"
+      ],
+      "a": 1,
+      "why": "是 thanh 4 → 不 đổi thành thanh 2: bú shì."
+     },
+     {
+      "t": "mcq",
+      "q": "Câu nào đúng?",
+      "o": [
+       "也我是学生。",
+       "我是也学生。",
+       "我也是学生。",
+       "我是学生也。"
+      ],
+      "a": 2,
+      "why": "也 đứng sau chủ ngữ, trước động từ 是."
+     },
+     {
+      "t": "tf",
+      "q": "对不起 dùng để cảm ơn.",
+      "a": false,
+      "why": "对不起 = xin lỗi; cảm ơn là 谢谢."
+     },
+     {
+      "t": "mcq",
+      "q": "对不起！",
+      "o": [
+       "没关系。",
+       "不客气。",
+       "再见。",
+       "谢谢。"
+      ],
+      "a": 0,
+      "why": "Đáp lại lời xin lỗi: 没关系 / 没事. 不客气 dùng để đáp lời cảm ơn."
+     },
+     {
+      "t": "mcq",
+      "q": "Chữ nào nghĩa là ‘gọi; tên là’?",
+      "o": [
+       "叫",
+       "是",
+       "也",
+       "很"
+      ],
+      "a": 0,
+      "why": "叫 = 口 (miệng) + 丩 → dùng miệng để gọi."
+     },
+     {
+      "t": "read",
+      "title": "Đọc hiểu: làm quen",
+      "text": "李文：你好！请问，你叫什么名字？\n王小语：我叫王小语。你叫什么名字？\n李文：我叫李文。认识你很高兴！\n王小语：认识你我也很高兴。我是学生。\n李文：我也是学生。",
+      "vi": "Lý Văn: Chào bạn! Xin hỏi, bạn tên là gì?\nVương Tiểu Ngữ: Mình tên là Vương Tiểu Ngữ. Bạn tên là gì?\nLý Văn: Mình tên là Lý Văn. Rất vui được quen bạn!\nVương Tiểu Ngữ: Mình cũng rất vui được quen bạn. Mình là học sinh.\nLý Văn: Mình cũng là học sinh.",
+      "qs": [
+       {
+        "t": "tf",
+        "q": "Hai người là thầy và trò.",
+        "a": false,
+        "why": "Cả hai đều nói 我是学生 / 我也是学生."
+       },
+       {
+        "t": "mcq",
+        "q": "Người thứ hai tên là gì?",
+        "o": [
+         "李文",
+         "王小语",
+         "老师"
+        ],
+        "a": 1,
+        "why": "我叫王小语."
+       },
+       {
+        "t": "tf",
+        "q": "Lý Văn rất vui được quen Tiểu Ngữ.",
+        "a": true,
+        "why": "认识你很高兴！"
+       }
+      ]
+     },
+     {
+      "t": "tr",
+      "q": "Tôi không phải là giáo viên, tôi là học sinh.",
+      "a": "我不是老师，我是学生。",
+      "lang": "zh",
+      "why": "不 đứng trước 是."
+     }
+    ]
+   },
+   "ko": {
+    "title": "Khởi động 2: đọc nguyên âm trong từ (không bắt buộc)",
+    "goal": "Nhận ra 10 nguyên âm trong các từ đơn giản.",
+    "steps": [
+     [
+      "Nghe và đọc to 6 từ",
+      8
+     ],
+     [
+      "Bài tập nghe",
+      7
+     ]
+    ],
+    "vocab": [
+     {
+      "w": "아우",
+      "m": "em (từ cổ)"
+     },
+     {
+      "w": "이",
+      "m": "số 2; răng",
+      "h": "二",
+      "hv": "nhị"
+     },
+     {
+      "w": "오",
+      "m": "số 5",
+      "h": "五",
+      "hv": "ngũ"
+     },
+     {
+      "w": "여유",
+      "m": "sự thong thả",
+      "h": "餘裕",
+      "hv": "dư dụ"
+     },
+     {
+      "w": "우유",
+      "m": "sữa",
+      "h": "牛乳",
+      "hv": "ngưu nhũ"
+     },
+     {
+      "w": "이유",
+      "m": "lý do",
+      "h": "理由",
+      "hv": "lý do"
+     }
+    ],
+    "write": [
+     "ㅑ",
+     "ㅕ",
+     "ㅛ",
+     "ㅠ"
+    ],
+    "ex": [
+     {
+      "t": "mcq",
+      "q": "Nghe và chọn từ đúng",
+      "say": "여우",
+      "sayLang": "ko",
+      "o": [
+       "여우",
+       "야우",
+       "요우",
+       "우여"
+      ],
+      "a": 0,
+      "why": "여우 (con cáo) = 여 (yeo) + 우 (u)."
+     },
+     {
+      "t": "mcq",
+      "q": "Nghe và chọn từ đúng",
+      "say": "이유",
+      "sayLang": "ko",
+      "o": [
+       "이유",
+       "이요",
+       "아유",
+       "으유"
+      ],
+      "a": 0,
+      "why": "이유 (理由 lý do)."
+     },
+     {
+      "t": "mcq",
+      "q": "오 là số mấy? (gợi ý: âm Hán-Việt ngũ)",
+      "o": [
+       "2",
+       "4",
+       "5",
+       "10"
+      ],
+      "a": 2,
+      "why": "오 = 五 (ngũ) = 5. Số Hán – Hàn rất giống âm Hán-Việt."
+     },
+     {
+      "t": "mcq",
+      "q": "ㅠ đọc là?",
+      "o": [
+       "yo",
+       "yu",
+       "ya",
+       "yeo"
+      ],
+      "a": 1,
+      "why": "ㅜ u + một nét → ㅠ yu."
+     },
+     {
+      "t": "tf",
+      "q": "우유 và 牛乳 (ngưu nhũ) là cùng một từ gốc Hán.",
+      "a": true,
+      "why": "Khoảng 60% từ vựng tiếng Hàn là từ gốc Hán — người Việt có lợi thế lớn."
+     }
+    ]
+   },
+   "en": {
+    "title": "Part 7 · Email nội bộ + đề mini",
+    "goal": "Đọc nhanh email, tìm thông tin, đoán nghĩa từ theo ngữ cảnh; làm 4 câu Part 5 có giờ.",
+    "steps": [
+     [
+      "Đọc email (3 phút)",
+      5
+     ],
+     [
+      "Trả lời 4 câu",
+      10
+     ],
+     [
+      "4 câu Part 5 (2 phút)",
+      10
+     ],
+     [
+      "Chữa bài, ghi bẫy",
+      20
+     ]
+    ],
+    "intro": "Part 7: đọc câu hỏi TRƯỚC, gạch từ khoá (tên, ngày, số), rồi mới quét bài. Câu hỏi ‘closest in meaning’ phải thay từ vào câu gốc để thử, không chọn theo nghĩa phổ biến nhất của từ.",
+    "vocab": [
+     {
+      "w": "delegation",
+      "m": "đoàn đại biểu",
+      "ex": "A delegation from the Owner will visit the site."
+     },
+     {
+      "w": "shuttle bus",
+      "m": "xe đưa đón",
+      "ex": "A shuttle bus will run every 15 minutes."
+     },
+     {
+      "w": "temporary pass",
+      "m": "thẻ ra vào tạm thời",
+      "ex": "You may request a temporary pass."
+     },
+     {
+      "w": "take effect",
+      "m": "có hiệu lực",
+      "ex": "The new policy will take effect on 1 January."
+     }
+    ],
+    "ex": [
+     {
+      "t": "read",
+      "title": "E-mail: Đỗ xe trong ngày kiểm tra",
+      "text": "From: Facilities Office\nTo: All Project Staff\nSubject: Parking during the inspection visit\n\nOn Tuesday, 15 December, a delegation from the Owner will visit the site for the quarterly inspection. To keep the main car park free for visitors, staff are asked to park in Lot C, behind the warehouse, from 7:00 a.m. to 4:00 p.m. that day. A shuttle bus will run between Lot C and the site office every 15 minutes. Staff who need to carry heavy equipment may request a temporary pass for the main car park by contacting the Facilities Office before Friday, 11 December.",
+      "lang": "en",
+      "say": false,
+      "qs": [
+       {
+        "t": "mcq",
+        "q": "Why are staff asked to park in Lot C?",
+        "o": [
+         "To leave space for visitors",
+         "Because the main car park is being repaired",
+         "To reduce traffic near the warehouse",
+         "Because of a new security rule"
+        ],
+        "a": 0,
+        "why": "'To keep the main car park free for visitors'."
+       },
+       {
+        "t": "mcq",
+        "q": "What will be available on 15 December?",
+        "o": [
+         "A free lunch",
+         "A shuttle bus",
+         "Extra security guards",
+         "A guided tour"
+        ],
+        "a": 1,
+        "why": "'A shuttle bus will run between Lot C and the site office'."
+       },
+       {
+        "t": "mcq",
+        "q": "How can staff get permission to use the main car park?",
+        "o": [
+         "By arriving before 7:00 a.m.",
+         "By contacting the Facilities Office in advance",
+         "By showing their ID badge",
+         "By riding the shuttle bus"
+        ],
+        "a": 1,
+        "why": "'request a temporary pass… by contacting the Facilities Office before Friday'."
+       },
+       {
+        "t": "mcq",
+        "q": "The word \"delegation\" is closest in meaning to",
+        "o": [
+         "group of representatives",
+         "set of documents",
+         "type of vehicle",
+         "formal schedule"
+        ],
+        "a": 0,
+        "why": "delegation = đoàn đại diện."
+       }
+      ]
+     },
+     {
+      "t": "mcq",
+      "q": "The inspection report ------- to all department heads by the end of the day.",
+      "o": [
+       "will be sent",
+       "will send",
+       "has sent",
+       "sending"
+      ],
+      "a": 0,
+      "why": "Báo cáo được gửi (bị động), mốc tương lai 'by the end of the day'."
+     },
+     {
+      "t": "mcq",
+      "q": "Visitors must be accompanied by a staff member ------- they are on site.",
+      "o": [
+       "while",
+       "during",
+       "until",
+       "unless"
+      ],
+      "a": 0,
+      "why": "Sau chỗ trống là mệnh đề (they are…) → liên từ 'while'. 'during' + danh từ."
+     },
+     {
+      "t": "mcq",
+      "q": "The new parking policy will take ------- on 1 January.",
+      "o": [
+       "effect",
+       "affect",
+       "effective",
+       "effectively"
+      ],
+      "a": 0,
+      "why": "take effect = có hiệu lực. 'affect' là động từ."
+     },
+     {
+      "t": "mcq",
+      "q": "Please contact Mr. Lam ------- you have any questions about the schedule.",
+      "o": [
+       "if",
+       "so",
+       "but",
+       "although"
+      ],
+      "a": 0,
+      "why": "Điều kiện: nếu có câu hỏi thì liên hệ."
+     }
+    ]
+   }
+  }
+ },
+ "test": {
+  "zh": [
+   {
+    "t": "mcq",
+    "q": "您好！",
+    "o": [
+     "Chào bạn (thân mật)",
+     "Chào ông/bà (kính trọng)",
+     "Tạm biệt",
+     "Cảm ơn"
+    ],
+    "a": 1,
+    "why": "您 kính trọng."
+   },
+   {
+    "t": "mcq",
+    "q": "Chữ nào nghĩa là ‘tên’?",
+    "o": [
+     "名字",
+     "什么",
+     "认识",
+     "高兴"
+    ],
+    "a": 0,
+    "why": "名字 míngzi."
+   },
+   {
+    "t": "fill",
+    "q": "认识你很＿＿！",
+    "a": [
+     "高兴"
+    ],
+    "why": "认识你很高兴 = rất vui được quen bạn."
+   },
+   {
+    "t": "order",
+    "q": "Sắp xếp",
+    "toks": [
+     "我",
+     "不",
+     "是",
+     "老师"
+    ],
+    "a": "我不是老师",
+    "vi": "Tôi không phải giáo viên."
+   },
+   {
+    "t": "tf",
+    "q": "再见 nghĩa là ‘hẹn gặp lại’.",
+    "a": true,
+    "why": "再 lại + 见 gặp."
+   }
+  ],
+  "en": [
+   {
+    "t": "mcq",
+    "q": "The supplier failed to ------- the delivery deadline for the second time.",
+    "o": [
+     "meet",
+     "attend",
+     "reach",
+     "obey"
+    ],
+    "a": 0,
+    "why": "meet a deadline."
+   },
+   {
+    "t": "mcq",
+    "q": "All changes to the scope of work are ------- to written approval.",
+    "o": [
+     "subject",
+     "subjects",
+     "subjected",
+     "subjecting"
+    ],
+    "a": 0,
+    "why": "be subject to approval."
+   }
+  ]
+ }
+}
