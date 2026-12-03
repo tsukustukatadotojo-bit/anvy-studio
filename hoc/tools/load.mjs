@@ -1,0 +1,11 @@
+// Nạp dữ liệu của Phòng học (data.js, ko.js) để các công cụ dòng lệnh dùng chung
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const win = {};
+new Function('window', fs.readFileSync(path.join(here, '..', 'data.js'), 'utf8'))(win);
+new Function('window', fs.readFileSync(path.join(here, '..', 'ko.js'), 'utf8'))(win);
+export const D = win.HOC_DATA, KD = win.KO_DATA, ROOT = path.join(here, '..');
+export const EXTRA = new Set('一二三四五六七八九十两零了李文中北京王小语大兴'.split(''));
+export function charsUpTo(l){ const s = new Set(EXTRA); D.words.filter(w => w.l <= Math.max(1, l)).forEach(w => [...w.h].forEach(c => s.add(c))); return s; }
+export function koGrammarOf(u){ const sc1 = KD.grammar.filter(g => g.lv === 'SC1'); if (u < 1 || u > 14) return []; const a = Math.floor((u - 1) * sc1.length / 14), b = Math.floor(u * sc1.length / 14); return sc1.slice(a, Math.max(a + 1, b)); }
+export function weekDates(monday){ const out = []; const d = new Date(monday + 'T00:00:00Z'); for (let i = 0; i < 5; i++){ const x = new Date(d); x.setUTCDate(d.getUTCDate() + i); out.push(x.toISOString().slice(0, 10)); } return out; }
