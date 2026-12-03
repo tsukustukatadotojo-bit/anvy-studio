@@ -225,6 +225,37 @@
       "a": "大家好！谢谢大家！",
       "lang": "zh",
       "why": "大家 đứng trước 好 khi chào, đứng sau 谢谢 khi cảm ơn."
+     },
+     {
+      "t": "rw",
+      "k": "vi2x",
+      "q": "Em chào thầy ạ! Cảm ơn thầy!",
+      "a": [
+       "老师好！谢谢老师！",
+       "老师好！谢谢您！"
+      ],
+      "to": "zh",
+      "h": "Dùng 老师 và 谢谢"
+     },
+     {
+      "t": "rw",
+      "k": "x2vi",
+      "q": "同学们，再见！",
+      "a": [
+       "Các bạn, tạm biệt!",
+       "Tạm biệt các bạn!"
+      ],
+      "to": "vi"
+     },
+     {
+      "t": "rw",
+      "k": "tf",
+      "q": "你好！",
+      "a": [
+       "您好！"
+      ],
+      "to": "zh",
+      "h": "Đổi thành lời chào kính trọng"
      }
     ]
    },
@@ -348,6 +379,26 @@
       "q": "Viết nguyên âm a đứng một mình phải viết là 아.",
       "a": true,
       "why": "Âm tiết không có phụ âm đầu luôn có ㅇ câm."
+     },
+     {
+      "t": "rw",
+      "k": "word",
+      "q": "sữa",
+      "a": [
+       "우유"
+      ],
+      "to": "ko",
+      "h": "Viết bằng Hangul (bàn phím ⌨ → 한: d n d b)"
+     },
+     {
+      "t": "rw",
+      "k": "word",
+      "q": "dưa chuột",
+      "a": [
+       "오이"
+      ],
+      "to": "ko",
+      "h": "Viết bằng Hangul"
      }
     ]
    },
@@ -518,6 +569,27 @@
       "a": "Please submit your bid by 5 p.m. on Friday.",
       "lang": "en",
       "why": "'by' = chậm nhất là (hạn chót)."
+     },
+     {
+      "t": "rw",
+      "k": "tf",
+      "q": "The Owner must approve all design changes. (SUBJECT)",
+      "a": [
+       "All design changes are subject to the Owner's approval.",
+       "All design changes are subject to approval by the Owner."
+      ],
+      "to": "en",
+      "h": "Dùng BE SUBJECT TO"
+     },
+     {
+      "t": "rw",
+      "k": "vi2x",
+      "q": "Chúng tôi đã làm thêm giờ để kịp hạn chót của khách hàng.",
+      "a": [
+       "We worked overtime to meet the client's deadline.",
+       "We worked overtime to meet the deadline set by the client."
+      ],
+      "to": "en"
      }
     ]
    }
@@ -855,6 +927,35 @@
       "a": "我不是老师，我是学生。",
       "lang": "zh",
       "why": "不 đứng trước 是."
+     },
+     {
+      "t": "rw",
+      "k": "tf",
+      "q": "我是老师。",
+      "a": [
+       "我不是老师。"
+      ],
+      "to": "zh",
+      "h": "Đổi sang phủ định"
+     },
+     {
+      "t": "rw",
+      "k": "vi2x",
+      "q": "Tôi tên là Lý Văn, tôi cũng là học sinh.",
+      "a": [
+       "我叫李文，我也是学生。"
+      ],
+      "to": "zh"
+     },
+     {
+      "t": "rw",
+      "k": "para",
+      "q": "Xin chào! Tôi tên là Lý Văn. Tôi không phải là giáo viên, tôi là học sinh. Rất vui được quen bạn!",
+      "a": [
+       "你好！我叫李文。我不是老师，我是学生。认识你很高兴！"
+      ],
+      "to": "zh",
+      "h": "Viết lại cả đoạn"
      }
     ]
    },
@@ -971,6 +1072,26 @@
       "q": "우유 và 牛乳 (ngưu nhũ) là cùng một từ gốc Hán.",
       "a": true,
       "why": "Khoảng 60% từ vựng tiếng Hàn là từ gốc Hán — người Việt có lợi thế lớn."
+     },
+     {
+      "t": "rw",
+      "k": "word",
+      "q": "lý do",
+      "a": [
+       "이유"
+      ],
+      "to": "ko",
+      "h": "Viết bằng Hangul"
+     },
+     {
+      "t": "rw",
+      "k": "word",
+      "q": "con cáo",
+      "a": [
+       "여우"
+      ],
+      "to": "ko",
+      "h": "Viết bằng Hangul"
      }
     ]
    },
@@ -1123,6 +1244,16 @@
       ],
       "a": 0,
       "why": "Điều kiện: nếu có câu hỏi thì liên hệ."
+     },
+     {
+      "t": "rw",
+      "k": "para",
+      "q": "Thứ Ba ngày 15/12, đoàn đại diện Chủ đầu tư sẽ đến kiểm tra công trường. Để dành bãi đỗ xe chính cho khách, nhân viên vui lòng đỗ xe ở bãi C phía sau nhà kho. Xe đưa đón sẽ chạy 15 phút một chuyến giữa bãi C và văn phòng công trường.",
+      "a": [
+       "On Tuesday, 15 December, a delegation from the Owner will visit the site for an inspection. To keep the main car park free for visitors, staff are asked to park in Lot C behind the warehouse. A shuttle bus will run every 15 minutes between Lot C and the site office."
+      ],
+      "to": "en",
+      "h": "Viết lại thành thông báo tiếng Anh (dùng lại từ của bài đọc)"
      }
     ]
    }

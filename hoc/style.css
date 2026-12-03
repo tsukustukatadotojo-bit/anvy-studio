@@ -554,3 +554,45 @@ a.prow:hover{border-color:var(--ink-3);background:#fffdf7}
 @media (max-width:1100px){.pathstats{grid-template-columns:repeat(2,1fr)}.vrow{grid-template-columns:1fr 1fr}.gh{grid-template-columns:1fr}}
 
 .vt-en .vrow{grid-template-columns:minmax(170px,28%) 1fr}.vt-en .vrow .p,.vt-en .vrow .hv{display:none}
+
+/* ===================== bàn phím trên trang · viết lại · luyện tập · bài đọc ===================== */
+.kb{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;width:min(860px,96vw);background:#2a2622;color:#fff;border-radius:20px;padding:10px 12px 12px;box-shadow:0 18px 50px -10px rgba(0,0,0,.5)}
+body.kb-on .dock{display:none}
+body.kb-on .main{padding-bottom:330px}
+.kb-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.kt{display:flex;gap:4px;background:#3d3731;padding:3px;border-radius:11px}
+.kt button{color:#d9cfc2;font-weight:800;font-size:13px;padding:6px 11px;border-radius:8px}
+.kt button.on{background:#fff;color:#2a2622}
+.kh{flex:1;font-size:12px;color:#bfb3a5;line-height:1.35}
+.kx{color:#fff;width:30px;height:30px;border-radius:9px;font-size:15px}.kx:hover{background:#3d3731}
+.kr{display:flex;gap:5px;justify-content:center;margin-top:5px}
+.kb .k{min-width:44px;height:42px;border-radius:9px;background:#4a433c;color:#fff;font:600 17px/1 var(--sans);padding:0 8px;box-shadow:0 2px 0 #1b1815}
+.kb .k:hover{background:#5b534b}.kb .k:active{transform:translateY(1px)}
+.kb .k.w{min-width:64px;font-size:14px}.kb .k.sp{flex:1;max-width:340px;font-size:13px;color:#d9cfc2}
+.kb .k.tn{min-width:64px;font-size:12.5px;background:#5a3fa3}
+.kdiv{width:12px}
+.kc{display:flex;align-items:center;gap:6px;min-height:42px;padding:4px 6px;background:#fff;border-radius:11px;margin-bottom:4px;overflow-x:auto}
+.kc b{color:#2a2622;font-weight:700;font-size:14px;min-width:90px;padding:0 6px}
+.kc button{font:600 22px/1 var(--han);color:#2a2622;padding:4px 8px;border-radius:8px;white-space:nowrap}
+.kc button small{font:700 10px var(--sans);color:var(--ink-3);margin-right:3px;vertical-align:top}
+.kc button:hover,.kc button:first-of-type{background:var(--butter)}
+.ex.rw .q > span:not(.n){flex:1}
+.rwk{font-size:12px;font-weight:800;color:var(--rose-ink);text-transform:none}
+.ex.rw .para{font-weight:500;line-height:1.65}
+.rwin{min-height:56px;font-size:16px}.rwin.han{font-size:20px}.rwin.ko{font-size:18px}
+.lyhead{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.rcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left;box-shadow:var(--sh)}
+.rcard:hover{border-color:var(--ink-3)}.rcard b{font-size:17px}.rcard b.han{font-size:21px}.rcard small{color:var(--ink-3)}
+.lvl{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px}
+.lvl.l1{background:var(--mint);color:var(--mint-ink)}.lvl.l2{background:var(--sky);color:var(--sky-ink)}.lvl.l3{background:var(--butter);color:var(--butter-ink)}.lvl.l4{background:var(--rose);color:var(--rose-ink)}
+.rsents{display:grid;gap:4px;margin-top:8px}
+.rs{padding:8px 12px;border-radius:12px;cursor:pointer;line-height:1.75}
+.rs:hover{background:var(--panel)}
+.rs p{font-size:16px}.rs p.han{font-size:21px;line-height:1.85}.rs p.ko{font-size:18px}
+.rs .rv{font-size:14.5px;color:var(--sky-ink);background:var(--sky);border-radius:10px;padding:6px 10px;margin-top:4px;line-height:1.55}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+.gl{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 11px;border-radius:12px;background:var(--panel);text-align:left}
+.gl b{font-size:16px}.gl b.han{font-size:19px}.gl i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--ink-2)}.gl span{font-size:13px;color:var(--ink-3)}
+.vrow .w small.ok{color:var(--mint-ink);font-size:13px}
+.drawer:has(.reader){width:min(860px,100vw)}

@@ -47,7 +47,8 @@ Chỉ có các ngày Thứ 2–Thứ 6 của tuần đó (bỏ ngày nghỉ Tế
 | Điền | `{ "t": "fill", "q": "我＿＿李文。", "a": ["叫"], "why": "…" }` — chấm khớp chính xác (bỏ dấu câu, khoảng trắng) |
 | Xếp câu | `{ "t": "order", "q": "Sắp xếp thành câu", "toks": ["你", "叫", "什么", "名字"], "a": "你叫什么名字", "vi": "Bạn tên là gì?" }` — `toks` để đúng thứ tự, Phòng học tự xáo |
 | Dịch tự do | `{ "t": "tr", "q": "câu tiếng Việt", "a": "đáp án tham khảo", "lang": "zh" }` — học viên tự so hoặc gửi Claude chấm |
-| Đọc hiểu | `{ "t": "read", "title": "…", "text": "…", "vi": "bản dịch", "qs": [ mcq / tf ] }` |
+| Viết lại | `{ "t": "rw", "k": "vi2x", "q": "câu tiếng Việt", "a": ["đáp án 1", "cách viết khác"], "to": "zh", "h": "yêu cầu / gợi ý" }` — `k`: `vi2x` (Việt → ngoại ngữ), `x2vi` (ngoại ngữ → Việt, `to: "vi"`), `tf` (biến đổi câu trong cùng ngôn ngữ: phủ định, bị động, nối câu, đổi đuôi lịch sự…), `para` (viết lại cả đoạn), `word` (nhìn nghĩa viết từ). Máy chấm theo độ khớp với các đáp án, nên ghi đủ các cách viết đúng phổ biến |
+| Đọc hiểu | `{ "t": "read", "title": "…", "text": "…", "vi": "bản dịch", "qs": [ mcq / tf ] }` hoặc có dịch từng câu: `{ "t": "read", "title": "…", "lv": 2, "sents": [["câu gốc", "dịch"]], "gloss": [["từ", "phiên âm", "nghĩa"]], "qs": [...] }` — bài có `sents` hiện thêm ở mục Luyện tập → Bài đọc. Bài đọc mở rộng vượt phạm vi chữ HSK1 thì thêm `"ext": true` (luôn kèm bảng từ và dịch) |
 
 Thêm `"say": "câu cần đọc"` vào mcq/tf để có nút nghe (bài nghe); thêm `"sayLang": "ko"` hoặc `"en"` nếu không phải tiếng Trung. Với Part 6, đánh dấu chỗ trống trong `text` bằng `[1]` `[2]`… và mỗi câu hỏi tương ứng một chỗ trống.
 
@@ -56,4 +57,6 @@ Thêm `"say": "câu cần đọc"` vào mcq/tf để có nút nghe (bài nghe); 
 - Tiếng Trung: trong `ex` và `test`, chữ Hán đứng một mình — **không viết pinyin cạnh chữ Hán** trong câu hỏi và bài đọc (pinyin chỉ được có trong `vocab`, `grammar` và phần `why`). Giai đoạn HSK1 chỉ dùng chữ của các bài đã học tới hôm đó (công cụ kiểm tra sẽ báo chữ vượt bài).
 - Giải thích (`why`, `intro`) bằng tiếng Việt, đúng thứ tự [Đúng/Sai] → bản chất → câu chuẩn.
 - TOEIC: soạn câu mới theo đúng định dạng đề, không chép nguyên văn đề của ETS hay sách có bản quyền.
+- Mỗi buổi phải có bài viết lại (`rw`): câu Việt → ngoại ngữ, ngoại ngữ → Việt, biến đổi câu, và ít nhất một đoạn (`para`) mỗi 2 buổi.
+- Bài đọc tăng dần độ khó và độ dài theo tuần; tiếng Anh dùng bài dài (350–600 từ) nhiều từ mới. Chủ đề: đời sống, xã hội, con người, nghệ thuật, công việc (hợp đồng, mua sắm, dự án điện) và tin tức/văn hoá của Trung Quốc, Hàn Quốc, Anh/Mỹ.
 - Không có phần nói (speaking).

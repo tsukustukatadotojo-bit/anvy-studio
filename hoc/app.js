@@ -129,6 +129,7 @@ const cardWord = id => W[id.slice(2)];
 function cardUnlocked(id){
   const t = id[0];
   if (t === 't' || t === 'b') return true;
+  if (t === 'x') return !!XV[id];
   if (t === 'k') { const kw = KW[id.slice(2)]; return !!kw && kw.u <= koUnitNow(); }
   if (t === 'w') { const ch = C[id.slice(2)]; return ch && ch.l <= unlocked(); }
   const w = cardWord(id); return w && w.l <= unlocked();
@@ -156,10 +157,11 @@ function newCandidates(filter){
   }
   RADS.forEach((r, i) => { if (!S.cards['b:' + i]) out.push('b:' + i); });
   out.push(...koCands());
+  (S.themeQ || []).forEach(id => { if (!S.cards[id] && XV[id]) out.push(id); });
   return filter ? out.filter(filter) : out;
 }
 const newLeftToday = () => Math.max(0, S.settings.newPerDay - (day().neu || 0));
-const zhFilter = id => id[0] !== 't' && id[0] !== 'k';
+const zhFilter = id => id[0] !== 't' && id[0] !== 'k' && id[0] !== 'x';
 const koFilter = id => id[0] === 'k';
 const enFilter = id => id[0] === 't';
 function buildQueue({ filter = zhFilter, cap = 40, newCap = null, onlyIds = null } = {}){
@@ -288,7 +290,7 @@ function render(){
   const r = route(); setNav(r.name);
   const main = $('#main');
   if (r.name !== 'on') session = null;
-  const views = { home: vHome, on: vReview, chu: vChars, cau: vSentences, noi: vSpeak, toeic: vToeic, 'lo-trinh': vPath, so: vNotes, video: vVideo, tra: vTra, thi: vThi, 'nhap-mon': vNhapMon, ngay: vDay, han: vHan, de: vDe };
+  const views = { home: vHome, on: vReview, chu: vChars, cau: vSentences, noi: vSpeak, toeic: vToeic, 'lo-trinh': vPath, so: vNotes, video: vVideo, tra: vTra, thi: vThi, 'nhap-mon': vNhapMon, ngay: vDay, han: vHan, de: vDe, luyen: vLuyen };
   (views[r.name] || vHome)(main, r.arg);
   bindTop(); renderMe();
   main.focus({ preventScroll: true });
@@ -431,7 +433,7 @@ function paintSession(main){
     <p class="hint" style="text-align:center;margin-top:10px">Phím: <span class="kbd">Space</span> hiện đáp án · <span class="kbd">1</span>–<span class="kbd">4</span> chấm · <span class="kbd">Enter</span> kiểm tra / tiếp</p>
   </div>`;
   const box = $('#sc');
-  ({ r: cardRecognize, p: cardProduce, l: cardListen, w: cardWrite, t: cardToeic, b: cardRadical, k: cardKorean })[type](box, id);
+  ({ r: cardRecognize, p: cardProduce, l: cardListen, w: cardWrite, t: cardToeic, b: cardRadical, k: cardKorean, x: cardTheme })[type](box, id);
 }
 function nextCard(){ session.i++; paintSession($('#main')); }
 function rateBar(id, onRated){
@@ -444,7 +446,7 @@ function bindRates(box, id){
     const isNew = !S.cards[id];
     rate(id, q);
     if (isNew) { addXP(3, 'neu'); if (id[0] === 'b') day().rad = (day().rad || 0) + 1; } else addXP(q >= 3 ? 2 : 1, 'rev');
-    if (q === 1){ session.bad++; const w = id[0] === 'k' ? { h: (KW[id.slice(2)] || {}).k, m: (KW[id.slice(2)] || {}).m } : id[0] === 't' ? T[id.slice(2)] : id[0] === 'b' ? { h: RADS[+id.slice(2)][0], m: 'bộ ' + RADS[+id.slice(2)][2] + ' – ' + RADS[+id.slice(2)][3] } : cardWord(id) || C[id.slice(2)]; logError(id[0] === 't' ? 'en' : id[0] === 'k' ? 'ko' : 'zh', id, w ? (w.h || w.c || w.en) : id, 'Quên', w ? (w.m || w.vi || '') : ''); if (session.q.length < 80) session.q.push(id); }
+    if (q === 1){ session.bad++; const w = id[0] === 'x' ? { h: (XV[id] || {}).w, m: (XV[id] || {}).m } : id[0] === 'k' ? { h: (KW[id.slice(2)] || {}).k, m: (KW[id.slice(2)] || {}).m } : id[0] === 't' ? T[id.slice(2)] : id[0] === 'b' ? { h: RADS[+id.slice(2)][0], m: 'bộ ' + RADS[+id.slice(2)][2] + ' – ' + RADS[+id.slice(2)][3] } : cardWord(id) || C[id.slice(2)]; logError(id[0] === 't' ? 'en' : id[0] === 'k' ? 'ko' : id[0] === 'x' ? ((XV[id] || {}).lang || 'zh') : 'zh', id, w ? (w.h || w.c || w.en) : id, 'Quên', w ? (w.m || w.vi || '') : ''); if (session.q.length < 80) session.q.push(id); }
     else session.ok++;
     nextCard();
   };
@@ -1162,6 +1164,8 @@ $('#dock').onclick = e => {
   else if (a === 'speak') location.hash = '#/noi';
   else if (a === 'note') openQuickNote();
   else if (a === 'five') { session = null; location.hash = '#/on/five'; if (route().name === 'on') render(); }
+  else if (a === 'kb') kbToggle();
+  else if (a === 'luyen') location.hash = '#/luyen';
 };
 let gPending = 0;
 document.addEventListener('keydown', e => {
@@ -1243,14 +1247,15 @@ function exHTML(list, key, lang){
   return `<div class="exlist">${list.map((ex, i) => {
     if (ex.t === 'read'){
       const qs = ex.qs || [];
-      return `<div class="readbox"><div class="rhead"><b>${esc(ex.title || 'Đọc hiểu')}</b>${ex.vi ? `<button class="btn small ghost" data-vi>Xem bản dịch</button>` : ''}${ex.say !== false && (lang === 'zh' || lang === 'ko' || lang === 'en') ? `<button class="btn small ghost" data-sayall="${esc(ex.text)}">🔊 Nghe cả bài</button>` : ''}</div>
-        <div class="rtext ${LCLS(ex.lang || lang)}">${esc(ex.text).replace(/\n/g, '<br>').replace(/\[(\d)\]/g, '<b class="blank">[$1]</b>')}</div>${ex.vi ? `<div class="rvi" hidden>${esc(ex.vi).replace(/\n/g, '<br>')}</div>` : ''}
+      return `<div class="readbox"><div class="rhead"><b>${esc(ex.title || 'Đọc hiểu')}</b>${ex.vi || ex.sents ? `<button class="btn small ghost" data-vi>Xem bản dịch</button>` : ''}${ex.say !== false && (lang === 'zh' || lang === 'ko' || lang === 'en') ? `<button class="btn small ghost" data-sayall="${esc(ex.text || (ex.sents || []).map(x => x[0]).join(' '))}">🔊 Nghe cả bài</button>` : ''}</div>
+        ${ex.sents ? `<div class="rsents rtext">${ex.sents.map(([a, b]) => `<div class="rs" data-rs><p class="${LCLS(ex.lang || lang)}">${esc(a)}</p><p class="rv" hidden>${esc(b)}</p></div>`).join('')}</div>${(ex.gloss || []).length ? `<div class="gloss">${ex.gloss.map(g => `<button class="gl" data-gsay="${esc(g[0])}"><b class="${LCLS(ex.lang || lang)}">${esc(g[0])}</b>${g[1] ? `<i>${esc(g[1])}</i>` : ''}<span>${esc(g[2] || '')}</span></button>`).join('')}</div>` : ''}` : `<div class="rtext ${LCLS(ex.lang || lang)}">${esc(ex.text).replace(/\n/g, '<br>').replace(/\[(\d)\]/g, '<b class="blank">[$1]</b>')}</div>${ex.vi ? `<div class="rvi" hidden>${esc(ex.vi).replace(/\n/g, '<br>')}</div>` : ''}`}
         ${qs.map((q, j) => itemHTML(q, `${key}:${i}.${j}`, ++n, ex.lang || lang, true)).join('')}</div>`;
     }
     return itemHTML(ex, `${key}:${i}`, ++n, ex.lang || lang);
   }).join('')}</div>`;
 }
 function itemHTML(ex, k, n, lang, inRead){
+  if (ex.t === 'rw') return rwHTML(ex, k, n, lang);
   const st = S.ex[k]; const done = !!st;
   const qcls = (ex.qz ? 'big ' : '') + scriptCls(ex.q);
   const head = `<div class="q"><span class="n">${n}</span><span class="${qcls}">${ex.q ? esc(ex.q).replace(/\n/g, '<br>') : ''}</span>${ex.say ? `<button class="icbtn" data-say="${esc(ex.say)}" data-sl="${ex.sayLang || lang}" title="Nghe">🔊</button>` : ''}</div>`;
@@ -1263,7 +1268,7 @@ function itemHTML(ex, k, n, lang, inRead){
   } else if (ex.t === 'tf'){
     body = `<div class="eopts">${[['Đúng', true], ['Sai', false]].map(([t, v]) => `<button class="mid ${done && v === ex.a ? 'right' : ''} ${done && st.v === v && v !== ex.a ? 'wrong' : ''}" data-tf="${v}" ${done ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
   } else if (ex.t === 'fill'){
-    body = `<div class="erow"><input class="einput ${LCLS(lang)}" value="${done ? esc(st.v) : ''}" ${done ? 'disabled' : ''} placeholder="Gõ đáp án…"><button class="btn small" data-chk ${done ? 'disabled' : ''}>Kiểm tra</button></div>`;
+    body = `<div class="erow"><input class="einput ${ex.fuzzy ? '' : LCLS(lang)}" value="${done ? esc(st.v) : ''}" ${done ? 'disabled' : ''} placeholder="${ex.fuzzy ? 'Gõ nghĩa tiếng Việt…' : 'Gõ đáp án…'}"><button class="btn small" data-chk ${done ? 'disabled' : ''}>Kiểm tra</button><button class="btn small ghost" data-kbopen2="${ex.fuzzy ? 'vi' : lang}" title="Bàn phím trên trang">⌨</button></div>`;
   } else if (ex.t === 'order'){
     const toks = ex.toks || [];
     body = `<div class="otiles ${LCLS(lang)}" data-ans="">${done ? `<span class="${LCLS(lang)}">${esc(st.v)}</span>` : ''}</div><div class="otiles pool ${LCLS(lang)}">${done ? '' : toks.map((t, j) => `<button class="tile ${LCLS(lang)}" data-tk="${j}">${esc(t)}</button>`).join('')}</div>${done ? '' : '<div class="tools"><button class="btn small" data-chk>Kiểm tra</button><button class="btn small ghost" data-reset>Xếp lại</button></div>'}`;
@@ -1286,11 +1291,13 @@ function bindEx(root, list, lang, onAnswer){
   };
   $$('.ex', root).forEach(el => {
     const k = el.dataset.k; const ex = exAt(list, k); if (!ex) return;
+    if (ex.t === 'rw') { bindRw(el, ex, k, lang, onAnswer); return; }
     $$('[data-j]', el).forEach(b => b.onclick = () => { if (S.ex[k]) return; const j = +b.dataset.j; const ok = j === ex.a; b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $(`[data-j="${ex.a}"]`, el).classList.add('right'); $$('[data-j]', el).forEach(x => x.disabled = true); mark(el, ex, k, ok, j); });
     $$('[data-tf]', el).forEach(b => b.onclick = () => { if (S.ex[k]) return; const v = b.dataset.tf === 'true'; const ok = v === ex.a; b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $(`[data-tf="${ex.a}"]`, el).classList.add('right'); $$('[data-tf]', el).forEach(x => x.disabled = true); mark(el, ex, k, ok, v); });
     if (ex.t === 'fill'){
       const inp = $('.einput', el), chk = $('[data-chk]', el);
-      const go = () => { if (S.ex[k] || !inp.value.trim()) return; const v = inp.value.trim(); const ok = (Array.isArray(ex.a) ? ex.a : [ex.a]).some(a => normAns(a) === normAns(v)); inp.disabled = true; chk.disabled = true; mark(el, ex, k, ok, v); };
+      const kbb = $('[data-kbopen2]', el); if (kbb) kbb.onclick = () => { KB.target = inp; kbToggle(kbb.dataset.kbopen2); inp.focus(); };
+      const go = () => { if (S.ex[k] || !inp.value.trim()) return; const v = inp.value.trim(); const ok = ex.fuzzy ? simBest(v, Array.isArray(ex.a) ? ex.a : [ex.a], 'vi').s >= .72 : (Array.isArray(ex.a) ? ex.a : [ex.a]).some(a => normAns(a) === normAns(v)); inp.disabled = true; chk.disabled = true; mark(el, ex, k, ok, v); };
       if (chk) chk.onclick = go; if (inp) inp.onkeydown = e => { if (e.key === 'Enter') go(); };
     }
     if (ex.t === 'order' && !S.ex[k]){
@@ -1307,7 +1314,9 @@ function bindEx(root, list, lang, onAnswer){
     }
     $$('[data-say]', el).forEach(b => b.onclick = e => { e.stopPropagation(); sayLang(b.dataset.say, b.dataset.sl); });
   });
-  $$('[data-vi]', root).forEach(b => b.onclick = () => { const v = $('.rvi', b.closest('.readbox')); v.hidden = !v.hidden; b.textContent = v.hidden ? 'Xem bản dịch' : 'Ẩn bản dịch'; });
+  $$('[data-vi]', root).forEach(b => b.onclick = () => { const box = b.closest('.readbox'); const vs = $$('.rvi, .rv', box); const show = vs.some(v => v.hidden); vs.forEach(v => v.hidden = !show); b.textContent = show ? 'Ẩn bản dịch' : 'Xem bản dịch'; });
+  $$('[data-rs]', root).forEach(x => x.onclick = () => { const v = $('.rv', x); v.hidden = !v.hidden; });
+  $$('[data-gsay]', root).forEach(x => x.onclick = () => sayLang(x.dataset.gsay, lang));
   $$('[data-sayall]', root).forEach(b => b.onclick = () => sayLang(b.dataset.sayall, lang));
 }
 function exScore(list, key){ let n = 0, ok = 0, done = 0; flatEx(list).forEach((ex, i) => {}); const walk = (ex, k) => { if (ex.t === 'read') (ex.qs || []).forEach((q, j) => walk(q, `${k}.${j}`)); else { n++; const s = S.ex[k]; if (s){ done++; if (s.ok) ok++; } } }; list.forEach((ex, i) => walk(ex, `${key}:${i}`)); return { n, ok, done }; }
@@ -1402,10 +1411,18 @@ function enAuto(plan, seed){
 }
 
 /* ===================== NỘI DUNG MỘT BUỔI ===================== */
+function addRw(L, lang, ds){
+  if (!L || L.src !== 'auto' || !L.plan) return L; const r = rng(ds + lang + 'rw'); const out = [];
+  if (lang === 'zh' && L.plan.l) sshuf(D.sentences.filter(s => s.l === L.plan.l), r).slice(0, 3).forEach((s, i) => out.push(i === 2 ? { t: 'rw', k: 'x2vi', q: s.zh, a: [s.vi], to: 'vi', say: s.zh } : { t: 'rw', k: 'vi2x', q: s.vi, a: [s.zh], to: 'zh' }));
+  if (lang === 'ko' && L.plan.lv === 'SC1') koGrammarOf(L.plan.u).slice(0, 2).forEach(g => out.push({ t: 'rw', k: 'vi2x', q: g.ex[1], a: [g.ex[0]], h: g.f, to: 'ko' }));
+  if (lang === 'ko' && L.plan.lv === 'Hangul' && L.plan.s >= 2) sshuf(KD.words.filter(w => w.u === 0), r).slice(0, 3).forEach(w => out.push({ t: 'rw', k: 'word', q: w.m, a: [w.k], to: 'ko', h: 'Viết bằng Hangul' }));
+  if (lang === 'en') sshuf(B2.rw.filter(x => x.lang === 'en' && x.k !== 'para'), r).slice(0, 3).forEach(x => out.push({ t: 'rw', k: x.k, q: x.q, a: x.a, h: x.h, to: 'en' }));
+  L.ex = [...(L.ex || []).filter(e => e.t !== 'tr'), ...out]; return L;
+}
 function lessonFor(ds, lang){
   const plan = (DAY_BY[ds] || {})[lang] || null;
   const wk = weekLesson(ds, lang);
-  const L0 = lessonCore(ds, lang, plan, wk);
+  const L0 = addRw(lessonCore(ds, lang, plan, wk), lang, ds);
   if (L0 && S.settings.tired[ds]) { L0.ex = (L0.ex || []).slice(0, 5); L0.steps = [['Bản nhẹ: 5 câu + ôn từ', 10]]; L0.goal = 'Hôm nay mệt — chỉ 5 câu, vẫn tính là giữ lửa. ' + (L0.goal || ''); }
   return L0;
 }
@@ -1715,8 +1732,359 @@ function buildPlan(){
   }
   P.push({ k: 'rev', a: tired ? 'Ôn 10 thẻ' : 'Ôn thẻ đến hạn — cả 3 thứ tiếng', ok: tired ? g.rev >= 10 : dueAll === 0 && g.rev > 0, href: '#/on', m: `còn ${dueAll} · 15 phút` });
   LANGS.forEach(([l, gl, n]) => { if (d0[l]) P.push({ k: 'l' + l, a: `${n}: ${d0[l].t}`, ok: lessonDone(t, l), href: `#/ngay/${t}/${l}`, m: tired ? '10 phút · bản nhẹ' : `${d0[l].min || 45} phút` }); });
+  P.push({ k: 'luyen', a: 'Luyện tập hằng ngày: 30 câu trắc nghiệm + viết lại câu', ok: (g.drill || 0) >= 30, href: '#/luyen', m: `${g.drill || 0}/30 câu · 20 phút` });
   P.push({ k: 'note', a: 'Ghi 1 lỗi đắt giá vào sổ', ok: g.note >= 1, href: '#/so', m: '3 phút' });
   return P;
+}
+
+/* ===================== MỞ RỘNG 2: bàn phím trên trang · viết lại câu · luyện tập hằng ngày · bài đọc có dịch ===================== */
+const B2 = D.bank2 || { themes: {}, zhv: [], kov: [], env: [], reads: [], rw: [] };
+const XV = {}; B2.zhv.forEach(v => { XV['x:' + v.id] = { lang: 'zh', w: v.h, p: v.p, m: v.m, hv: v.hv, th: v.th }; }); B2.kov.forEach(v => { XV['x:' + v.id] = { lang: 'ko', w: v.k, m: v.m, h: v.h, hv: v.hv, th: v.th }; }); B2.env.forEach(v => { XV['x:' + v.id] = { lang: 'en', w: v.w, m: v.m, ex: v.ex, th: v.th }; });
+if (!S.themeQ) S.themeQ = [];
+if (S.glossCards) Object.assign(XV, S.glossCards);
+
+/* ---------- thẻ ôn từ chủ đề (x:) ---------- */
+function cardTheme(box, id){
+  const v = XV[id]; if (!v) { nextCard(); return; }
+  const isNew = !S.cards[id]; const lc = LCLS(v.lang);
+  const back = () => `<div class="ans"><div class="m" style="font-size:21px;font-weight:700">${esc(v.m)}</div>${v.p ? `<div class="py">${esc(v.p)}</div>` : ''}${v.hv ? `<div class="hv">${v.h ? `<span class="han">${esc(v.h)}</span> · ` : ''}Hán-Việt: ${esc(v.hv)}</div>` : ''}${v.ex ? `<div class="ex">${esc(v.ex)}</div>` : ''}</div><div class="tools"><button class="btn small ghost" id="say">🔊 Nghe</button></div>${rateBar(id)}`;
+  box.innerHTML = `<div class="mode">Từ chủ đề · ${esc(B2.themes[v.th] || '')} · ${LANG_OF[v.lang][2]}${isNew ? ' — từ mới' : ''}</div><div class="ask ${lc}" style="font-size:${v.lang === 'en' ? 30 : 44}px;margin-top:26px">${esc(v.w)}</div>` + (isNew ? back() : `<button class="btn" id="flip" style="margin-top:auto">Hiện đáp án</button>`);
+  const bindBack = () => { $('#say').onclick = () => sayLang(v.w, v.lang); bindRates(box, id); };
+  if (isNew){ sayLang(v.w, v.lang); bindBack(); return; }
+  const flip = () => { $('#flip').remove(); box.insertAdjacentHTML('beforeend', back()); sayLang(v.w, v.lang); bindBack(); };
+  $('#flip').onclick = flip;
+  setKeys(e => { if (e.key === ' ' && $('#flip')) { e.preventDefault(); flip(); } });
+}
+function queueTheme(ids){ let n = 0; ids.forEach(id => { if (!S.cards[id] && !S.themeQ.includes(id)) { S.themeQ.push(id); n++; } }); save(); toast(n ? `Đã thêm ${n} từ vào thẻ ôn — mỗi ngày mở dần cùng thẻ mới.` : 'Các từ này đã có trong thẻ ôn.'); }
+
+/* ===================== BÀN PHÍM TRÊN TRANG ===================== */
+const KB = { open: false, lang: 'en', target: null, buf: '', cands: [], shift: false, koComp: false, ime: null, imeLoading: false };
+const KO_KEYS = { q: 'ㅂ', w: 'ㅈ', e: 'ㄷ', r: 'ㄱ', t: 'ㅅ', y: 'ㅛ', u: 'ㅕ', i: 'ㅑ', o: 'ㅐ', p: 'ㅔ', a: 'ㅁ', s: 'ㄴ', d: 'ㅇ', f: 'ㄹ', g: 'ㅎ', h: 'ㅗ', j: 'ㅓ', k: 'ㅏ', l: 'ㅣ', z: 'ㅋ', x: 'ㅌ', c: 'ㅊ', v: 'ㅍ', b: 'ㅠ', n: 'ㅜ', m: 'ㅡ' };
+const KO_SHIFT = { q: 'ㅃ', w: 'ㅉ', e: 'ㄸ', r: 'ㄲ', t: 'ㅆ', o: 'ㅒ', p: 'ㅖ' };
+const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+function kbEditable(el){ return el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|)$/.test(el.type || ''))) && !el.disabled && !el.closest('#kb'); }
+document.addEventListener('focusin', e => { if (kbEditable(e.target)) { KB.target = e.target; KB.koComp = false; if (KB.buf) { KB.buf = ''; kbPaint(); } } });
+document.addEventListener('mousedown', e => { if (!e.target.closest('#kb')) KB.koComp = false; });
+function kbInsert(text, replaceBefore = 0){
+  const el = KB.target; if (!el || !document.body.contains(el)) { toast('Bấm vào ô trả lời trước, rồi gõ.'); return; }
+  const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s;
+  el.value = el.value.slice(0, s - replaceBefore) + text + el.value.slice(e);
+  const p = s - replaceBefore + text.length; el.setSelectionRange(p, p);
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+const beforeCaret = () => { const el = KB.target; if (!el) return ''; return el.value.slice(0, el.selectionStart ?? el.value.length); };
+/* --- tiếng Hàn: ghép jamo thành khối âm tiết (bàn phím 2 bộ) --- */
+const KL = KD.L, KV = KD.V, KT = KD.T;
+const JV_COMB = { 'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ', 'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ', 'ㅡㅣ': 'ㅢ' };
+const JT_COMB = { 'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ', 'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ', 'ㅂㅅ': 'ㅄ' };
+const JT_SPLIT = Object.fromEntries(Object.entries(JT_COMB).map(([k, v]) => [v, [...k]]));
+const JV_SPLIT = Object.fromEntries(Object.entries(JV_COMB).map(([k, v]) => [v, [...k]]));
+const isVowelJ = j => KV.includes(j);
+const decomp = ch => { const c = ch.charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return null; return { l: Math.floor(c / 588), v: Math.floor((c % 588) / 28), t: c % 28 }; };
+const comp = (l, v, t = 0) => String.fromCharCode(0xAC00 + (l * 21 + v) * 28 + t);
+function koType(j){
+  const prev = beforeCaret().slice(-1); const d = prev ? decomp(prev) : null; const comping = KB.koComp;
+  if (!isVowelJ(j)){
+    if (comping && d && d.t === 0 && KT.includes(j)) { kbInsert(comp(d.l, d.v, KT.indexOf(j)), 1); }
+    else if (comping && d && d.t && JT_COMB[KT[d.t] + j]) { kbInsert(comp(d.l, d.v, KT.indexOf(JT_COMB[KT[d.t] + j])), 1); }
+    else kbInsert(j);
+  } else {
+    if (comping && prev && KL.includes(prev)) kbInsert(comp(KL.indexOf(prev), KV.indexOf(j)), 1);
+    else if (comping && d && d.t === 0 && JV_COMB[KV[d.v] + j]) kbInsert(comp(d.l, KV.indexOf(JV_COMB[KV[d.v] + j])), 1);
+    else if (comping && d && d.t){
+      const tj = KT[d.t]; const sp = JT_SPLIT[tj];
+      if (sp) kbInsert(comp(d.l, d.v, KT.indexOf(sp[0])) + comp(KL.indexOf(sp[1]), KV.indexOf(j)), 1);
+      else if (KL.includes(tj)) kbInsert(comp(d.l, d.v, 0) + comp(KL.indexOf(tj), KV.indexOf(j)), 1);
+      else kbInsert(j);
+    } else kbInsert(j);
+  }
+  KB.koComp = true;
+}
+function koBack(){
+  const prev = beforeCaret().slice(-1); const d = prev ? decomp(prev) : null;
+  if (!KB.koComp || !d) return false;
+  if (d.t){ const sp = JT_SPLIT[KT[d.t]]; kbInsert(comp(d.l, d.v, sp ? KT.indexOf(sp[0]) : 0), 1); }
+  else if (JV_SPLIT[KV[d.v]]) kbInsert(comp(d.l, KV.indexOf(JV_SPLIT[KV[d.v]][0])), 1);
+  else kbInsert(KL[d.l], 1);
+  return true;
+}
+/* --- tiếng Việt: kiểu gõ Telex + đặt dấu --- */
+const VN_T = { a: 'aáàảãạ', ă: 'ăắằẳẵặ', â: 'âấầẩẫậ', e: 'eéèẻẽẹ', ê: 'êếềểễệ', i: 'iíìỉĩị', o: 'oóòỏõọ', ô: 'ôốồổỗộ', ơ: 'ơớờởỡợ', u: 'uúùủũụ', ư: 'ưứừửữự', y: 'yýỳỷỹỵ' };
+const VN_BASE = {}; Object.entries(VN_T).forEach(([b, s]) => [...s].forEach((c, i) => { VN_BASE[c] = [b, i]; VN_BASE[c.toUpperCase()] = [b.toUpperCase(), i]; }));
+const TONE_KEY = { s: 1, f: 2, r: 3, x: 4, j: 5, z: 0 };
+function vnTone(word, t){
+  const chars = [...word]; const info = chars.map(c => VN_BASE[c] || null);
+  const plain = chars.map((c, i) => info[i] ? info[i][0] : c);
+  const cur = info.reduce((a, x) => (x && x[1]) ? x[1] : a, 0);
+  let idx = plain.map((c, i) => /[aăâeêioôơuưy]/i.test(c) ? i : -1).filter(i => i >= 0);
+  const low = plain.join('').toLowerCase();
+  if (idx.length > 1 && (low.startsWith('qu') || (low.startsWith('gi') && idx.length > 1))) idx = idx.slice(1);
+  if (!idx.length) return null;
+  let pos = idx.find(i => /[ăâêôơư]/i.test(plain[i]));
+  if (low.includes('ươ')) pos = idx.find(i => /ơ/i.test(plain[i]));
+  if (pos == null){
+    if (idx.length >= 3) pos = idx[1];
+    else if (idx.length === 2) pos = idx[1] < chars.length - 1 || /^(oa|oe|uy)$/.test(idx.map(i => plain[i].toLowerCase()).join('')) ? idx[1] : idx[0];
+    else pos = idx[0];
+  }
+  const nt = t === cur ? 0 : t;
+  const out = plain.map((c, i) => { if (!/[aăâeêioôơuưy]/i.test(c)) return c; const up = c !== c.toLowerCase(); const b = c.toLowerCase(); const r = i === pos ? VN_T[b][nt] : VN_T[b][0]; return up ? r.toUpperCase() : r; });
+  return { w: out.join(''), undo: t === cur && t !== 0 };
+}
+function vnKey(c){
+  const before = beforeCaret(); const m = before.match(/[\p{L}]+$/u); const word = m ? m[0] : '';
+  const lc = c.toLowerCase();
+  if (word && lc in TONE_KEY){ const r = vnTone(word, TONE_KEY[lc]); if (r){ kbInsert(r.w + (r.undo ? c : ''), word.length); return; } }
+  if (word){
+    const last = word.slice(-1), base = (VN_BASE[last] || [last])[0].toLowerCase();
+    const map = { aa: 'â', ee: 'ê', oo: 'ô', aw: 'ă', ow: 'ơ', uw: 'ư', dd: 'đ' };
+    const key = base + lc;
+    if (map[key] && (lc !== 'd' || word.length === 1 || /^d$/i.test(word[0]))) {
+      if (lc === 'd'){ const i = [...word].findIndex(x => /d/i.test(x)); const arr = [...word]; arr[i] = arr[i] === 'D' ? 'Đ' : 'đ'; kbInsert(arr.join(''), word.length); return; }
+      if (key === 'ow' && word.length >= 2 && (VN_BASE[word.slice(-2, -1)] || [word.slice(-2, -1)])[0].toLowerCase() === 'u') { const t1 = (VN_BASE[word.slice(-2, -1)] || [0, 0])[1], t2 = (VN_BASE[last] || [0, 0])[1]; kbInsert(VN_T['ư'][t1] + VN_T['ơ'][t2], 2); return; }
+      const tone = (VN_BASE[last] || [0, 0])[1]; let ch = map[key]; if (last !== last.toLowerCase()) ch = ch.toUpperCase();
+      kbInsert(VN_T[ch.toLowerCase()] ? (last === last.toLowerCase() ? VN_T[ch][tone] : VN_T[ch.toLowerCase()][tone].toUpperCase()) : ch, 1); return;
+    }
+    if (lc === 'w'){ const arr = [...word]; for (let i = arr.length - 1; i >= 0; i--){ const b = (VN_BASE[arr[i]] || [arr[i]])[0].toLowerCase(); if ('aou'.includes(b)){ const t = (VN_BASE[arr[i]] || [0, 0])[1]; const nb = { a: 'ă', o: 'ơ', u: 'ư' }[b]; arr[i] = VN_T[nb][t]; if (b === 'o' && i > 0 && (VN_BASE[arr[i - 1]] || [arr[i - 1]])[0].toLowerCase() === 'u'){ const t2 = (VN_BASE[arr[i - 1]] || [0, 0])[1]; arr[i - 1] = VN_T['ư'][t2]; } kbInsert(arr.join(''), word.length); return; } } kbInsert('ư'); return; }
+  }
+  kbInsert(c);
+}
+/* --- tiếng Trung: gõ pinyin, chọn chữ --- */
+function loadIme(){ if (KB.ime || KB.imeLoading) return; KB.imeLoading = true; const s = document.createElement('script'); s.src = 'ime.js?v=8'; s.onload = () => { KB.ime = new Map(window.IME_ZH.split(';').map(x => { const i = x.indexOf(':'); return [x.slice(0, i), x.slice(i + 1).split(',')]; })); KB.imeLoading = false; kbCands(); kbPaint(); }; s.onerror = () => { KB.imeLoading = false; toast('Không tải được bộ gõ tiếng Trung.'); }; document.head.appendChild(s); }
+function kbCands(){
+  const b = KB.buf.toLowerCase().replace(/'/g, '');
+  if (!b || !KB.ime) { KB.cands = []; return; }
+  let out = [...(KB.ime.get(b) || [])];
+  if (out.length < 9){ for (let n = b.length - 1; n >= 1 && out.length < 12; n--){ const pre = KB.ime.get(b.slice(0, n)); if (pre && /^[a-z]+$/.test(b.slice(n))) { pre.slice(0, 6).forEach(c => { if (!out.includes(c)) out.push(c); }); break; } } }
+  KB.cands = out.slice(0, 9);
+}
+function zhPick(i){ const c = KB.cands[i]; if (!c) return; const b = KB.buf.toLowerCase(); let used = b.length; const exact = KB.ime.get(b) || []; if (!exact.includes(c)){ for (let n = b.length - 1; n >= 1; n--){ if ((KB.ime.get(b.slice(0, n)) || []).includes(c)) { used = n; break; } } } kbInsert(c); KB.buf = KB.buf.slice(used); kbCands(); kbPaint(); }
+function zhKey(c){ KB.buf += c; kbCands(); kbPaint(); }
+/* --- giao diện bàn phím --- */
+function kbHTML(){
+  const L = KB.lang;
+  const tabs = [['en', 'EN'], ['zh', '中'], ['ko', '한'], ['vi', 'VI']].map(([k, t]) => `<button class="${k === L ? 'on' : ''}" data-kl="${k}">${t}</button>`).join('');
+  const key = (ch, cap) => `<button class="k" data-k="${esc(ch)}">${esc(cap || ch)}</button>`;
+  let rows = ROWS.map(r => [...r].map(c => {
+    if (L === 'ko') { const j = (KB.shift && KO_SHIFT[c]) || KO_KEYS[c]; return key(j, j); }
+    const ch = KB.shift ? c.toUpperCase() : c; return key(ch);
+  }).join('')).map((r, i) => `<div class="kr">${i === 2 ? `<button class="k w" data-k="SHIFT">${KB.shift ? '⇧ ON' : '⇧'}</button>` : ''}${r}${i === 2 ? '<button class="k w" data-k="BACK">⌫</button>' : ''}</div>`).join('');
+  const punct = L === 'zh' ? ['，', '。', '？', '！', '、', '：'] : L === 'ko' ? [',', '.', '?', '!'] : [',', '.', '?', '!', "'", '-'];
+  const extra = L === 'vi' ? `<div class="kr">${['ă', 'â', 'đ', 'ê', 'ô', 'ơ', 'ư'].map(c => key(KB.shift ? c.toUpperCase() : c)).join('')}<span class="kdiv"></span>${[['s', 'sắc ´'], ['f', 'huyền `'], ['r', 'hỏi ̉'], ['x', 'ngã ~'], ['j', 'nặng .']].map(([t, n]) => `<button class="k tn" data-tone="${t}">${n}</button>`).join('')}</div>` : '';
+  const cand = L === 'zh' ? `<div class="kc"><b>${esc(KB.buf || (KB.ime ? 'gõ pinyin không dấu…' : 'đang tải bộ gõ…'))}</b>${KB.cands.map((c, i) => `<button data-c="${i}"><small>${i + 1}</small>${esc(c)}</button>`).join('')}</div>` : '';
+  const hint = { en: 'Gõ bằng phím máy hoặc bấm phím ảo.', zh: 'Gõ pinyin không dấu (vd: nihao) bằng phím máy hoặc phím ảo → chọn chữ bằng số 1–9 / Space chọn chữ đầu.', ko: 'Phím máy được đổi sang bàn phím Hàn 2 bộ (q→ㅂ, w→ㅈ…, Shift cho phụ âm căng). Chữ tự ghép thành khối.', vi: 'Gõ Telex bằng phím máy: aa→â, aw→ă, oo→ô, ow→ơ, uw→ư, dd→đ, s f r x j = sắc huyền hỏi ngã nặng.' }[L];
+  return `<div class="kb-top"><div class="kt">${tabs}</div><span class="kh">${hint}</span><button class="kx" data-k="CLOSE" title="Đóng">✕</button></div>${cand}${extra}${rows}
+    <div class="kr">${punct.map(p => key(p)).join('')}<button class="k sp" data-k="SPACE">${L === 'zh' && KB.buf ? 'chọn chữ đầu' : 'dấu cách'}</button><button class="k w" data-k="ENTER">↵</button></div>`;
+}
+function kbPaint(){
+  let el = $('#kb');
+  if (!KB.open){ if (el) el.remove(); document.body.classList.remove('kb-on'); return; }
+  if (!el){ el = document.createElement('div'); el.id = 'kb'; el.className = 'kb'; document.body.appendChild(el); el.addEventListener('mousedown', e => e.preventDefault()); }
+  document.body.classList.add('kb-on');
+  el.innerHTML = kbHTML();
+  $$('[data-kl]', el).forEach(b => b.onclick = () => { KB.lang = b.dataset.kl; S.settings.kbLang = KB.lang; save(); KB.buf = ''; KB.cands = []; KB.shift = false; if (KB.lang === 'zh') loadIme(); kbPaint(); });
+  $$('[data-c]', el).forEach(b => b.onclick = () => zhPick(+b.dataset.c));
+  $$('[data-tone]', el).forEach(b => b.onclick = () => { const m = beforeCaret().match(/[\p{L}]+$/u); if (!m) return; const r = vnTone(m[0], TONE_KEY[b.dataset.tone]); if (r) kbInsert(r.w, m[0].length); });
+  $$('[data-k]', el).forEach(b => b.onclick = () => kbPress(b.dataset.k));
+}
+function kbPress(k){
+  const L = KB.lang;
+  if (k === 'CLOSE') { KB.open = false; kbPaint(); return; }
+  if (k === 'SHIFT') { KB.shift = !KB.shift; kbPaint(); return; }
+  if (k === 'BACK') { if (L === 'zh' && KB.buf) { KB.buf = KB.buf.slice(0, -1); kbCands(); kbPaint(); return; } if (L === 'ko' && koBack()) return; const el = KB.target; if (!el) return; const s = el.selectionStart, e = el.selectionEnd; if (s !== e) kbInsert(''); else if (s > 0) { el.setSelectionRange(s - 1, s); kbInsert(''); } return; }
+  if (k === 'SPACE') { if (L === 'zh' && KB.buf) { if (KB.cands.length) zhPick(0); else { kbInsert(KB.buf); KB.buf = ''; kbPaint(); } return; } KB.koComp = false; kbInsert(' '); return; }
+  if (k === 'ENTER') { if (L === 'zh' && KB.buf) { kbInsert(KB.buf); KB.buf = ''; kbCands(); kbPaint(); return; } const el = KB.target; if (!el) return; if (el.tagName === 'TEXTAREA') kbInsert('\n'); else el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return; }
+  if (L === 'zh' && /^[a-z]$/i.test(k)) { zhKey(k.toLowerCase()); return; }
+  if (L === 'ko' && isVowelJ(k) || L === 'ko' && KL.includes(k) || L === 'ko' && KT.includes(k)) { koType(k); if (KB.shift) { KB.shift = false; kbPaint(); } return; }
+  if (L === 'vi' && /^[a-z]$/i.test(k)) { kbInsert(k); return; }
+  kbInsert(k); if (KB.shift && L !== 'vi') { KB.shift = false; kbPaint(); }
+}
+document.addEventListener('keydown', e => {
+  if (!KB.open || !KB.target || e.target !== KB.target || e.ctrlKey || e.metaKey || e.altKey) return;
+  const L = KB.lang, k = e.key;
+  if (L === 'zh'){
+    if (/^[a-z]$/i.test(k)) { e.preventDefault(); zhKey(k.toLowerCase()); return; }
+    if (KB.buf){
+      if (k === 'Backspace') { e.preventDefault(); KB.buf = KB.buf.slice(0, -1); kbCands(); kbPaint(); return; }
+      if (k === ' ') { e.preventDefault(); kbPress('SPACE'); return; }
+      if (k === 'Enter') { e.preventDefault(); e.stopPropagation(); kbPress('ENTER'); return; }
+      if (/^[1-9]$/.test(k)) { e.preventDefault(); zhPick(+k - 1); return; }
+      if (k === 'Escape') { e.preventDefault(); KB.buf = ''; kbCands(); kbPaint(); return; }
+    }
+    if (k === ',') { e.preventDefault(); kbInsert('，'); } else if (k === '.') { e.preventDefault(); kbInsert('。'); } else if (k === '?') { e.preventDefault(); kbInsert('？'); } else if (k === '!') { e.preventDefault(); kbInsert('！'); }
+    return;
+  }
+  if (L === 'ko'){
+    const lk = k.length === 1 ? k.toLowerCase() : '';
+    if (lk && KO_KEYS[lk]) { e.preventDefault(); koType((e.shiftKey && KO_SHIFT[lk]) || KO_KEYS[lk]); return; }
+    if (k === 'Backspace' && koBack()) { e.preventDefault(); return; }
+    if (k.length === 1 || k === 'Enter') KB.koComp = false;
+    return;
+  }
+  if (L === 'vi' && /^[a-z]$/i.test(k)) { e.preventDefault(); vnKey(k); }
+}, true);
+function kbToggle(lang){ KB.open = lang ? true : !KB.open; KB.lang = lang || S.settings.kbLang || KB.lang; if (KB.lang === 'zh') loadIme(); kbPaint(); if (KB.open && KB.target && document.body.contains(KB.target)) KB.target.focus(); }
+
+/* ===================== VIẾT LẠI CÂU (dạng bài rw) ===================== */
+function lev(a, b){ if (a === b) return 0; const m = a.length, n = b.length; if (!m || !n) return m || n; let prev = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++){ const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; }
+const normW = (s, lang) => { s = String(s || '').toLowerCase().normalize('NFC'); return lang === 'en' || lang === 'vi' ? s.replace(/[.,!?;:"'“”‘’()…\-–—]/g, ' ').replace(/\s+/g, ' ').trim() : s.replace(/[\s，。！？、,.!?：:；;“”"'…·()（）\-–—]/g, ''); };
+function simBest(v, answers, lang){ let best = 0, ref = answers[0]; answers.forEach(a => { const x = normW(v, lang), y = normW(a, lang); const s = 1 - lev(x, y) / Math.max(x.length, y.length, 1); if (s > best) { best = s; ref = a; } }); return { s: best, ref }; }
+function rwHTML(ex, k, n, lang){
+  const st = S.ex[k]; const tl = ex.to || lang; const lc = LCLS(tl);
+  const kind = { vi2x: `Viết sang ${({ zh: 'tiếng Trung', ko: 'tiếng Hàn', en: 'tiếng Anh', vi: 'tiếng Việt' })[tl]}`, x2vi: 'Viết sang tiếng Việt', tf: 'Viết lại câu theo yêu cầu', para: 'Viết lại cả đoạn', word: 'Viết từ' }[ex.k] || 'Viết lại';
+  const verdict = st ? `<span class="verdict ${st.ok ? 'ok' : 'no'}">${st.ok ? 'Đúng' : 'Chưa đúng'}${st.sim != null ? ` · khớp ${Math.round(st.sim * 100)}%` : ''}</span>` : '';
+  return `<div class="ex rw ${st ? 'answered' : ''}" data-k="${k}" data-t="rw"><div class="q"><span class="n">${n}</span><span><small class="rwk">${kind}${ex.h ? ' · ' + esc(ex.h) : ''}</small><br><span class="${scriptCls(ex.q)} ${ex.k === 'para' ? 'para' : ''}">${esc(ex.q).replace(/\n/g, '<br>')}</span></span>${ex.say ? `<button class="icbtn" data-say="${esc(ex.say)}" data-sl="${ex.sayLang || lang}">🔊</button>` : ''}</div>
+    <textarea class="note rwin ${lc}" rows="${ex.k === 'para' ? 6 : 2}" placeholder="${tl === 'zh' ? 'Gõ chữ Hán (bật bàn phím ⌨ → 中 nếu máy chưa có bộ gõ)' : tl === 'ko' ? 'Gõ chữ Hàn (bàn phím ⌨ → 한)' : tl === 'vi' ? 'Gõ tiếng Việt (bàn phím ⌨ → VI nếu cần)' : 'Type in English…'}" data-kl="${tl}">${st ? esc(st.v) : ''}</textarea>
+    <div class="tools"><button class="btn small" data-rwchk>Kiểm tra</button><button class="btn small ghost" data-kbopen="${tl}">⌨ Bàn phím</button><button class="btn small ghost" data-claude>Gửi Claude chấm</button></div>
+    <div class="why" ${st ? '' : 'hidden'}>${verdict} Đáp án tham khảo: <b class="${lc}">${esc((st && st.ref) || (Array.isArray(ex.a) ? ex.a[0] : ex.a)).replace(/\n/g, '<br>')}</b>${Array.isArray(ex.a) && ex.a.length > 1 ? `<br><small>Cách viết khác: ${ex.a.slice(1).map(esc).join(' · ')}</small>` : ''}${ex.why ? '<br>' + esc(ex.why) : ''}${st && !st.ok ? '<div class="tools"><button class="btn small ghost" data-rwok>Tôi viết đúng ý — tính là đúng</button><button class="btn small ghost" data-rwredo>Viết lại</button></div>' : ''}</div></div>`;
+}
+function bindRw(el, ex, k, lang, onAnswer){
+  const ta = $('.rwin', el); const tl = ex.to || lang;
+  $('[data-kbopen]', el).onclick = () => { KB.target = ta; kbToggle(tl === 'en' ? 'en' : tl); ta.focus(); };
+  $('[data-claude]', el).onclick = () => { if (!ta.value.trim()) { toast('Viết bài của bạn trước đã.'); return; } toClaude(`Chấm bài viết lại (${({ zh: 'tiếng Trung', ko: 'tiếng Hàn', en: 'tiếng Anh', vi: 'tiếng Việt' })[tl]}) theo [Đúng/Sai] → [giải thích từng lỗi: từ vựng, ngữ pháp, trật tự từ, cách diễn đạt tự nhiên] → [bản chuẩn${tl === 'zh' ? ' + pinyin' : ''}]. Cuối cùng gợi ý 3 từ/cấu trúc nên học thêm.\nĐề: ${ex.q}${ex.h ? '\nYêu cầu: ' + ex.h : ''}\nBài làm của tôi: ${ta.value.trim()}\nĐáp án tham khảo: ${Array.isArray(ex.a) ? ex.a.join(' / ') : ex.a}`); };
+  $('[data-rwchk]', el).onclick = () => {
+    const v = ta.value.trim(); if (!v) { toast('Viết câu trả lời trước đã.'); return; }
+    const ans = Array.isArray(ex.a) ? ex.a : [ex.a]; const { s, ref } = simBest(v, ans, tl);
+    const ok = ex.k === 'x2vi' ? s >= .7 : s >= (ex.k === 'para' ? .85 : .9);
+    const was = S.ex[k]; S.ex[k] = { ok, v, sim: s, ref, t: Date.now() }; save();
+    if (!was) { addXP(ok ? (ex.k === 'para' ? 8 : 3) : 1, 'drill'); if (!ok) logError(lang === 'vi' ? 'zh' : lang, null, ex.q, v, ref); }
+    const fresh = document.createElement('div'); fresh.innerHTML = rwHTML(ex, k, $('.n', el).textContent, lang); const nel = fresh.firstElementChild; el.replaceWith(nel); bindRw(nel, ex, k, lang, onAnswer); if (onAnswer) onAnswer();
+  };
+  const okb = $('[data-rwok]', el); if (okb) okb.onclick = () => { S.ex[k].ok = true; save(); addXP(2, 'drill'); const fresh = document.createElement('div'); fresh.innerHTML = rwHTML(ex, k, $('.n', el).textContent, lang); const nel = fresh.firstElementChild; el.replaceWith(nel); bindRw(nel, ex, k, lang, onAnswer); if (onAnswer) onAnswer(); };
+  const rb = $('[data-rwredo]', el); if (rb) rb.onclick = () => { const v = S.ex[k].v; delete S.ex[k]; save(); const fresh = document.createElement('div'); fresh.innerHTML = rwHTML(ex, k, $('.n', el).textContent, lang); const nel = fresh.firstElementChild; el.replaceWith(nel); $('.rwin', nel).value = v; bindRw(nel, ex, k, lang, onAnswer); $('.rwin', nel).focus(); };
+  ta.addEventListener('focus', () => { if (KB.open && KB.lang !== (tl === 'en' ? 'en' : tl)) { KB.lang = tl; if (tl === 'zh') loadIme(); kbPaint(); } });
+}
+
+/* ===================== NGUỒN BÀI LUYỆN ===================== */
+const RW_BY = lang => B2.rw.filter(x => x.lang === lang);
+function rwPool(lang, seed){
+  const r = rng(seed); const out = [];
+  if (lang === 'zh'){
+    const U = Math.max(1, unlocked());
+    RW_BY('zh').filter(x => x.k === 'tf').forEach(x => out.push({ t: 'rw', k: 'tf', q: x.q, a: x.a, h: x.h, to: 'zh' }));
+    const ss = D.sentences.filter(s => s.l <= U);
+    sshuf(ss, r).slice(0, 10).forEach((s, i) => out.push(i % 3 === 2 ? { t: 'rw', k: 'x2vi', q: s.zh, a: [s.vi], to: 'vi', say: s.zh, sayLang: 'zh' } : { t: 'rw', k: 'vi2x', q: s.vi, a: [s.zh], to: 'zh' }));
+  } else if (lang === 'ko'){
+    const U = Math.max(0, koUnitNow());
+    RW_BY('ko').filter(x => x.k === 'tf').forEach(x => out.push({ t: 'rw', k: 'tf', q: x.q, a: x.a, h: x.h, to: 'ko' }));
+    const gs = KD.grammar.filter(g => g.lv === 'SC1');
+    sshuf(gs, r).slice(0, 8).forEach((g, i) => out.push(i % 3 === 2 ? { t: 'rw', k: 'x2vi', q: g.ex[0], a: [g.ex[1]], to: 'vi', say: g.ex[0], sayLang: 'ko' } : { t: 'rw', k: 'vi2x', q: g.ex[1], a: [g.ex[0]], h: g.f, to: 'ko' }));
+    KD.words.filter(w => w.u <= Math.max(U, 1)).slice(0, 200).filter(() => r() < .2).slice(0, 4).forEach(w => out.push({ t: 'rw', k: 'word', q: w.m, a: [w.k], to: 'ko', h: 'Viết từ bằng Hangul' }));
+  } else {
+    RW_BY('en').filter(x => x.k !== 'para').forEach((x, i) => { out.push({ t: 'rw', k: x.k, q: x.q, a: x.a, h: x.h, to: 'en' }); if (x.k === 'vi2x' && i % 3 === 0) out.push({ t: 'rw', k: 'x2vi', q: x.a[0], a: [x.q], to: 'vi' }); });
+  }
+  return sshuf(out, r);
+}
+function paraPool(lang){
+  const out = RW_BY(lang).filter(x => x.k === 'para').map(x => ({ t: 'rw', k: 'para', q: x.q, a: x.a, h: x.h, to: lang }));
+  B2.reads.filter(x => x.lang === lang).forEach(rd => {
+    if (lang === 'en') rd.sents.forEach(([o, v], i) => out.push({ t: 'rw', k: 'para', q: v, a: [o], h: `Dịch ngược bài “${rd.title}”, đoạn ${i + 1}`, to: 'en' }));
+    else out.push({ t: 'rw', k: 'para', q: rd.sents.map(s => s[1]).join(' '), a: [rd.sents.map(s => s[0]).join(lang === 'zh' ? '' : ' ')], h: `Dịch ngược bài đọc “${rd.title}” (cấp ${rd.lv})`, to: lang });
+  });
+  return out;
+}
+function mcqPool(lang, seed, n = 30){
+  const r = rng(seed); let out = [];
+  if (lang === 'zh'){
+    const U = Math.max(1, unlocked());
+    for (let l = Math.max(1, U - 2); l <= U; l++) out.push(...zhAuto(l, seed + l, 6).filter(e => e.t === 'mcq' || e.t === 'order'));
+    for (let l = 1; l < Math.max(1, U - 2); l++) out.push(...zhAuto(l, seed + 'o' + l, 3).filter(e => e.t === 'mcq'));
+    const th = sshuf(B2.zhv, r).slice(0, 8);
+    th.forEach((v, i) => { const pool = B2.zhv.map(x => x.m); const { o, a } = pickOpts(v.m, pool, 4, r); out.push({ t: 'mcq', q: v.h, qz: true, o, a, say: v.h, why: `${v.h} ${v.p} — ${v.m} · Hán-Việt: ${v.hv} (từ chủ đề ${B2.themes[v.th]})` }); });
+    BANK.reading.filter(x => x.l <= Math.max(3, U)).slice(0, 4).forEach(x => x.qs.forEach(q => out.push(q)));
+  } else if (lang === 'ko'){
+    const U = Math.max(0, koUnitNow());
+    for (let u = Math.max(0, U - 2); u <= Math.max(U, 0); u++) out.push(...koAuto(u === 0 ? { lv: 'Hangul', s: [0, 1, 2, 3, 4, 8][Math.floor(r() * 6)], u: 0 } : { lv: 'SC1', u, s: 0 }, seed + u));
+    sshuf(B2.kov, r).slice(0, 8).forEach(v => { const { o, a } = pickOpts(v.m, B2.kov.map(x => x.m), 4, r); out.push({ t: 'mcq', q: v.k, qz: true, say: v.k, sayLang: 'ko', o, a, why: `${v.k} — ${v.m}${v.h ? ` · ${v.h} (${v.hv})` : ''}` }); });
+    KD.grammar.filter(g => g.lv === 'SC1').filter(() => r() < .3).slice(0, 6).forEach(g => { const toks = g.ex[0].replace(/[.?!]$/, '').split(' '); if (toks.length >= 3) out.push({ t: 'order', q: 'Sắp xếp thành câu: ' + g.ex[1], toks: sshuf(toks, r), a: toks.join(' '), vi: g.ex[1] }); });
+  } else {
+    out.push(...sshuf(ALL_P5(), r).slice(0, 12).map(p5Ex));
+    const col = [...D.colloc, ...BANK.colloc];
+    sshuf(col, r).slice(0, 6).forEach(c => { const { o, a } = pickOpts(c.vi, col.map(x => x.vi), 4, r); out.push({ t: 'mcq', q: c.en, lang: 'en', say: c.en, sayLang: 'en', o, a, why: c.ex }); });
+    sshuf(B2.env, r).slice(0, 8).forEach((v, i) => {
+      const re = new RegExp(v.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      if (i % 2 && re.test(v.ex)) { const { o, a } = pickOpts(v.w, B2.env.map(x => x.w), 4, r); out.push({ t: 'mcq', q: v.ex.replace(re, '-------'), lang: 'en', o, a, why: `${v.w} — ${v.m}` }); }
+      else { const { o, a } = pickOpts(v.m, B2.env.map(x => x.m), 4, r); out.push({ t: 'mcq', q: v.w, lang: 'en', say: v.w, sayLang: 'en', o, a, why: `${v.ex}` }); }
+    });
+    sshuf(B2.env, r).slice(0, 4).forEach(v => { const toks = v.ex.replace(/[.?!]$/, '').split(' '); if (toks.length >= 4 && toks.length <= 11) out.push({ t: 'order', q: 'Sắp xếp thành câu', toks: sshuf(toks, r), a: toks.join(' '), vi: `${v.w} — ${v.m}` }); });
+  }
+  out.push(...weekPool(lang).filter(e => e.t === 'mcq' || e.t === 'tf').slice(-20));
+  return sshuf(out, r).slice(0, n);
+}
+function cardPool(lang, seed){
+  const r = rng(seed); const out = [];
+  if (lang === 'zh'){
+    const U = Math.max(1, unlocked()); const ws = [...D.words.filter(w => w.l <= U).map(w => ({ w: w.h, p: w.p, m: w.m })), ...B2.zhv.filter(v => S.cards['x:' + v.id] || S.themeQ.includes('x:' + v.id)).map(v => ({ w: v.h, p: v.p, m: v.m }))];
+    sshuf(ws, r).slice(0, 15).forEach((w, i) => out.push(i % 2 ? { t: 'fill', q: `Viết chữ Hán: “${w.m}”`, a: [w.w], why: `${w.w} ${w.p}` } : { t: 'fill', fuzzy: true, q: w.w, qz: true, say: w.w, a: w.m.split(/[,;，]/).map(x => x.replace(/\(.*?\)/g, '').trim()).filter(Boolean), why: `${w.w} ${w.p} — ${w.m}` }));
+  } else if (lang === 'ko'){
+    const U = Math.max(0, koUnitNow()); const ws = [...KD.words.filter(w => w.u <= Math.max(U, 0)).map(w => ({ w: w.k, m: w.m })), ...B2.kov.filter(v => S.cards['x:' + v.id] || S.themeQ.includes('x:' + v.id)).map(v => ({ w: v.k, m: v.m }))];
+    sshuf(ws, r).slice(0, 15).forEach((w, i) => out.push(i % 2 ? { t: 'fill', q: `Viết bằng Hangul: “${w.m}”`, a: [w.w], why: w.w } : { t: 'fill', fuzzy: true, q: w.w, qz: true, say: w.w, sayLang: 'ko', a: w.m.split(/[,;]/).map(x => x.replace(/\(.*?\)/g, '').trim()).filter(Boolean), why: `${w.w} — ${w.m}` }));
+  } else {
+    const ws = [...B2.env.map(v => ({ w: v.w, m: v.m })), ...[...D.colloc, ...BANK.colloc].map(c => ({ w: c.en, m: c.vi }))];
+    sshuf(ws, r).slice(0, 15).forEach((w, i) => out.push(i % 2 ? { t: 'fill', q: `Write in English: “${w.m}”`, a: [w.w], why: w.w, lang: 'en' } : { t: 'fill', fuzzy: true, q: w.w, lang: 'en', say: w.w, sayLang: 'en', a: w.m.split(/[,;]/).map(x => x.replace(/\(.*?\)/g, '').trim()).filter(Boolean), why: `${w.w} — ${w.m}` }));
+  }
+  return out;
+}
+
+/* ===================== TRANG: LUYỆN TẬP HẰNG NGÀY ===================== */
+let luyenSalt = {};
+function vLuyen(main){
+  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  const tab = ['tn', 'vl', 'the', 'doc', 'doan', 'tu'].includes(parts[1]) ? parts[1] : 'tn';
+  const lang = ['zh', 'ko', 'en'].includes(parts[2]) ? parts[2] : (S.settings.luyenLang || 'zh');
+  S.settings.luyenLang = lang;
+  const salt = luyenSalt[tab + lang] || 0;
+  const seed = `${TODAY()}:${tab}:${lang}:${salt}`;
+  const key = `ly:${TODAY()}:${tab}:${lang}:${salt}`;
+  const tabs = [['tn', 'Trắc nghiệm 30 câu'], ['vl', 'Viết lại câu'], ['the', 'Thẻ viết từ'], ['doc', 'Bài đọc có dịch'], ['doan', 'Viết lại đoạn'], ['tu', 'Từ theo chủ đề']];
+  let list = null, body = '';
+  if (tab === 'tn') list = mcqPool(lang, seed, 30);
+  else if (tab === 'vl') list = rwPool(lang, seed).slice(0, 12);
+  else if (tab === 'the') list = cardPool(lang, seed);
+  else if (tab === 'doan') { const pp = paraPool(lang); if (S.revRead) { const rd = readById(S.revRead); const f = rd ? pp.filter(x => x.h && x.h.includes('“' + rd.title + '”')) : []; if (f.length) list = f; S.revRead = null; save(); } if (!list) list = sshuf(pp, rng(seed)).slice(0, 3); }
+  const intro = { tn: 'Mỗi ngày một bộ mới, trộn từ vựng, ngữ pháp, xếp câu và đọc hiểu từ mọi bài đã học (bài cũ được ôn lại theo kiểu giãn cách). Làm xong bấm “Bộ khác” để làm tiếp.', vl: 'Viết lại câu theo yêu cầu, dịch Việt → ngoại ngữ và ngược lại. Máy chấm theo độ khớp với đáp án; viết khác mà đúng ý thì bấm “Tôi viết đúng ý”, hoặc gửi Claude chấm kỹ.', the: 'Nhìn từ → viết nghĩa, nhìn nghĩa → viết từ. Viết ra tay buộc não gợi nhớ sâu hơn chọn đáp án.', doan: 'Viết lại cả đoạn văn từ tiếng Việt sang ngoại ngữ — cách nhớ từ mạnh nhất. Bài lấy từ các đoạn mẫu và từ chính bài đọc (dịch ngược rồi so với bản gốc).', doc: 'Đọc từ dễ đến khó, từ ngắn đến dài. Bấm vào câu để hiện bản dịch, bảng từ có phiên âm và nghĩa, thêm từ vào thẻ ôn chỉ bằng một nút.', tu: 'Từ vựng gắn với đời sống, xã hội, con người, nghệ thuật và công việc hợp đồng – dự án.' }[tab];
+  if (tab === 'doc'){
+    const rs = B2.reads.filter(x => x.lang === lang).sort((a, b) => a.lv - b.lv);
+    const wkReads = []; Object.values(WEEKS).forEach(w => Object.entries(w.days || {}).forEach(([d, x]) => ((x[lang] || {}).ex || []).forEach((e, i) => { if (e.t === 'read' && e.sents) wkReads.push(Object.assign({ id: `wk:${d}:${i}`, lv: e.lv || 2, topic: 'Bài tuần ' + d.slice(8) + '/' + d.slice(5, 7) }, e)); })));
+    body = `<div class="rlist">${[...rs, ...wkReads].map(x => `<button class="rcard" data-rd="${esc(x.id)}"><span class="lvl l${x.lv}">Cấp ${x.lv}</span><b class="${scriptCls(x.title)}">${esc(x.title)}</b><small>${esc(x.topic || '')} · ${x.sents.length} ${lang === 'en' ? 'đoạn' : 'câu'}${S.done['rd:' + x.id] ? ' · ✓ đã đọc' : ''}</small></button>`).join('')}</div>`;
+  } else if (tab === 'tu'){
+    const src = lang === 'zh' ? B2.zhv.map(v => ({ id: 'x:' + v.id, w: v.h, p: v.p, m: v.m, hv: v.hv, th: v.th, lv: v.lv })) : lang === 'ko' ? B2.kov.map(v => ({ id: 'x:' + v.id, w: v.k, m: v.m, h: v.h, hv: v.hv, th: v.th, lv: v.lv })) : B2.env.map(v => ({ id: 'x:' + v.id, w: v.w, m: v.m, ex: v.ex, th: v.th, lv: v.lv }));
+    body = Object.entries(B2.themes).map(([th, name]) => { const ws = src.filter(w => w.th === th); if (!ws.length) return ''; return `<h2 class="h2">${name} <small>${ws.length} từ</small><button class="btn small ghost" data-addth="${th}" style="margin-left:auto">+ Thêm cả chủ đề vào thẻ ôn</button></h2><div class="vtable vt-${lang}">${ws.map(w => `<div class="vrow" data-say="${esc(w.w)}"><span class="w ${LCLS(lang)}">${esc(w.w)}${S.cards[w.id] ? ' <small class="ok">✓</small>' : S.themeQ.includes(w.id) ? ' <small>⏳</small>' : ''}</span><span class="p">${esc(w.p || '')}</span><span class="m">${esc(w.m)}${w.ex ? `<small>${esc(w.ex)}</small>` : ''}</span><span class="hv">${w.h ? `<span class="han">${esc(w.h)}</span> ` : ''}${esc(w.hv || '')}</span></div>`).join('')}</div>`; }).join('');
+    setTimeout(() => { $$('[data-addth]').forEach(b => b.onclick = () => { queueTheme(src.filter(w => w.th === b.dataset.addth).map(w => w.id)); render(); }); $$('.vrow[data-say]').forEach(r => r.onclick = () => sayLang(r.dataset.say, lang)); }, 0);
+  } else body = `<div id="lyBody">${exHTML(list, key, lang)}</div>`;
+  const sc = list ? exScore(list, key) : null;
+  main.innerHTML = topHTML(false) + `<div class="dayhead"><div><h1 class="h1">Luyện tập hằng ngày</h1><p class="lead" style="margin-bottom:10px">${intro}</p></div>
+    <div class="tools" style="margin:0">${LANGS.map(([l, g, n, col]) => `<a class="btn small ${l === lang ? '' : 'ghost'}" href="#/luyen/${tab}/${l}">${g} ${n}</a>`).join('')}</div></div>
+    <div class="tabs">${tabs.map(([k, n]) => `<button class="${k === tab ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>
+    ${list ? `<div class="lyhead"><span class="score-big" id="lys">${sc.done}/${sc.n} đã làm · đúng ${sc.ok}</span><button class="btn small ghost" id="lyNew">Bộ khác</button><button class="btn small ghost" id="lyKb">⌨ Bàn phím</button></div>` : ''}${body}`;
+  $$('.tabs button', main).forEach(b => b.onclick = () => { location.hash = `#/luyen/${b.dataset.t}/${lang}`; });
+  if (list){
+    bindEx($('#lyBody'), list, lang, () => { const s = exScore(list, key); $('#lys').textContent = `${s.done}/${s.n} đã làm · đúng ${s.ok}${s.done === s.n ? ` · ${Math.round(s.ok / Math.max(1, s.n) * 100)}%` : ''}`; if (s.done === s.n) { day().drill = (day().drill || 0); toast('Xong bộ này! Bấm “Bộ khác” để luyện tiếp.'); } });
+    $('#lyNew').onclick = () => { luyenSalt[tab + lang] = salt + 1; render(); };
+    $('#lyKb').onclick = () => kbToggle(lang);
+  }
+  $$('[data-rd]', main).forEach(b => b.onclick = () => openReader(b.dataset.rd, lang));
+}
+function readById(id){ const r = B2.reads.find(x => x.id === id); if (r) return r; const m = id.match(/^wk:(\d{4}-\d{2}-\d{2}):(\d+)$/); if (!m) return null; for (const w of Object.values(WEEKS)) for (const [d, x] of Object.entries(w.days || {})) if (d === m[1]) for (const l of ['zh', 'ko', 'en']) { const e = ((x[l] || {}).ex || [])[+m[2]]; if (e && e.t === 'read' && e.sents) return Object.assign({ id, lang: l, lv: e.lv || 2 }, e); } return null; }
+function openReader(id, lang){
+  const rd = readById(id); if (!rd) return;
+  const lc = LCLS(rd.lang || lang); const key = 'rd:' + id;
+  const qs = rd.qs || [];
+  const dr = drawer(`<div class="reader"><span class="lvl l${rd.lv}">Cấp ${rd.lv}</span> <small class="hint">${esc(rd.topic || '')}</small><h2 class="${scriptCls(rd.title)}" style="margin:6px 0 10px">${esc(rd.title)}</h2>
+    <div class="tools"><button class="btn small" id="rdAll">Hiện tất cả bản dịch</button><button class="btn small ghost" id="rdSay">🔊 Nghe cả bài</button><button class="btn small ghost" id="rdRev">Dịch ngược bài này</button></div>
+    <p class="hint">Bấm vào từng ${rd.lang === 'en' ? 'đoạn' : 'câu'} để hiện / ẩn bản dịch. Đọc to theo giọng mẫu, gạch từ lạ, rồi xem bảng từ bên dưới.</p>
+    <div class="rsents">${rd.sents.map(([o, v], i) => `<div class="rs" data-i="${i}"><p class="${lc}">${esc(o)}</p><p class="rv" hidden>${esc(v)}</p></div>`).join('')}</div>
+    ${(rd.gloss || []).length ? `<h3 class="h2">Từ mới trong bài <small>bấm để nghe</small><button class="btn small ghost" id="rdAdd" style="margin-left:auto">+ Thêm vào thẻ ôn</button></h3><div class="gloss">${rd.gloss.map(g => `<button class="gl" data-g="${esc(g[0])}"><b class="${lc}">${esc(g[0])}</b>${g[1] ? `<i>${esc(g[1])}</i>` : ''}<span>${esc(g[2] || g[1] || '')}</span></button>`).join('')}</div>` : ''}
+    ${qs.length ? `<h3 class="h2">Câu hỏi đọc hiểu</h3><div id="rdQ">${exHTML(qs, key, rd.lang || lang)}</div>` : ''}
+    <div class="finish"><button class="btn" id="rdDone" ${S.done[key] ? 'disabled' : ''}>${S.done[key] ? '✓ Đã đọc' : 'Đánh dấu đã đọc'}</button></div></div>`);
+  $$('.rs', dr).forEach(s => s.onclick = () => { const v = $('.rv', s); v.hidden = !v.hidden; });
+  $('#rdAll', dr).onclick = () => { const any = $$('.rv', dr).some(v => v.hidden); $$('.rv', dr).forEach(v => v.hidden = !any); };
+  $('#rdSay', dr).onclick = () => sayLang(rd.sents.map(s => s[0]).join(' '), rd.lang || lang);
+  $$('[data-g]', dr).forEach(b => b.onclick = () => sayLang(b.dataset.g.replace(/[…]/g, ''), rd.lang || lang));
+  const add = $('#rdAdd', dr); if (add) add.onclick = () => { const L = rd.lang || lang; const ids = []; rd.gloss.forEach(g => { const id2 = 'x:g:' + id + ':' + g[0]; XV[id2] = { lang: L, w: g[0], p: g[1], m: g[2] || g[1], th: '' }; S.glossCards = S.glossCards || {}; S.glossCards[id2] = XV[id2]; ids.push(id2); }); queueTheme(ids); };
+  $('#rdRev', dr).onclick = () => { closeLayer(); S.revRead = id; save(); location.hash = `#/luyen/doan/${rd.lang || lang}`; };
+  if (qs.length) bindEx($('#rdQ', dr), qs, rd.lang || lang);
+  $('#rdDone', dr).onclick = () => { S.done[key] = true; addXP(5, 'read'); save(); toast('Đã đọc xong bài.'); $('#rdDone', dr).disabled = true; $('#rdDone', dr).textContent = '✓ Đã đọc'; };
 }
 
 
