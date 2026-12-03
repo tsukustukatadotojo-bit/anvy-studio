@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div class="gate" id="gate" hidden>
@@ -29,6 +29,7 @@
     <nav class="nav" id="nav">
       <a href="#/" data-r="home"><span class="ic sky">今</span>Trang chủ</a>
       <a href="#/ngay" data-r="ngay"><span class="ic butter">课</span>Bài hôm nay</a>
+      <a href="#/luyen" data-r="luyen"><span class="ic rose">练</span>Luyện tập hằng ngày</a>
       <a href="#/nhap-mon" data-r="nhap-mon"><span class="ic red">一</span>Nhập môn · bộ thủ</a>
       <a href="#/on" data-r="on"><span class="ic lilac">习</span>Ôn thẻ</a>
       <a href="#/chu" data-r="chu"><span class="ic peach">字</span>Chữ Hán &amp; chiết tự</a>
@@ -55,6 +56,8 @@
   <button class="mint" data-act="sent" title="Gõ câu & dịch">句</button>
   <button class="rose" data-act="speak" title="Nghe & nói">说</button>
   <button class="butter" data-act="note" title="Ghi nhanh vào sổ">记</button>
+  <button class="rose" data-act="luyen" title="Luyện tập hằng ngày">练</button>
+  <button class="sky kbbtn" data-act="kb" title="Bàn phím trên trang (Anh · Trung · Hàn · Việt)">⌨</button>
   <span class="div"></span>
   <button class="play" data-act="five" title="Chế độ 5 phút">5′</button>
 </div>
@@ -63,9 +66,9 @@
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js" defer></script>
-<script src="data.js?v=7"></script>
+<script src="data.js?v=8"></script>
 <script src="ko.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 <script src="hoc-ai.js" defer></script>
 </body>
 </html>

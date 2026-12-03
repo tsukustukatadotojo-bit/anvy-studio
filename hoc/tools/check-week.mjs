@@ -10,7 +10,7 @@ if (W.week !== monday) errs.push(`"week" phải là ${monday}`);
 const dates = weekDates(monday); const byD = Object.fromEntries(D.days.map(x => [x.d, x]));
 const HAN = /\p{Script=Han}/u, PYM = /[āǎēěīǐōǒūǔǖǘǚǜ]/; // dấu ngang và dấu móc chỉ có trong pinyin (tiếng Việt không dùng)
 const str = v => typeof v === 'string' && v.trim().length > 0;
-function hanOf(ex){ const out = []; const push = v => { if (typeof v === 'string') out.push(v); else if (Array.isArray(v)) v.forEach(push); }; push(ex.q); push(ex.o); push(ex.text); push(ex.toks); if (ex.t === 'fill' || ex.t === 'order' || ex.t === 'tr') push(ex.a); (ex.qs || []).forEach(q => out.push(...hanOf(q))); return out; }
+function hanOf(ex){ const out = []; const push = v => { if (typeof v === 'string') out.push(v); else if (Array.isArray(v)) v.forEach(push); }; push(ex.q); push(ex.o); push(ex.text); push(ex.toks); (ex.sents || []).forEach(x => push(x[0])); if (ex.t === 'fill' || ex.t === 'order' || ex.t === 'tr' || ex.t === 'rw') push(ex.a); (ex.qs || []).forEach(q => out.push(...hanOf(q))); return out; }
 function checkEx(ex, where, lang, allowed){
   if (!ex || typeof ex !== 'object') { errs.push(`${where}: bài tập rỗng`); return; }
   const t = ex.t;
@@ -19,12 +19,13 @@ function checkEx(ex, where, lang, allowed){
   else if (t === 'fill') { if (!Array.isArray(ex.a) || !ex.a.length || !ex.a.every(str)) errs.push(`${where}: fill cần "a" là mảng đáp án`); if (!str(ex.q)) errs.push(`${where}: thiếu "q"`); }
   else if (t === 'order') { if (!Array.isArray(ex.toks) || ex.toks.length < 3) errs.push(`${where}: order cần ít nhất 3 mảnh`); else { const n = s => String(s).replace(/[\s，。！？、,.!?：:；;“”"'…]/g, ''); if (n(ex.toks.join('')) .split('').sort().join('') !== n(ex.a).split('').sort().join('')) errs.push(`${where}: các mảnh không ghép đúng thành "a"`); } }
   else if (t === 'tr') { if (!str(ex.q) || !str(ex.a)) errs.push(`${where}: tr cần "q" và "a"`); }
-  else if (t === 'read') { if (!str(ex.text)) errs.push(`${where}: read thiếu "text"`); if (!Array.isArray(ex.qs) || !ex.qs.length) errs.push(`${where}: read cần câu hỏi "qs"`); else ex.qs.forEach((q, i) => { if (!['mcq', 'tf'].includes(q.t)) errs.push(`${where}.qs[${i}]: chỉ dùng mcq/tf`); checkEx(q, `${where}.qs[${i}]`, lang, allowed); }); }
+  else if (t === 'rw') { if (!str(ex.q)) errs.push(`${where}: rw thiếu "q"`); if (!Array.isArray(ex.a) || !ex.a.length || !ex.a.every(str)) errs.push(`${where}: rw cần "a" là mảng đáp án`); if (!['vi2x', 'x2vi', 'tf', 'para', 'word'].includes(ex.k)) errs.push(`${where}: rw "k" phải là vi2x | x2vi | tf | para | word`); if (!['zh', 'ko', 'en', 'vi'].includes(ex.to)) errs.push(`${where}: rw "to" phải là zh | ko | en | vi`); }
+  else if (t === 'read') { if (!str(ex.text) && !(Array.isArray(ex.sents) && ex.sents.length && ex.sents.every(x => Array.isArray(x) && str(x[0]) && str(x[1])))) errs.push(`${where}: read cần "text" hoặc "sents" dạng [["câu","dịch"]]`); (ex.gloss || []).forEach((g, i) => { if (!Array.isArray(g) || !str(g[0])) errs.push(`${where}.gloss[${i}]: dạng ["từ","phiên âm","nghĩa"]`); }); if (!Array.isArray(ex.qs) || !ex.qs.length) errs.push(`${where}: read cần câu hỏi "qs"`); else ex.qs.forEach((q, i) => { if (!['mcq', 'tf'].includes(q.t)) errs.push(`${where}.qs[${i}]: chỉ dùng mcq/tf`); checkEx(q, `${where}.qs[${i}]`, lang, allowed); }); }
   else errs.push(`${where}: dạng "${t}" không hỗ trợ`);
-  if (t !== 'read' && t !== 'tr' && t !== 'order' && t !== 'fill' && !str(ex.why)) warns.push(`${where}: nên có "why"`);
+  if (!['read', 'tr', 'order', 'fill', 'rw'].includes(t) && !str(ex.why)) warns.push(`${where}: nên có "why"`);
   if (lang === 'zh') {
-    for (const s of [ex.q, ex.text].filter(Boolean)) if (HAN.test(s) && PYM.test(s)) errs.push(`${where}: có pinyin cạnh chữ Hán trong câu hỏi/bài đọc`);
-    if (allowed) { const bad = new Set(); hanOf(ex).forEach(s => [...s].forEach(c => { if (HAN.test(c) && !allowed.has(c)) bad.add(c); })); if (bad.size) errs.push(`${where}: chữ vượt bài ${[...bad].join('')}`); }
+    for (const s of [ex.q, ex.text, ...(ex.sents || []).map(x => x[0])].filter(Boolean)) if (HAN.test(s) && PYM.test(s)) errs.push(`${where}: có pinyin cạnh chữ Hán trong câu hỏi/bài đọc`);
+    if (allowed && !ex.ext && !(ex.t === 'rw' && ex.to === 'vi')) { const bad = new Set(); hanOf(ex).forEach(s => [...s].forEach(c => { if (HAN.test(c) && !allowed.has(c)) bad.add(c); })); if (bad.size) errs.push(`${where}: chữ vượt bài ${[...bad].join('')}`); }
   }
 }
 const counts = {};
