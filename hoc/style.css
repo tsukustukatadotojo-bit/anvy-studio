@@ -80,10 +80,6 @@ a{color:inherit}
 .hello h1{font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.03em}
 .hello .row2{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:14px}
 .hello .sub{color:var(--ink-2);font-size:15px;margin-top:6px}
-.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-left:auto}
-.seg button{padding:7px 14px;border-radius:10px;font-weight:700;font-size:14px;color:var(--ink-2)}
-.seg button.on{background:var(--sand);color:var(--sand-ink)}
-.ptop-mini{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 
 /* ---------- hàng thẻ học ---------- */
 .mods{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:16px;margin-bottom:26px}
@@ -120,13 +116,6 @@ a{color:inherit}
 .task.next{border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
 .task .meta{margin-left:auto;font-size:13px;color:var(--ink-3);font-weight:600;white-space:nowrap}
 .task .go{padding:6px 14px;border-radius:10px;background:#6b4a1f;color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}
-.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex-basis:100%}
-.stage{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel);text-align:left;display:flex;flex-direction:column;gap:1px;font-size:13px}
-.stage b{font-size:13.5px}
-.stage span{color:var(--ink-2);font-size:12.5px;line-height:1.35}
-.stage em{font-style:normal;font-size:12px;font-weight:800;color:var(--ink-3)}
-.stage:hover{border-color:var(--ink-3)}
-.stage.run{background:var(--ink);color:#fff;border-color:var(--ink)}.stage.run span,.stage.run em{color:#ddd}
 .energy{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink-2);flex-basis:100%}
 .switch{width:40px;height:23px;border-radius:999px;background:var(--line-2);position:relative;flex:none}
 .switch::after{content:'';position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:left .15s}
@@ -297,8 +286,6 @@ textarea.note:focus{outline:none;border-color:var(--ink-3);background:#fff}
 .tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .p5q{font-size:18.5px;line-height:1.55;margin-bottom:14px}
 .why{margin-top:14px;padding:12px 14px;border-radius:13px;background:var(--sky);color:var(--sky-ink);font-size:14.5px}
-.exam-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-.exam-top .clock{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .bigcard{border-radius:var(--r-lg);padding:20px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px;position:relative}
 .bigcard b{font-size:20px;color:var(--ink)}
@@ -402,7 +389,7 @@ body.hoc-locked{overflow:hidden;background:#000}
 body.hoc-locked #app{visibility:hidden}
 
 @media (max-width:1500px){.mods{grid-template-columns:repeat(4,minmax(0,1fr))}.mod{min-height:196px}.mod .glyph{font-size:54px}}
-@media (max-width:1100px){.home2{grid-template-columns:1fr}.cards3{grid-template-columns:1fr 1fr}.stages{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1100px){.home2{grid-template-columns:1fr}.cards3{grid-template-columns:1fr 1fr}}
 @media (max-width:860px){.app{grid-template-columns:1fr}.side{display:none}.main{padding:12px 12px 120px}.mods{grid-template-columns:repeat(2,minmax(0,1fr))}.notes{grid-template-columns:1fr}.dock,.toast{left:50%}.hello h1{font-size:30px}}
 @media (max-height:860px){.mod{min-height:160px;padding:13px 14px 10px}.mod b{font-size:19px}.mod .glyph{font-size:44px}.mod .glyph.sm{font-size:30px}.mods{gap:14px;margin-bottom:22px}.hello h1{font-size:34px}.dock button{width:40px;height:40px;font-size:17px}.dock{bottom:12px;padding:5px}.nav a{padding:5px 10px;font-size:15px}.nav a .ic{width:28px;height:28px;font-size:14px}.brand{padding-bottom:10px}.me .two{display:none}.nav .sep{margin:6px 8px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

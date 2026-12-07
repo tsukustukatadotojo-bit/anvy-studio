@@ -58,7 +58,6 @@ const schedStart = D.sched[0] && D.sched[0].d;
 /* ===================== thanh điệu, hiển thị ===================== */
 const hanHTML = (text, tn) => [...text].map((ch, i) => `<span class="t${(tn && tn[i]) || 5}">${esc(ch)}</span>`).join('');
 const pyHTML = s => s.map(([x, t]) => `<span class="t${t}">${esc(x)}</span>`).join(' ');
-const plainHan = text => `<span>${esc(text)}</span>`;
 function rubyHTML(toks, showPy = true){
   return toks.map(k => {
     if (!k.s) return esc(k.t);
@@ -69,7 +68,6 @@ function rubyHTML(toks, showPy = true){
     }).join('');
   }).join('');
 }
-const inkSentence = toks => toks.map(k => esc(k.t)).join('');
 const exampleFor = w => D.sentences.find(s => s.l >= w.l && s.toks.some(k => k.t === w.h)) || D.sentences.find(s => s.zh.includes(w.h));
 const stripPunct = s => s.replace(/[\s，。！？、,.!?：:；;“”"'…—-]/g, '');
 const noTone = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ü/g, 'v').replace(/[đĐ]/g, 'd').toLowerCase();
@@ -235,7 +233,6 @@ function topHTML(full){
 }
 function paintTop(){ const t = $('.hello'); if (t) { t.outerHTML = topHTML(!t.classList.contains('ptop')); bindTop(); } renderMe(); }
 function bindTop(){
-  $$('.seg button').forEach(b => b.onclick = () => { S.settings.focus = b.dataset.f; save(); if (route().name === 'home') render(); });
   const b = $('#stampBtn'); if (!b || b.disabled) return;
   b.onclick = () => {
     const g = day(); g.stamp = true; g.xp += 10; save();
@@ -298,16 +295,11 @@ function render(){
 window.addEventListener('hashchange', () => { closeLayer(); render(); window.scrollTo(0, 0); });
 
 /* ===================== HÔM NAY ===================== */
-const STAGES_ZH = [['Ôn & video', 'Kiểm tra chữ cũ ẩn pinyin, xem video bài mới', 45], ['Đào sâu', 'Chiết tự, Hán-Việt, bản chất ngữ pháp', 90], ['Thực chiến', 'Bài tập từng phần, chấm sau khi làm xong', 60], ['Chốt sổ', 'Tóm tắt + 3 câu mồi cho buổi sau', 15]];
-const STAGES_EN = [['Cụm 1', 'Part 5 — từ loại, cấu trúc', 40], ['Cụm 2', 'Part 6/7 — đọc hiểu', 60], ['Mổ xẻ lỗi', 'Bẫy đề, collocation, câu phức', 60], ['Chốt', '5–8 collocation đắt giá + câu mồi', 15]];
-const STAGES_TIRED = [['Ôn nhẹ', '10 thẻ đến hạn', 10], ['Một câu', 'Sắp xếp hoặc nói đuổi 1 câu', 10], ['Ghi 1 dòng', 'Điều nhớ nhất hôm nay', 5]];
 function vHome(main){
   const t = TODAY(); const rows = schedOn(t); const tired = !!S.settings.tired[t];
   const row = rows.find(r => r.k.startsWith('Tiếng Trung')) || rows.find(r => r.k.startsWith('TOEIC')) || rows[0];
-  const isEN = row && row.k.startsWith('TOEIC');
   const U = unlocked(), U1 = Math.max(1, U);
-  const dueZh = dueCards(zhFilter).length, dueEn = dueCards(enFilter).length;
-  const nl = Math.min(newLeftToday(), newCandidates().length);
+  const dueEn = dueCards(enFilter).length;
   const learnedW = D.words.filter(w => S.cards['r:' + w.id] && S.cards['r:' + w.id].reps >= 2).length;
   const writtenC = D.chars.filter(c => S.cards['w:' + c.c] && S.cards['w:' + c.c].reps >= 1).length;
   const learnedT = D.colloc.filter(x => S.cards['t:' + x.id] && S.cards['t:' + x.id].reps >= 2).length;
@@ -381,7 +373,6 @@ function vHome(main){
       <section class="heatwrap"><h3>13 tuần gần nhất <small>${day().min} phút tập trung hôm nay</small></h3><div class="heat">${cells.join('')}</div></section>
     </div>
   </div>`;
-  $$('.stage[data-timer]', main).forEach(b => b.onclick = () => { startTimer(b.dataset.timer, +b.dataset.min); render(); });
   $$('.task', main).forEach(li => li.onclick = () => { if (li.dataset.k === 'stamp') { const sb = $('#stampBtn'); if (sb && !sb.disabled) sb.click(); } else if (li.dataset.href) { session = null; location.hash = li.dataset.href; } });
   const sw = $('#tiredSw'); if (sw) sw.onclick = () => { S.settings.tired[t] = !S.settings.tired[t]; save(); render(); };
 }
@@ -1010,7 +1001,6 @@ const RADS = [
   ['米', '', 'mễ', 'gạo', '米 粥'],
   ['目', '', 'mục', 'mắt', '看 睡 眼 — nhìn, ngủ'],
 ];
-const radOf = i => RADS[i];
 function radExamples(i){
   const [a, b] = RADS[i]; const forms = [a, b].filter(Boolean);
   const out = D.chars.filter(c => c.c !== a && c.parts.some(p => forms.includes(p.c)));
