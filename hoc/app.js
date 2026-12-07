@@ -2089,10 +2089,19 @@ function openReader(id, lang){
 
 
 function boot(){ render(); paintTimer(); loadWeeks(); }
-let open = false; try { open = sessionStorage.getItem('studio-open') === '1'; } catch (e) {}
+/* màn hình đen: gõ mã phòng học (không hiện gì, giống Studio). Mở rồi thì không hỏi lại trong phiên này. */
+const HOC_CODE = '11';
+let open = false; try { open = sessionStorage.getItem('hoc-open') === '1'; } catch (e) {}
 if (open) boot();
 else {
-  $('#gate').hidden = false; const gi = $('#gateIn'); gi.focus();
-  gi.oninput = () => { if (gi.value === '111213') { try { sessionStorage.setItem('studio-open', '1'); } catch (e) {} $('#gate').hidden = true; boot(); } };
+  document.body.classList.add('hoc-locked');
+  const gate = $('#gate'), gi = $('#gateIn'); gate.hidden = false; gi.focus();
+  let buf = '';
+  const unlock = () => { open = true; try { sessionStorage.setItem('hoc-open', '1'); } catch (e) {} gi.blur(); gi.value = ''; gate.hidden = true; document.body.classList.remove('hoc-locked'); document.removeEventListener('keydown', onKey, true); boot(); };
+  const feed = d => { if (open) return; buf = (buf + d).slice(-HOC_CODE.length); if (buf === HOC_CODE) unlock(); };
+  const onKey = e => { if (open || e.ctrlKey || e.metaKey || e.altKey) return; if (/^[0-9]$/.test(e.key)){ e.preventDefault(); feed(e.key); gi.value = ''; } };
+  document.addEventListener('keydown', onKey, true);
+  gi.addEventListener('input', () => { const v = gi.value.replace(/[^0-9]/g, ''); gi.value = ''; for (const d of v) feed(d); });
+  gate.addEventListener('click', () => gi.focus());
 }
 })();

@@ -11,16 +11,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div class="gate" id="gate" hidden>
-  <div class="box">
-    <div class="brand"><div class="seal">学</div></div>
-    <b>Nhập mã Studio để vào phòng học</b>
-    <input id="gateIn" type="password" inputmode="numeric" autocomplete="off" aria-label="Mã Studio">
-    <small style="color:var(--ink-3)">Mã giống mã mở Studio.</small>
-  </div>
+  <label class="sr" for="gateIn">Nhập mã để vào phòng học</label>
+  <input id="gateIn" type="password" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Nhập mã để vào phòng học">
 </div>
 
 <div class="app" id="app">
@@ -68,7 +64,7 @@
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js" defer></script>
 <script src="data.js?v=8"></script>
 <script src="ko.js?v=7"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 <script src="hoc-ai.js" defer></script>
 </body>
 </html>
