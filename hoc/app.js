@@ -2080,7 +2080,7 @@ function openReader(id, lang){
 
 function boot(){ render(); paintTimer(); loadWeeks(); }
 /* màn hình đen: gõ mã phòng học (không hiện gì, giống Studio). Mở rồi thì không hỏi lại trong phiên này. */
-const HOC_CODE = '11';
+const HOC_CODE = '213213';
 let open = false; try { open = sessionStorage.getItem('hoc-open') === '1'; } catch (e) {}
 if (open) boot();
 else {
