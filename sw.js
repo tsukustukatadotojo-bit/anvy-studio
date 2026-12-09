@@ -1,6 +1,6 @@
 /* Studio (anvy-studio) — service worker: cho phép cài Studio thành app và mở được cả khi mạng chập chờn.
    Luôn lấy bản mới từ mạng trước; mất mạng thì dùng bản đã lưu gần nhất. Không đụng tới Spotify, Instagram… (khác tên miền). */
-const CACHE = 'anvy-studio-v2';
+const CACHE = 'anvy-studio-v3';
 const SHELL = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
