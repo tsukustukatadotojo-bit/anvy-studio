@@ -208,7 +208,7 @@ function topHTML(full){
   for (let i = 0; i < 7; i++){
     const d = new Date(monday); d.setDate(monday.getDate() + i); const ds = dstr(d);
     const lg = S.log[ds]; const done = lg && lg.stamp; const isT = ds === TODAY();
-    const off = !schedOn(ds).length;
+    const off = DAY_BY[ds] ? !!DAY_BY[ds].off : !schedOn(ds).length;
     week += `<span class="${done ? 'done' : ''} ${isT ? 'today' : ''} ${off && !done && !isT ? 'off' : ''}" title="${WDL[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}">${WD[d.getDay()]}<i>${done ? '到' : d.getDate()}</i></span>`;
   }
   const pct = Math.min(1, g.xp / S.settings.goal); const R = 27, L = 2 * Math.PI * R;
@@ -225,7 +225,7 @@ function topHTML(full){
   const rows = schedOn(TODAY());
   const evening = rows.filter(r => !r.k.startsWith('Cuối'));
   const dd = DAY_BY[TODAY()];
-  const sub = dd && !dd.off ? 'Tối nay: ' + LANGS.filter(([l]) => dd[l]).map(([l, , n]) => `${n} ${lessonDone(TODAY(), l) ? '✓' : ''}`.trim()).join(' · ') + (dd.zh ? ' — ' + dd.zh.t : '') : (dd && dd.off ? 'Nghỉ Tết — chúc mừng năm mới!' : 'Hôm nay nghỉ — ôn 5 phút để giữ lửa.');
+  const sub = dd && !dd.off ? 'Tối nay: ' + LANGS.filter(([l]) => dd[l]).map(([l, , n]) => `${n} ${lessonDone(TODAY(), l) ? '✓' : ''}`.trim()).join(' · ') + (dd.zh ? ' — ' + dd.zh.t : '') : (dd && dd.off ? dd.off + ' — nghỉ cho đã!' : 'Hôm nay nghỉ — ôn 5 phút để giữ lửa.');
   return `<div class="hello">${bar1}
     <div class="row2"><div><h1>${hi}</h1><div class="sub">${esc(sub)}</div></div>
       <a class="btn ghost" href="#/ngay">Bài hôm nay</a>
@@ -322,11 +322,11 @@ function vHome(main){
   const d0 = DAY_BY[t];
   if (!d0 || d0.off){
     const before = t < schedStart;
-    todayLine = `<span class="kind sky">${before ? 'Chuẩn bị' : d0 && d0.off ? 'Nghỉ Tết' : 'Ngày nghỉ'}</span><b>${before ? 'Lộ trình bắt đầu Thứ 2, 30/11' : 'Không có buổi học tối nay'}</b>
-      <span class="f">${before ? 'Học nền tảng trước buổi đầu: 4 thanh điệu, thanh mẫu – vận mẫu, 8 nét cơ bản và các bộ thủ thường gặp.' : 'Cuối tuần nghỉ hẳn. Muốn giữ lửa thì ôn 5 phút thẻ đến hạn — não củng cố trí nhớ trong lúc nghỉ.'}</span>
+    todayLine = `<span class="kind sky">${before ? 'Chuẩn bị' : d0 && d0.off ? esc(d0.off) : 'Ngày nghỉ'}</span><b>${before ? 'Lộ trình bắt đầu Thứ 2, 30/11' : 'Không có buổi học tối nay'}</b>
+      <span class="f">${before ? 'Học nền tảng trước buổi đầu: 4 thanh điệu, thanh mẫu – vận mẫu, 8 nét cơ bản và các bộ thủ thường gặp.' : 'Chủ nhật nghỉ hẳn: giặt giũ, dọn dẹp, xem phim. Muốn giữ lửa thì ôn 5 phút thẻ đến hạn — não củng cố trí nhớ trong lúc nghỉ.'}</span>
       <div class="acts">${(() => { const nx = DAYS.find(x => x.d > t && !x.off); return nx ? `<a class="btn small ghost" href="#/ngay/${nx.d}">Xem trước bài ${fmtD(nx.d)}</a>` : ''; })()}<a class="btn small ghost" href="#/on">Ôn thẻ</a></div>`;
   } else {
-    todayLine = `<span class="kind lilac">Tối nay · 3 thứ tiếng${WEEKS[mondayOf(t)] ? ' · bài đã soạn' : ''}</span>
+    todayLine = `<span class="kind lilac">Tối nay 19:00 · ${LANGS.filter(([l]) => d0[l]).length} thứ tiếng · ${d0.min || ''}′${WEEKS[mondayOf(t)] ? ' · bài đã soạn' : ''}</span>
       <div class="tri">${LANGS.filter(([l]) => d0[l]).map(([l, g, n, col]) => `<a class="trow ${lessonDone(t, l) ? 'ok' : ''}" href="#/ngay/${t}/${l}"><i class="${col}">${lessonDone(t, l) ? '✓' : g}</i><span><b>${esc(n)}</b>${esc(d0[l].t)}</span><em>${tired ? '10′' : (d0[l].min || 45) + '′'}</em></a>`).join('')}</div>
       <div class="acts"><a class="btn small" href="#/ngay/${t}">Vào học bài hôm nay</a>
         <span class="energy" style="flex-basis:auto;margin-left:auto"><button class="switch ${tired ? 'on' : ''}" id="tiredSw" aria-pressed="${tired}" aria-label="Hôm nay mệt"></button>Mệt — bản nhẹ 25 phút</span>
@@ -1180,7 +1180,7 @@ const KD = window.KO_DATA || { words: [], grammar: [], units: [], stages: [], vo
 const KW = {}; KD.words.forEach(w => { KW[w.id] = w; });
 const BANK = D.bank || { p5: [], p6: [], p7: [], colloc: [], reading: [] };
 const DAYS = D.days || []; const DAY_BY = {}; DAYS.forEach(x => { DAY_BY[x.d] = x; });
-const LANGS = [['zh', '中', 'Tiếng Trung', 'peach'], ['ko', '한', 'Tiếng Hàn', 'mint'], ['en', 'EN', 'TOEIC', 'butter']];
+const LANGS = [['zh', '中', 'Tiếng Trung', 'peach'], ['ko', '한', 'Tiếng Hàn', 'mint'], ['en', 'EN', 'Tiếng Anh', 'butter']];
 const LANG_OF = { zh: LANGS[0], ko: LANGS[1], en: LANGS[2] };
 const mondayOf = ds => { const d = new Date(ds + 'T00:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dstr(d); };
 const fmtD = ds => { const d = new Date(ds + 'T00:00:00'); return `${WDL[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; };
@@ -1458,12 +1458,13 @@ function vDay(main){
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   let ds = parts[1] && /^\d{4}-\d{2}-\d{2}$/.test(parts[1]) ? parts[1] : TODAY();
   const day0 = DAY_BY[ds];
-  let lang = parts[2] || (day0 && day0.off ? 'zh' : (lessonDone(ds, 'zh') ? (lessonDone(ds, 'ko') ? 'en' : 'ko') : 'zh'));
+  const dayLangs = day0 && !day0.off ? (day0.order || LANGS.map(([k]) => k).filter(k => day0[k])) : ['zh'];
+  let lang = parts[2] || dayLangs.find(k => !lessonDone(ds, k)) || dayLangs[0];
   const idx = DAYS.findIndex(x => x.d === ds);
   const prev = idx > 0 ? DAYS[idx - 1].d : null, next = idx >= 0 && idx < DAYS.length - 1 ? DAYS[idx + 1].d : null;
   const wk = WEEKS[mondayOf(ds)];
   if (!day0 || day0.off){
-    main.innerHTML = topHTML(false) + `<h1 class="h1">${fmtD(ds)}</h1><p class="lead">${day0 && day0.off ? 'Nghỉ Tết — chúc mừng năm mới! Muốn giữ lửa thì ôn 5 phút thẻ đến hạn.' : 'Ngày này không có buổi học (cuối tuần hoặc ngoài lộ trình). Ôn thẻ 5 phút là đủ giữ lửa.'}</p>
+    main.innerHTML = topHTML(false) + `<h1 class="h1">${fmtD(ds)}</h1><p class="lead">${day0 && day0.off ? esc(day0.off) + ' — nghỉ cho đã. Muốn giữ lửa thì ôn 5 phút thẻ đến hạn.' : 'Chủ nhật nghỉ hẳn (hoặc ngày ngoài lộ trình). Ôn thẻ 5 phút là đủ giữ lửa.'}</p>
       <div class="tools">${prev ? `<a class="btn ghost" href="#/ngay/${prev}">← Buổi trước</a>` : ''}${next ? `<a class="btn ghost" href="#/ngay/${next}">Buổi sau →</a>` : ''}<a class="btn" href="#/on">Ôn thẻ</a></div>`;
     return;
   }
@@ -1471,8 +1472,8 @@ function vDay(main){
   const key = `d:${ds}:${lang}`;
   const tabs = LANGS.filter(([k]) => day0[k]).map(([k, g, name, col]) => { const ll = lessonFor(ds, k); const sc = ll ? exScore(ll.ex, `d:${ds}:${k}`) : { n: 0, done: 0 }; return `<button class="${k === lang ? 'on' : ''}" data-lang="${k}"><span class="lg ${col}">${g}</span>${name}${lessonDone(ds, k) ? ' ✓' : sc.n ? ` <small>${sc.done}/${sc.n}</small>` : ''}</button>`; }).join('');
   const sc = L ? exScore(L.ex, key) : { n: 0, ok: 0, done: 0 };
-  const evening = [['18:30', 'Ôn thẻ cả 3 thứ tiếng', 15], ['18:45', 'Tiếng Trung', (day0.zh && day0.zh.min) || 60], ['', 'Nghỉ 10 phút', 10], ['', 'Tiếng Hàn', (day0.ko && day0.ko.min) || 45], ['', 'TOEIC', 45]];
-  let tcur = 18 * 60 + 30; evening.forEach(e => { e[0] = `${pad(Math.floor(tcur / 60))}:${pad(tcur % 60)}`; tcur += e[2]; });
+  const evening = (day0.order || LANGS.map(([k]) => k).filter(k => day0[k])).map(k => ['', LANG_OF[k][2], day0[k].min || 45]);
+  let tcur = 19 * 60; evening.forEach(e => { e[0] = `${pad(Math.floor(tcur / 60))}:${pad(tcur % 60)}`; tcur += e[2]; });
   let body = '';
   if (!L) body = `<p class="hint">Chưa có bài cho phần này.</p>`;
   else {
@@ -1623,7 +1624,7 @@ function vHan(main, arg){
     body = Object.entries(lvN).map(([lv, name]) => `<h2 class="h2">${name} <small>${KD.grammar.filter(g => g.lv === lv).length} mẫu</small></h2><div class="gcards">${KD.grammar.filter(g => g.lv === lv).map(g => `<div class="gcard"><b class="ko">${esc(g.f)}</b><p>${esc(g.m)}</p><div class="gex"><button class="icbtn" data-say="${esc(g.ex[0])}">🔊</button><span class="ko">${esc(g.ex[0])}</span><em>${esc(g.ex[1])}</em></div></div>`).join('')}</div>`).join('');
   } else {
     const t = TODAY();
-    body = `<p class="lead">Lộ trình từ con số 0 tới TOPIK II cấp 4, chạy song song với tiếng Trung (ưu tiên) và TOEIC. Tới khi xong HSK3 (21/04/2027), tiếng Hàn học 45 phút mỗi tối; sau đó tăng lên 75–90 phút. Ngữ pháp và đề thi bám khung TOPIK; từ vựng gốc Hán luôn kèm Hán tự để tận dụng vốn chữ Hán đang học.</p>
+    body = `<p class="lead">Lộ trình từ con số 0 tới TOPIK II cấp 4 (kỳ vọng cấp 5) trong năm 2027, thi kỳ PBT tháng 10 (dự phòng tháng 11). Tiếng Hàn có mặt mọi tối Thứ 2–Thứ 6: 7 giờ/tuần tới hết tháng 6, từ 5/7 lên 11 giờ/tuần sau khi thi xong TOEIC và HSK3. Ngữ pháp và đề thi bám khung TOPIK; từ vựng gốc Hán luôn kèm Hán tự để tận dụng vốn chữ Hán đang học.</p>
       <div class="stg">${KD.stages.map(s => { const now = t >= s.from && t <= s.to; const done = t > s.to; return `<div class="stgc ${now ? 'now' : ''} ${done ? 'done' : ''}"><span class="tag">${esc(s.lv)}</span><b>${esc(s.t)}</b><small>${s.from.slice(8)}/${s.from.slice(5, 7)}/${s.from.slice(0, 4)} → ${s.to.slice(8)}/${s.to.slice(5, 7)}/${s.to.slice(0, 4)}</small><p>${esc(s.goal)}</p><em>${esc(s.pace)}</em></div>`; }).join('')}</div>
       <h2 class="h2">Các bài <small>bài hiện tại tô đậm</small></h2><div class="ulist">${KD.units.map(u => `<span class="${u.u === U ? 'now' : u.u < U ? 'done' : ''}"><b>${u.u === 0 ? 'H' : u.u}</b>${esc(u.t)}<small>${u.lv}</small></span>`).join('')}</div>
       <p class="hint">TOPIK không có phần nói. TOPIK I (cấp 1–2): Nghe + Đọc. TOPIK II (cấp 3–6): Nghe + Viết + Đọc, tổng 300 điểm; cấp 4 cần khoảng 150 điểm. Lịch thi và địa điểm tại Việt Nam thay đổi theo năm — kiểm tra trên trang chính thức topik.go.kr trước khi đăng ký.</p>`;
@@ -1681,6 +1682,21 @@ function vDe(main, arg){
   $('#nw').onclick = () => { deState[kind] = { seed: Date.now() }; render(); };
 }
 
+/* ===================== MỤC TIÊU 2027 (lo-trinh.js) ===================== */
+function planHTML(t){
+  const P = window.HOC_PLAN; if (!P) return '';
+  const fd = ds => `${ds.slice(8)}/${ds.slice(5, 7)}`;
+  const col = { ko: 'mint', zh: 'peach', en: 'butter', car: 'sky' };
+  const nextM = P.milestones.find(m => m.d >= t);
+  return `<section class="panel plan27"><h3>Mục tiêu 2027 <small>${esc(P.priority)}</small></h3>
+    <div class="goals27">${P.goals.map(g => `<div class="${col[g.l] || ''}"><b>${esc(g.n)}</b><span>${esc(g.must)}</span>${g.hope ? `<small>Kỳ vọng: ${esc(g.hope)}</small>` : ''}<em>${esc(g.when)}</em></div>`).join('')}</div>
+    <details class="ms27" ${nextM ? 'open' : ''}><summary>Các mốc trong năm${nextM ? ` · mốc tới: ${fd(nextM.d)} — ${esc(nextM.t.split(' — ')[0])}` : ''}</summary>
+      <ol>${P.milestones.map(m => `<li class="${m.d < t ? 'done' : m === nextM ? 'now' : ''} k-${m.k}"><span class="tag">${fd(m.d)}</span>${esc(m.t)}</li>`).join('')}</ol></details>
+    <details class="ms27"><summary>Khung tuần</summary><div class="tpl27">${P.templates.map(tp => `<div><b>${esc(tp.n)}</b><table>${tp.rows.map(r => `<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join('')}</table><small>${esc(tp.sum)}</small></div>`).join('')}</div></details>
+    <details class="ms27"><summary>Luật kỷ luật</summary><ul>${P.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul><p class="hint">${esc(P.schedule.work)} · học ${esc(P.schedule.study)} · ${esc(P.schedule.morning)} · ${esc(P.schedule.sleep)} · ${esc(P.schedule.sunday)}</p></details>
+  </section>`;
+}
+
 /* ===================== LỘ TRÌNH (viết lại: bấm vào ngày để học) ===================== */
 function vPath(main){
   const t = TODAY(); const U = unlocked(), cur = currentLesson();
@@ -1690,7 +1706,8 @@ function vPath(main){
   const doneN = l => past.filter(r => r[l] && lessonDone(r.d, l)).length;
   const curWeek = mondayOf(t);
   main.innerHTML = topHTML() + `<h1 class="h1">Lộ trình Trung · Hàn · Anh</h1>
-    <p class="lead">Mỗi tối Thứ 2–Thứ 6 học cả ba thứ tiếng, tiếng Trung là trọng tâm. Bấm vào một ngày để mở đúng bài của ngày đó. Bài chi tiết của cả tuần được soạn vào sáng Thứ 2.</p>
+    <p class="lead">Thứ 2–Thứ 7, 19:00–22:00 (Thứ 7 tới 21:00), Chủ nhật nghỉ. Mỗi tối học 2–3 thứ tiếng theo đúng thứ tự ghi trong ngày. Bấm vào một ngày để mở bài của ngày đó; bài chi tiết cả tuần được soạn vào sáng Thứ 2.</p>
+    ${planHTML(t)}
     <div class="pathstats">${LANGS.map(([l, g, n, col]) => `<div class="${col}"><span class="lg">${g}</span><b>${doneN(l)}/${past.filter(r => r[l]).length}</b><small>buổi ${n} đã xong tới hôm nay</small></div>`).join('')}
       <div class="sky"><span class="lg">考</span><b>${cur === 0 ? 'Ngữ âm' : 'Bài ' + cur}</b><small>HSK1 hiện tại${U > cur ? ` · mở trước tới Bài ${U}` : ''}</small></div></div>
     <div class="tools" style="margin-bottom:18px"><button class="btn small ghost" id="unl" ${U >= 15 ? 'disabled' : ''}>Mở trước HSK Bài ${Math.min(15, U + 1)}</button>${S.settings.unlock > cur ? '<button class="btn small ghost" id="relock">Trả về đúng lịch</button>' : ''}

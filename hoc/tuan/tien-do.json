@@ -71,7 +71,8 @@
   ],
   "videos": {
    "4": "https://www.youtube.com/watch?v=9ZC3e8CKBW4"
-  }
+  },
+  "hsk4Decision": null
  },
  "ko": {
   "stage": "Hangul",
@@ -312,5 +313,13 @@
   "2026-11-30",
   "2026-12-07",
   "2026-12-14"
- ]
+ ],
+ "plan2027": {
+  "note": "Từ 21/12/2026 theo lộ trình 2027 (hoc/lo-trinh.js): Thứ 2–Thứ 7 19:00–22:00, Chủ nhật nghỉ. Tiếng Hàn học mọi tối T2–T6 (7 giờ/tuần tới hết tháng 6, 11 giờ/tuần từ 5/7). Mục tiêu: TOPIK II cấp 4 (kỳ vọng 5) kỳ PBT 10/2027; HSK3 (kỳ vọng HSK4) — thi HSK3 7/2027; TOEIC ≈ 800+ (ngang IELTS 6.5) cuối 6/2027; bằng lái hạng B.",
+  "checkpoints": {
+   "2027-03-31": null,
+   "2027-06-30": null,
+   "2027-09-30": null
+  }
+ }
 }

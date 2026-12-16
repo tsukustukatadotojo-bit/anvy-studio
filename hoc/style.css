@@ -585,3 +585,30 @@ body.kb-on .main{padding-bottom:330px}
 .gl b{font-size:16px}.gl b.han{font-size:19px}.gl i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--ink-2)}.gl span{font-size:13px;color:var(--ink-3)}
 .vrow .w small.ok{color:var(--mint-ink);font-size:13px}
 .drawer:has(.reader){width:min(860px,100vw)}
+
+/* ===== Mục tiêu 2027 (trang Lộ trình) ===== */
+.plan27{margin-bottom:16px}
+.plan27 h3 small{font-weight:600;font-size:12.5px;opacity:.7;margin-left:6px}
+.goals27{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.goals27>div{border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.goals27 b{font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.goals27 span{font-weight:800;font-size:15.5px;line-height:1.3}
+.goals27 small{font-size:12.5px;opacity:.85}
+.goals27 em{font-style:normal;font-size:12.5px;opacity:.8}
+.ms27{border-top:1px solid rgba(0,0,0,.07);padding:9px 0}
+.ms27 summary{cursor:pointer;font-weight:700;font-size:14px}
+.ms27 ol{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ms27 li{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.45}
+.ms27 li .tag{flex:none;min-width:52px;text-align:center}
+.ms27 li.done{opacity:.5}
+.ms27 li.now{font-weight:700}
+.ms27 li.k-exam .tag{background:var(--rose);color:var(--rose-ink)}
+.ms27 li.k-check .tag{background:var(--lilac);color:var(--lilac-ink)}
+.ms27 li.k-mock .tag{background:var(--sky);color:var(--sky-ink)}
+.ms27 li.k-life .tag{background:var(--butter);color:var(--butter-ink)}
+.ms27 ul{margin:10px 0 6px 18px;font-size:14px;line-height:1.6}
+.tpl27{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.tpl27 table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.tpl27 th{text-align:left;width:34px;padding:4px 6px 4px 0;vertical-align:top;opacity:.7}
+.tpl27 td{padding:4px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.tpl27 small{font-size:12.5px;opacity:.75}

@@ -1,6 +1,6 @@
 // Kiểm tra tệp bài tuần: node hoc/tools/check-week.mjs hoc/tuan/2026-12-07.json
 import fs from 'fs'; import path from 'path';
-import { D, charsUpTo, weekDates } from './load.mjs';
+import { D, charsUpTo, weekDates, zhLimited } from './load.mjs';
 const file = process.argv[2];
 if (!file) { console.error('Cần đường dẫn tệp tuần'); process.exit(1); }
 const errs = [], warns = [];
@@ -42,15 +42,16 @@ for (const [ds, day] of Object.entries(W.days || {})) {
     (L.grammar || []).forEach((g, i) => { if (!str(g.t)) errs.push(`${w}.grammar[${i}]: cần "t"`); (g.ex || []).forEach((e, j) => { if (!Array.isArray(e) || !str(e[0])) errs.push(`${w}.grammar[${i}].ex[${j}]: dạng ["câu","pinyin","nghĩa"]`); }); });
     (L.steps || []).forEach((s, i) => { if (!Array.isArray(s) || !str(s[0]) || typeof s[1] !== 'number') errs.push(`${w}.steps[${i}]: dạng ["tên", phút]`); });
     let allowed = null;
-    if (lang === 'zh' && plan && plan.zh && plan.zh.l >= 0 && plan.zh.l <= 15 && !/HSK2|HSK3/.test(plan.zh.t)) allowed = charsUpTo(plan.zh.l || 1);
+    if (lang === 'zh' && plan && zhLimited(plan.zh)) allowed = charsUpTo(plan.zh.l || 1);
+    if (plan && !plan[lang]) warns.push(`${w}: lộ trình ngày này không có buổi ${lang}`);
     (L.ex || []).forEach((ex, i) => checkEx(ex, `${w}.ex[${i}]`, lang, allowed));
     counts[w] = (L.ex || []).reduce((a, e) => a + (e.t === 'read' ? (e.qs || []).length : 1), 0);
   }
 }
 for (const [lang, list] of Object.entries(W.test || {})) {
   if (!Array.isArray(list)) { errs.push(`test.${lang} phải là mảng`); continue; }
-  const fri = dates[4]; const plan = byD[fri] || byD[dates[3]];
-  const allowed = lang === 'zh' && plan && plan.zh && plan.zh.l <= 15 && !/HSK2|HSK3/.test(plan.zh.t) ? charsUpTo(Math.max(1, ...D.days.filter(x => x.d <= fri && x.zh).map(x => x.zh.l || 0))) : null;
+  const last = dates[5]; const zdays = D.days.filter(x => x.d <= last && x.zh); const plan = zdays[zdays.length - 1];
+  const allowed = lang === 'zh' && plan && zhLimited(plan.zh) ? charsUpTo(Math.max(1, ...zdays.filter(x => zhLimited(x.zh)).map(x => x.zh.l || 0))) : null;
   list.forEach((ex, i) => checkEx(ex, `test.${lang}[${i}]`, lang, allowed));
 }
 console.log('Số câu mỗi buổi:', JSON.stringify(counts));

@@ -22,7 +22,17 @@ Trước khi soạn, chạy `node hoc/tools/plan-week.mjs <ngày Thứ 2>` để
 }
 ```
 
-Chỉ có các ngày Thứ 2–Thứ 6 của tuần đó (bỏ ngày nghỉ Tết). `test` là đề cuối tuần (làm tối Thứ 6, cũng được trộn vào trang Đề luyện).
+Có các ngày Thứ 2–Thứ 7 của tuần đó (bỏ ngày nghỉ). Mỗi ngày chỉ soạn **những thứ tiếng mà lộ trình xếp cho ngày đó** (xem `order` trong `plan-week.mjs`), và soạn đủ khối lượng theo số phút `min` của từng buổi (buổi 120′ nhiều gấp đôi buổi 60′). `test` là đề cuối tuần, làm tối Thứ 7 cùng với các buổi của Thứ 7 (cũng được trộn vào trang Đề luyện).
+
+### Lộ trình 2027 (`hoc/lo-trinh.js`)
+
+Sinh bằng `node hoc/tools/build-lo-trinh.mjs` (đừng sửa tay tệp `lo-trinh.js`). Lịch thật: làm Thứ 2–Thứ 7 7:00–17:30, học 19:00–22:00 (Thứ 7 19:00–21:00), Chủ nhật nghỉ.
+
+- Tới 3/7/2027: T2 Trung 120′ + Hàn 60′ · T3 Hàn 120′ + Anh 60′ · T4 Trung 120′ + Hàn 60′ · T5 Hàn 120′ + Anh 60′ · T6 Anh 60′ + Trung 60′ + Hàn 60′ · T7 đề cuối tuần (tháng 4–6 cách tuần một đề TOEIC đầy đủ 120′).
+- Từ 5/7/2027: T2 Hàn 120′ + Trung 60′ · T3 Hàn 180′ · T4 Trung 120′ + Hàn 60′ · T5 Hàn 180′ · T6 Hàn 120′ + Anh 60′ (IELTS 6.5) · T7 đề cuối tuần (từ 8/2027 cách tuần một đề TOPIK II có giờ).
+- Tiếng Hàn tính theo **suất 60′**: `ko.parts` = danh sách `[bài, suất]` của buổi đó. Sơ cấp 1: 3 suất/bài · Sơ cấp 2: 4 · Trung cấp 3: 8 · Trung cấp 4: 10.
+- Mục tiêu, mốc thi và luật kỷ luật nằm trong `window.HOC_PLAN` (hiện ở trang Lộ trình).
+- Tiếng Anh, giá trị `part` mới: `listen` (nghe Part 1–4: dùng `say` + `sayLang: "en"` cho câu hỏi – đáp và hội thoại ngắn), `full` (đề đầy đủ có giờ), `ielts` (đọc học thuật + từ vựng + viết lại đoạn mức IELTS 6.5).
 
 ### Một buổi
 
