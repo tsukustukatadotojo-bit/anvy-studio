@@ -1,22 +1,19 @@
-/* kx — tinh đồ. Vào: bấm 3 lần liên tiếp vào con dấu 学 ở góc trái, hoặc #/kx.
+/* kx — tinh đồ, tính từ ngày lập lộ trình 16/12/2026. Vào: bấm 3 lần liên tiếp vào con dấu 学 ở góc trái, hoặc #/kx.
    Giải mã: bấm đúp vào con dấu ở tâm bản đồ. Trong chế độ giải mã, bấm một điểm để đánh dấu đã đạt.
    Vị trí hiện tại tự chạy theo ngày trên máy (năm → vòng, ngày trong năm → góc). */
 (function(){
   // năm: [năm, can chi]
-  const Y = [[2002, '壬午'], [2024, '甲辰'], [2026, '丙午'], [2027, '丁未'], [2028, '戊申'], [2029, '己酉'], [2030, '庚戌'], [2031, '辛亥'], [2032, '壬子']];
+  const Y = [[2026, '丙午'], [2027, '丁未'], [2028, '戊申'], [2029, '己酉'], [2030, '庚戌'], [2031, '辛亥'], [2032, '壬子']];
   // điểm: [mã, năm, góc (độ), chữ, nghĩa, loại]  loại: m = mốc chính · s = kỳ vọng · o = tuỳ chọn · p = đã qua
   const N = [
-    ['a0', 2002, 0, '始', 'Khởi đầu', 'p'],
-    ['a1', 2024, 200, '言', 'IELTS 6.5', 'p'],
-    ['a2', 2026, 115, '远', 'Đi xa: công tác miền Trung', 'p'],
-    ['a3', 2026, 250, '碑', 'Tượng đài cũ: cô gái biết chăm mình', 'p'],
-    ['a4', 2026, 335, '立', 'Lập lộ trình', 'p'],
+    ['a4', 2026, 344, '立', 'Khởi điểm: ngày lập lộ trình (16/12/2026)', 'p'],
     ['b1', 2027, 40, '律', 'Một năm kỷ luật thép', 'm'],
     ['b2', 2027, 95, '英', 'TOEIC ≈ 800+ (ngang IELTS 6.5)', 'm'],
     ['b3', 2027, 150, '汉', 'HSK3', 'm'],
     ['b4', 2027, 195, '汉⁺', 'HSK4', 's'],
     ['b5', 2027, 245, '韩', 'TOPIK II cấp 4', 'm'],
     ['b6', 2027, 285, '韩⁺', 'TOPIK II cấp 5', 's'],
+    ['b8', 2027, 220, '韩⁻', 'TOPIK II cấp 3 (dự phòng nếu chưa đạt cấp 4)', 'o'],
     ['b7', 2027, 320, '驭', 'Bằng lái hạng B', 'm'],
     ['c1', 2028, 20, '京', 'Về Hà Nội, ổn định', 'm'],
     ['c2', 2028, 80, '琴', 'Học đàn', 'm'],
@@ -36,7 +33,7 @@
   let decoded = false;
 
   function rng(seed){ let h = 2166136261; for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-  const C = 500, R0 = 46, STEP = 46;
+  const C = 500, R0 = 60, STEP = 58;
   const ring = y => R0 + Y.findIndex(x => x[0] === y) * STEP;
   const pt = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
   const f = n => n.toFixed(1);
@@ -57,7 +54,7 @@
   }
 
   function svg(){
-    const r = rng('kx-2002'); const done = load(); const now = nowPos(); const out = [];
+    const r = rng('kx-20261216'); const done = load(); const now = nowPos(); const out = [];
     const ink = 'var(--ink, #2d2a26)';
     // nền: đường đồng mức méo
     for (let k = 0; k < 26; k++){
