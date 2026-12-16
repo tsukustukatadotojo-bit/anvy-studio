@@ -287,7 +287,7 @@ function render(){
   const r = route(); setNav(r.name);
   const main = $('#main');
   if (r.name !== 'on') session = null;
-  const views = { home: vHome, on: vReview, chu: vChars, cau: vSentences, noi: vSpeak, toeic: vToeic, 'lo-trinh': vPath, so: vNotes, video: vVideo, tra: vTra, thi: vThi, 'nhap-mon': vNhapMon, ngay: vDay, han: vHan, de: vDe, luyen: vLuyen };
+  const views = { home: vHome, on: vReview, chu: vChars, cau: vSentences, noi: vSpeak, toeic: vToeic, 'lo-trinh': vPath, so: vNotes, video: vVideo, tra: vTra, thi: vThi, 'nhap-mon': vNhapMon, ngay: vDay, han: vHan, de: vDe, luyen: vLuyen, ...(window.HOC_VIEWS || {}) };
   (views[r.name] || vHome)(main, r.arg);
   bindTop(); renderMe();
   main.focus({ preventScroll: true });
