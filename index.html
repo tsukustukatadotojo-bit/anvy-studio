@@ -441,11 +441,11 @@
   .lg-item:hover .lg-t{text-decoration:underline}
   .lg-ic{flex:none;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border:1px solid var(--g-dim);background:var(--g-bg);font:600 19px/1 var(--mono);color:var(--g)}
   .lg-item.test .lg-ic{border-color:var(--amber);color:var(--amber)}
+  .lg-item.listen .lg-ic{border-color:var(--g-hi);color:var(--g-hi)}
   .lg-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
   .lg-t{font-weight:600;font-size:14px;line-height:1.3;color:var(--g-hi)}
   .lg-sub{font:12px/1.3 var(--mono);color:var(--g-mid)}
   .lg-sub .sc{color:var(--amber)}
-  .lg-x{font-size:12.5px;line-height:1.45;color:var(--g-mid)}
   .lg-go{flex:none;font:14px/1 var(--mono);color:var(--g-dim)}
   .lg-item:hover .lg-go{color:var(--g)}
   @media (max-width: 899px){ .lg-ic{width:48px;height:48px;font-size:16px} }
@@ -860,63 +860,84 @@
   });
 
   /* ---------- LANGUAGE: danh sách web làm đề & học miễn phí ---------- */
-  // [tên, link, chữ trên ô, trình độ, mô tả]; nhóm 'test' = làm đề, 'learn' = học & tra cứu
+  // [tên, link, chữ trên ô, trình độ]; nhóm 'listen' = nghe · nói · chép (kiểu Parroto), 'test' = làm đề, 'learn' = học & tra cứu
   const LANG_SITES = {
-    en: { test: [
-      ['Study4', 'https://study4.com/tests/', 'S4', 'IELTS · TOEIC', 'Kho full test IELTS/TOEIC làm trên web, chấm ngay, xem giải thích & transcript. Đa số đề miễn phí.'],
-      ['IELTS Online Tests', 'https://ieltsonlinetests.com/', 'IO', 'IELTS', 'Đề IELTS 4 kỹ năng (Cambridge, mock test); Listening/Reading chấm tự động, có band ước tính.'],
-      ['TOEIC Test Pro', 'https://toeic-testpro.com/', 'TP', 'TOEIC', 'Luyện riêng từng Part 1–7 và full test TOEIC miễn phí, có đáp án & giải thích.'],
-      ['EngExam', 'https://www.engexam.info/', 'EE', 'IELTS · TOEIC · TOEFL', 'Đề thử nhiều kỳ thi: nghe, đọc, ngữ pháp, từ vựng — không cần tài khoản.'],
-      ['Exam English', 'https://www.examenglish.com/', 'EX', 'A1–C2', 'Bài thi thử IELTS, TOEIC, Cambridge và test xếp trình độ CEFR.'],
-      ['Test-English', 'https://test-english.com/', 'TE', 'A1–C1', 'Ngữ pháp + nghe + đọc chia theo CEFR, bài tập tự chấm, giải thích ngắn gọn.'],
-    ], learn: [
-      ['British Council LearnEnglish', 'https://learnenglish.britishcouncil.org/', 'BC', 'cơ bản → nâng cao', 'Ngữ pháp, từ vựng, nghe, đọc, viết theo trình độ — nguồn chuẩn, miễn phí.'],
-      ['BBC Learning English', 'https://www.bbc.co.uk/learningenglish/', 'BBC', 'A2 → C1', '6 Minute English, từ vựng theo tin tức, khoá học trọn bộ có bài tập.'],
-      ['Daily Dictation', 'https://dailydictation.com/', 'DD', 'nghe', 'Nghe chép chính tả từng câu — luyện tai cực tốt cho TOEIC/IELTS Listening.'],
-      ['Write & Improve (Cambridge)', 'https://writeandimprove.com/', 'W&I', 'viết', 'Nộp bài viết, được chấm & sửa lỗi tự động theo CEFR. Miễn phí.'],
-      ['Perfect English Grammar', 'https://www.perfect-english-grammar.com/', 'PG', 'ngữ pháp', 'Giải thích ngữ pháp gọn, rõ, kèm bài tập tự chấm.'],
-      ['VOA Learning English', 'https://learningenglish.voanews.com/', 'VOA', 'đọc · nghe', 'Tin tức tiếng Anh đọc chậm, có transcript — đọc hiểu + từ vựng thời sự.'],
-      ['YouGlish', 'https://youglish.com/', 'YG', 'phát âm', 'Gõ một từ/cụm từ, nghe người bản xứ nói trong hàng nghìn video thật.'],
-      ['Oxford Learner\'s Dictionaries', 'https://www.oxfordlearnersdictionaries.com/', 'OX', 'tra cứu', 'Từ điển cho người học: nghĩa, collocation, ví dụ, phát âm.'],
-    ] },
-    zh: { test: [
-      ['Chinese Test · HSK chính thức', 'https://www.chinesetest.cn/', '考', 'HSK 1–9', 'Trang chính thức của kỳ thi HSK: đề mẫu, cấu trúc đề, tra điểm.'],
-      ['Mock Tangce · thi thử chính thức', 'https://mock.tangce.cn/', '模', 'HSK 1–6', 'Phòng thi thử mô phỏng do đơn vị tổ chức HSK làm; giao diện giống thi trên máy.'],
-      ['StudyCLI · thi thử HSK 3.0', 'https://studycli.org/vi/chinese-tools/hsk-1-practice-test/', 'CLI', 'HSK 3.0', 'Đề thử theo định dạng HSK 3.0 mới, có audio + đồng hồ, chấm điểm & giải thích.'],
-      ['HSK Online', 'https://hskonline.com/vi', 'HO', 'HSK 1–6', 'Đề thật & đề mô phỏng, luyện từ vựng hay ra thi (một phần miễn phí).'],
-      ['Mandarin Bean', 'https://mandarinbean.com/', '豆', 'HSK 1–6', 'Thi thử HSK online + truyện/bài đọc phân cấp HSK có pinyin bật/tắt.'],
-      ['HSK Academy', 'https://hsk.academy/', 'HA', 'HSK 1–6', 'Danh sách từ theo cấp, quiz từ vựng & chữ Hán tự chấm.'],
-    ], learn: [
-      ['Chinese Grammar Wiki', 'https://resources.allsetlearning.com/chinese/grammar/', '语', 'A1 → C1', 'Ngữ pháp chia theo cấp, nhiều ví dụ, giải thích bản chất — học chuyên sâu.'],
-      ['Hanzi Yuan · 汉字源', 'https://hanziyuan.net/', '源', 'nguồn gốc chữ', 'Xem chữ Hán từ giáp cốt → kim văn → tiểu triện → khải thư: hiểu tận gốc từng chữ.'],
-      ['Hanzii · Trung–Việt', 'https://hanzii.net/', '汉', 'tra cứu', 'Từ điển Trung–Việt có âm Hán Việt, bộ thủ, thứ tự nét, ví dụ.'],
-      ['Arch Chinese', 'https://www.archchinese.com/', '笔', 'viết chữ', 'Thứ tự nét động, phân tích bộ thủ, tạo bảng tập viết.'],
-      ['Yoyo Chinese · bảng pinyin', 'https://yoyochinese.com/chinese-learning-tools/Mandarin-Chinese-pronunciation-lesson/pinyin-chart-table', '拼', 'nhập môn', 'Bảng pinyin bấm nghe từng âm, đủ 4 thanh — nền móng phát âm.'],
-      ['Chinese Reading Practice', 'https://chinesereadingpractice.com/', '读', 'HSK 1 → 6', 'Bài đọc ngắn có từ vựng & bản dịch, chia theo độ khó.'],
-      ['MDBG', 'https://www.mdbg.net/chinese/dictionary', 'MD', 'tra cứu', 'Từ điển Trung–Anh: tách từ trong câu, ví dụ, dạng phồn thể.'],
-    ] },
-    ko: { test: [
-      ['TOPIK chính thức · 기출문제', 'https://www.topik.go.kr/', '시', 'TOPIK I · II', 'Trang chính thức của TOPIK: tải đề các kỳ trước (PDF + audio + đáp án).'],
-      ['TOPIK Guide', 'https://www.topikguide.com/', 'TG', 'TOPIK I · II', 'Đề cũ có đáp án & audio, phân tích dạng câu, mẹo bài viết 51–54.'],
-      ['Arno · TOPIK', 'https://goarno.io/vi/topik', 'AR', 'TOPIK', 'Luyện miễn phí từng dạng câu hỏi TOPIK, chấm ngay, có ôn từ ngắt quãng.'],
-      ['Korean Topik', 'https://www.koreantopik.com/', 'KT', 'TOPIK 3–6', 'Ngữ pháp & từ vựng theo TOPIK, giải đề viết, bài đọc luyện thi.'],
-    ], learn: [
-      ['How to Study Korean', 'https://www.howtostudykorean.com/', 'HS', 'từ 0 → cao cấp', 'Giáo trình đầy đủ trên web: Hangul → ngữ pháp từng bài, có bài tập & audio.'],
-      ['Nuri-Sejong (King Sejong)', 'https://nuri.iksi.or.kr/', '세', 'sơ → cao cấp', 'Khoá học tiếng Hàn trực tuyến miễn phí của Viện King Sejong (cần đăng ký).'],
-      ['Talk To Me In Korean', 'https://talktomeinkorean.com/', 'TT', 'cơ bản → trung cấp', 'Bài học theo cấp, nghe dễ hiểu; phần lớn bài cơ bản miễn phí.'],
-      ['한국어기초사전 · Hàn–Việt', 'https://krdict.korean.go.kr/vie/mainAction', '사', 'tra cứu', 'Từ điển cơ bản của Viện Quốc ngữ Quốc gia, có nghĩa tiếng Việt & ví dụ.'],
-      ['Naver từ điển Hàn–Việt', 'https://dict.naver.com/kovidict/', 'N', 'tra cứu', 'Tra Hàn–Việt nhanh, có phát âm, ví dụ câu thật.'],
-    ] },
+    en: {
+      listen: [
+        ['Parroto', 'https://parroto.app/vi/dashboard', 'PR', 'dictation · shadowing'],
+        ['Corodomo', 'https://corodomo.com/', 'CO', 'video · dictation · shadowing'],
+        ['ShadowingEnglish', 'https://shadowingenglish.com/vi', 'SE', 'shadowing qua YouTube'],
+        ['Daily Dictation', 'https://dailydictation.com/', 'DD', 'nghe chép chính tả'],
+        ['ELLLO', 'https://elllo.org/', 'EL', 'nghe hội thoại thật'],
+      ],
+      test: [
+        ['Study4', 'https://study4.com/tests/', 'S4', 'IELTS · TOEIC'],
+        ['IELTS Online Tests', 'https://ieltsonlinetests.com/', 'IO', 'IELTS'],
+        ['TOEIC Test Pro', 'https://toeic-testpro.com/', 'TP', 'TOEIC'],
+        ['EngExam', 'https://www.engexam.info/', 'EE', 'IELTS · TOEIC · TOEFL'],
+        ['Exam English', 'https://www.examenglish.com/', 'EX', 'A1–C2'],
+        ['Test-English', 'https://test-english.com/', 'TE', 'A1–C1'],
+      ],
+      learn: [
+        ['British Council LearnEnglish', 'https://learnenglish.britishcouncil.org/', 'BC', 'cơ bản → nâng cao'],
+        ['BBC Learning English', 'https://www.bbc.co.uk/learningenglish/', 'BBC', 'A2 → C1'],
+        ['Write & Improve (Cambridge)', 'https://writeandimprove.com/', 'W&I', 'viết'],
+        ['Perfect English Grammar', 'https://www.perfect-english-grammar.com/', 'PG', 'ngữ pháp'],
+        ['VOA Learning English', 'https://learningenglish.voanews.com/', 'VOA', 'đọc · nghe'],
+        ['YouGlish', 'https://youglish.com/', 'YG', 'phát âm'],
+        ['Oxford Learner\'s Dictionaries', 'https://www.oxfordlearnersdictionaries.com/', 'OX', 'tra cứu'],
+      ],
+    },
+    zh: {
+      listen: [
+        ['Baolingo', 'https://baolingo.app/', '宝', 'dictation · shadowing · HSK'],
+        ['Corodomo', 'https://corodomo.com/', 'CO', 'video · dictation · shadowing'],
+      ],
+      test: [
+        ['Chinese Test · HSK chính thức', 'https://www.chinesetest.cn/', '考', 'HSK 1–9'],
+        ['Mock Tangce · thi thử chính thức', 'https://mock.tangce.cn/', '模', 'HSK 1–6'],
+        ['StudyCLI · thi thử HSK 3.0', 'https://studycli.org/vi/chinese-tools/hsk-1-practice-test/', 'CLI', 'HSK 3.0'],
+        ['HSK Online', 'https://hskonline.com/vi', 'HO', 'HSK 1–6'],
+        ['Mandarin Bean', 'https://mandarinbean.com/', '豆', 'HSK 1–6'],
+        ['HSK Academy', 'https://hsk.academy/', 'HA', 'HSK 1–6'],
+      ],
+      learn: [
+        ['Chinese Grammar Wiki', 'https://resources.allsetlearning.com/chinese/grammar/', '语', 'A1 → C1'],
+        ['Hanzi Yuan · 汉字源', 'https://hanziyuan.net/', '源', 'nguồn gốc chữ'],
+        ['Hanzii · Trung–Việt', 'https://hanzii.net/', '汉', 'tra cứu'],
+        ['Arch Chinese', 'https://www.archchinese.com/', '笔', 'viết chữ'],
+        ['Yoyo Chinese · bảng pinyin', 'https://yoyochinese.com/chinese-learning-tools/Mandarin-Chinese-pronunciation-lesson/pinyin-chart-table', '拼', 'nhập môn'],
+        ['Chinese Reading Practice', 'https://chinesereadingpractice.com/', '读', 'HSK 1 → 6'],
+        ['MDBG', 'https://www.mdbg.net/chinese/dictionary', 'MD', 'tra cứu'],
+      ],
+    },
+    ko: {
+      listen: [
+        ['Corodomo', 'https://corodomo.com/', 'CO', 'video · dictation · shadowing'],
+      ],
+      test: [
+        ['TOPIK chính thức · 기출문제', 'https://www.topik.go.kr/', '시', 'TOPIK I · II'],
+        ['TOPIK Guide', 'https://www.topikguide.com/', 'TG', 'TOPIK I · II'],
+        ['Arno · TOPIK', 'https://goarno.io/vi/topik', 'AR', 'TOPIK'],
+        ['Korean Topik', 'https://www.koreantopik.com/', 'KT', 'TOPIK 3–6'],
+      ],
+      learn: [
+        ['How to Study Korean', 'https://www.howtostudykorean.com/', 'HS', 'từ 0 → cao cấp'],
+        ['Nuri-Sejong (King Sejong)', 'https://nuri.iksi.or.kr/', '세', 'sơ → cao cấp'],
+        ['Talk To Me In Korean', 'https://talktomeinkorean.com/', 'TT', 'cơ bản → trung cấp'],
+        ['한국어기초사전 · Hàn–Việt', 'https://krdict.korean.go.kr/vie/mainAction', '사', 'tra cứu'],
+        ['Naver từ điển Hàn–Việt', 'https://dict.naver.com/kovidict/', 'N', 'tra cứu'],
+      ],
+    },
   };
   let lgTab = ls.get('lg-tab') || 'en'; if (!LANG_SITES[lgTab]) lgTab = 'en';
   function lgRender(){
     const L = LANG_SITES[lgTab];
     document.querySelectorAll('#w-lang [data-lg]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.lg === lgTab)));
     const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
-    const row = (it, kind) => `<li><a class="lg-item ${kind}" href="${esc(it[1])}" target="_blank" rel="noopener noreferrer"><span class="lg-ic" aria-hidden="true">${esc(it[2])}</span><span class="lg-meta"><span class="lg-t">${esc(it[0])}</span><span class="lg-sub">${esc(host(it[1]))} · <span class="sc">${esc(it[3])}</span></span><span class="lg-x">${esc(it[4])}</span></span><span class="lg-go" aria-hidden="true">↗</span></a></li>`;
-    $('#lgBody').innerHTML =
-      `<div class="nm-day"><b>✎ làm đề · thi thử</b><span>${L.test.length} trang</span></div><ul class="nm-list">${L.test.map(i => row(i, 'test')).join('')}</ul>` +
-      `<div class="nm-day"><b>▤ học &amp; tra cứu</b><span>${L.learn.length} trang</span></div><ul class="nm-list">${L.learn.map(i => row(i, 'learn')).join('')}</ul>`;
+    const row = (it, kind) => `<li><a class="lg-item ${kind}" href="${esc(it[1])}" target="_blank" rel="noopener noreferrer"><span class="lg-ic" aria-hidden="true">${esc(it[2])}</span><span class="lg-meta"><span class="lg-t">${esc(it[0])}</span><span class="lg-sub">${esc(host(it[1]))} · <span class="sc">${esc(it[3])}</span></span></span><span class="lg-go" aria-hidden="true">↗</span></a></li>`;
+    const sec = (title, list, kind) => list.length ? `<div class="nm-day"><b>${title}</b><span>${list.length} trang</span></div><ul class="nm-list">${list.map(i => row(i, kind)).join('')}</ul>` : '';
+    $('#lgBody').innerHTML = sec('♪ nghe · nói · chép chính tả', L.listen, 'listen') + sec('✎ làm đề · thi thử', L.test, 'test') + sec('▤ học &amp; tra cứu', L.learn, 'learn');
     $('#lgBody').scrollTop = 0;
   }
   document.querySelectorAll('#w-lang [data-lg]').forEach(b => b.addEventListener('click', () => { lgTab = b.dataset.lg; ls.set('lg-tab', lgTab); lgRender(); }));
