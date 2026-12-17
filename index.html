@@ -452,6 +452,8 @@
   /* ---- HÔM NAY · tạp chí & góc nhìn: bài mới từ các nguồn, bấm là đọc ngay trong khung đọc ---- */
   .fd-list button.seen b{color:var(--g-mid);font-weight:400}
   .fd-list .src{color:var(--g-hi)}
+  .fd-more{color:var(--g);font:inherit;text-decoration:underline;text-underline-offset:3px}
+  .fd-more:hover,.fd-more:focus-visible{color:#fff;outline:none}
   .rd-art img.rd-img{display:block;max-width:100%;height:auto;margin:14px auto;border:1px solid var(--g-line);background:#0b2a14}
   .rd-art .fd-cr{margin:26px 0 0;padding-top:10px;border-top:1px dashed var(--g-line);font:12.5px/1.6 var(--mono);color:var(--g-mid)}
   .td-row a.td-go{display:inline-flex;align-items:center;text-decoration:none}
@@ -2127,6 +2129,7 @@
     let h = `<div class="td-sec"><b>❝ câu hôm nay</b><span>${shown.length}/${all.length || IDIOM_AT.length}</span></div>`;
     h += shown.length ? '<ol class="td-idi">' + shown.slice().reverse().map((x, n) => `<li${n === 0 ? ' class="new"' : ''}><span class="h">${esc(x.at || '')}</span><q>${esc(x.text || '')}</q>${x.kind ? `<span class="k">${esc(x.kind)}</span>` : ''}</li>`).join('') + '</ol>' : '';
     h += next ? `<p class="td-next">câu tiếp theo · ${next}</p>` : (!shown.length ? `<p class="td-next">câu đầu tiên ra lúc ${IDIOM_AT[0]}</p>` : '');
+    h += fdHtml();                                           // ✦ tạp chí · ◎ góc nhìn: ngay dưới câu hôm nay, trên danh sách bài đọc
     // bài đọc: chưa có ghi chép thì còn nằm đây, dồn qua các ngày
     const done = new Set(rnDone());
     const queue = TD.reads.filter(r => !done.has(r.id)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (a.id || '').localeCompare(b.id || ''));
@@ -2134,10 +2137,10 @@
     if (!TD.reads.length) h += '<p class="td-empty">◌ chưa có bài — bài mỗi ngày được soạn vào khoảng 5–6 giờ sáng.</p>';
     else if (!queue.length) h += '<p class="td-empty">✓ đã đọc hết. Bài mới có vào sáng mai.</p>';
     else h += '<ul class="td-reads">' + queue.map(r => `<li><button type="button" data-read="${esc(r.id)}"><b>${esc(r.title || '')}</b><span class="m">${r.date && r.date !== t.date ? `<span class="old">từ ${dmy(r.date)}</span> · ` : ''}${esc(kindRead(r))}</span>${r.summary ? `<span class="s">${esc(r.summary)}</span>` : ''}</button></li>`).join('') + '</ul>';
-    h += fdHtml();
     tdBody.innerHTML = h;
     tdBody.querySelectorAll('[data-read]').forEach(b => b.addEventListener('click', () => openRead(b.dataset.read)));
     tdBody.querySelectorAll('[data-feed]').forEach(b => b.addEventListener('click', () => openFeed(b.dataset.feed)));
+    tdBody.querySelectorAll('[data-fdmore]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.fdmore; FD.more[k] = !FD.more[k]; const y = tdBody.scrollTop; tdRender(); tdBody.scrollTop = y; }));
     const rm = $('#tdRm'); if (rm) rm.addEventListener('click', () => { TD.rmOpen = !TD.rmOpen; tdRender(); });
   }
 
@@ -2308,7 +2311,7 @@
     conv: ['The Conversation', 'gn', 'en'], row: ['Rest of World', 'gn', 'en'],
   };
   const FD_SEC = [['tc', '✦ tạp chí'], ['gn', '◎ góc nhìn']];
-  const FD = { items: [], seen: new Set(ls.get('fd-seen') || []), md: {}, cur: '' };
+  const FD = { items: [], seen: new Set(ls.get('fd-seen') || []), md: {}, cur: '', more: {} };
   async function fdLoad(){
     const j = await getJSON(TD_DATA + 'feeds.json');
     if (j && Array.isArray(j.items)){ FD.items = j.items.filter(x => x && x.url && x.title && FD_SRC[x.src]); if (TD.tab === 'today') tdRender(); }
@@ -2322,10 +2325,11 @@
   function fdHtml(){
     if (!FD.items.length) return '';
     return FD_SEC.map(([key, title]) => {
-      const list = fdPick(key); if (!list.length) return '';
-      const fresh = list.filter(x => !FD.seen.has(x.url)).length;
+      const all = fdPick(key); if (!all.length) return '';
+      const fresh = all.filter(x => !FD.seen.has(x.url)).length, list = FD.more[key] ? all : all.slice(0, 3);
+      const more = all.length > 3 ? `<p class="td-next"><button type="button" class="fd-more" data-fdmore="${key}">${FD.more[key] ? '− thu gọn' : '＋ xem thêm ' + (all.length - 3) + ' bài'}</button></p>` : '';
       return `<div class="td-sec"><b>${title}</b><span>${fresh ? fresh + ' bài chưa mở' : ''}</span></div><ul class="td-reads fd-list">` + list.map(x =>
-        `<li><button type="button" data-feed="${esc(x.url)}"${FD.seen.has(x.url) ? ' class="seen"' : ''}><b>${esc(x.title)}</b><span class="m"><span class="src">${esc(FD_SRC[x.src][0])}</span>${x.date ? ' · ' + esc(ago(x.date)) : ''}${x.author ? ' · ' + esc(x.author) : ''}</span>${x.desc ? `<span class="s">${esc(x.desc)}</span>` : ''}</button></li>`).join('') + '</ul>';
+        `<li><button type="button" data-feed="${esc(x.url)}"${FD.seen.has(x.url) ? ' class="seen"' : ''}><b>${esc(x.title)}</b><span class="m"><span class="src">${esc(FD_SRC[x.src][0])}</span>${x.date ? ' · ' + esc(ago(x.date)) : ''}${x.author ? ' · ' + esc(x.author) : ''}</span>${x.desc ? `<span class="s">${esc(x.desc)}</span>` : ''}</button></li>`).join('') + '</ul>' + more;
     }).join('');
   }
   // chữ markdown của r.jina.ai: bỏ phần đầu (Title/URL Source…), đổi tiêu đề kiểu gạch dưới (=== / ---) thành #, giữ ảnh
@@ -2391,6 +2395,8 @@
   const AR_KIND = { painting: 'hội hoạ', photo: 'nhiếp ảnh', sculpture: 'điêu khắc', architecture: 'kiến trúc' };
   const AR = { want: '', data: null, flip: {}, tap: {} };
   const arBody = $('#arBody');
+  // ảnh do bot tải về kho (img/…) nằm cạnh tệp ngày, phục vụ cùng tên miền nên không bị nguồn chặn
+  const arSrc = u => !u ? '' : (/^(https?:)?\/\//.test(u) || u.startsWith('/')) ? u : TD_DATA + 'arts/' + u;
   async function arLoad(force){
     const t = vnNow(), want = t.hm >= AR_AT ? t.date : dAdd(t.date, -1);
     if (!force && AR.want === want && AR.data) return arRender();
@@ -2416,7 +2422,7 @@
           ${it.rights ? `<p class="rt">${esc(it.rights)}</p>` : ''}</div>`;
       const front = txt
         ? `<div class="ar-txt" data-face="${i}"><small>${esc(AR_KIND[it.kind] || '')}</small><b>${esc(it.title || '')}</b><span>${esc([it.maker, it.place].filter(Boolean).join(' · '))}</span><small>${esc([it.year ? 'hoàn thành ' + it.year : '', it.posted ? 'đăng ' + dmy(it.posted) + '/' + it.posted.slice(0, 4) : ''].filter(Boolean).join(' · '))}</small></div>`
-        : `<img src="${esc(it.img)}" alt="${esc((it.title || '') + (it.maker ? ' — ' + it.maker : ''))}" loading="lazy" referrerpolicy="no-referrer" data-face="${i}">`;
+        : `<img src="${esc(arSrc(it.img))}" alt="${esc((it.title || '') + (it.maker ? ' — ' + it.maker : ''))}" loading="lazy" referrerpolicy="no-referrer" data-face="${i}">`;
       const gal = it.gallery || (txt ? it.url : '');
       return `<article class="ar-card"><div class="ar-face" data-i="${i}" role="button" tabindex="0" aria-label="${esc(it.title || '')} — chạm 3 lần để lật">${AR.flip[i] ? back : front}</div>
         <div class="ar-bar"><span class="k">${esc(AR_KIND[it.kind] || it.kind || '')}</span><span class="hint">${AR.flip[i] ? 'chạm 3 lần để lật lại' : 'chạm 3 lần để lật'}</span>
@@ -2434,13 +2440,20 @@
       f.addEventListener('click', tap);
       f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); AR.tap[i] = { n: 2, t: Date.now() }; tap(); } });
     });
+    arBody.querySelectorAll('img[data-face]').forEach(im => im.addEventListener('error', () => {   // ảnh lỗi: thử ảnh gốc ở nguồn, vẫn lỗi thì hiện thẻ chữ
+      const it = d.items[+im.dataset.face];
+      if (it.img_src && !im.dataset.retry){ im.dataset.retry = '1'; im.src = it.img_src; return; }
+      const box = document.createElement('div'); box.className = 'ar-txt'; box.dataset.face = im.dataset.face;
+      box.innerHTML = `<small>${esc(AR_KIND[it.kind] || '')} · ảnh chưa tải được</small><b>${esc(it.title || '')}</b><span>${esc([it.maker, it.year].filter(Boolean).join(' · '))}</span>${it.url ? `<small><a href="${esc(it.url)}" target="_blank" rel="noopener" style="color:inherit">xem tại nguồn ↗</a></small>` : ''}`;
+      im.replaceWith(box);
+    }));
     arBody.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => arZoom(d.items[+b.dataset.zoom])));
     arBody.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => arDl(d.items[+b.dataset.dl])));
   }
   function arZoom(it){
     if (!it || !it.img) return;
     const box = document.createElement('div'); box.className = 'ar-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Ảnh phóng to');
-    box.innerHTML = `<img src="${esc(it.full || it.img)}" alt="${esc(it.title || '')}" referrerpolicy="no-referrer"><p>${esc([it.title, it.maker, it.year].filter(Boolean).join(' · '))} — bấm để xem cỡ thật · Esc để đóng</p>`;
+    box.innerHTML = `<img src="${esc(arSrc(it.full || it.img))}" alt="${esc(it.title || '')}" referrerpolicy="no-referrer"><p>${esc([it.title, it.maker, it.year].filter(Boolean).join(' · '))} — bấm để xem cỡ thật · Esc để đóng</p>`;
     let downAt = 0;
     const close = () => { box.remove(); removeEventListener('keydown', key, true); };
     const key = e => { if (e.key === 'Escape'){ e.stopPropagation(); close(); } };
@@ -2453,7 +2466,7 @@
     document.body.appendChild(box);
   }
   async function arDl(it){
-    const u = it && (it.full || it.img); if (!u) return;
+    const u = it && arSrc(it.full || it.img); if (!u) return;
     const ext = (/\.(png|tif|tiff|webp)(\?|$)/i.exec(u) || [, 'jpg'])[1].toLowerCase();
     const name = [it.title, it.maker].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|#&'%]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) + '.' + ext;
     toast('⤓ đang tải ' + name + '…');
