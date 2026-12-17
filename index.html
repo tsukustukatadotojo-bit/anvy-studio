@@ -452,18 +452,31 @@
   /* ---- HÔM NAY · tạp chí & góc nhìn: bài mới từ các nguồn, bấm là đọc ngay trong khung đọc ---- */
   .fd-list button.seen b{color:var(--g-mid);font-weight:400}
   .fd-list .src{color:var(--g-hi)}
-  .fd-more{color:var(--g);font:inherit;text-decoration:underline;text-underline-offset:3px}
-  .fd-more:hover,.fd-more:focus-visible{color:#fff;outline:none}
+  .fd-orig{font-style:italic}
+  .rd-tr{position:sticky;top:8px;z-index:3;display:flex;justify-content:flex-end;height:0;overflow:visible;padding-right:10px}
+  .rd-tr>div{display:flex;align-items:center;gap:4px;height:max-content;padding:3px;background:#000;border:1px solid var(--g-dim);font:12px/1.4 var(--mono)}
+  .rd-tr button{padding:2px 9px;color:var(--g-mid);font:inherit}
+  .rd-tr button[aria-pressed="true"]{background:var(--g);color:#000}
+  .rd-tr button:focus-visible{outline:1px solid var(--g)}
+  .rd-tr .st{padding:0 6px;color:var(--g-mid)}
+  .rd-tr .st:empty{display:none}
+  .rd-tr .st a{color:var(--g)}
+  .fd-n{margin-left:5px;color:var(--amber,#ffb000);font-size:.9em}
+  .fd-n:empty{display:none}
+  .fd-src{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 4px}
+  .fd-src button{padding:2px 9px;border:1px solid var(--g-dim);color:var(--g-mid);font:12px/1.5 var(--mono)}
+  .fd-src button[aria-pressed="true"]{border-color:var(--g);color:#000;background:var(--g)}
   .rd-art img.rd-img{display:block;max-width:100%;height:auto;margin:14px auto;border:1px solid var(--g-line);background:#0b2a14}
   .rd-art .fd-cr{margin:26px 0 0;padding-top:10px;border-top:1px dashed var(--g-line);font:12.5px/1.6 var(--mono);color:var(--g-mid)}
   .td-row a.td-go{display:inline-flex;align-items:center;text-decoration:none}
   /* ---- ARTS: 4 tác phẩm mỗi ngày · chạm 3 lần vào ảnh để lật mặt sau ---- */
   #w-arts{z-index:21}
   .ar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
-  #w-arts.full .ar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #w-arts.full .ar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .ar-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--g-dim);background:#000}
   .ar-face{position:relative;height:clamp(230px,36vh,420px);background:#020a04;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;overflow:hidden}
-  #w-arts.full .ar-face{height:calc(100vh - var(--bar) - 150px);min-height:300px}
+  #w-arts.full .ar-face{height:calc((100vh - var(--bar) - 190px) / 2);min-height:260px}
+  .ar-back h3 small{display:block;margin-top:3px;font:italic 400 13.5px/1.4 'Literata',Georgia,serif;color:var(--g-hi)}
   .ar-face img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
   .ar-txt{display:flex;flex-direction:column;justify-content:center;gap:10px;height:100%;padding:20px 18px;text-align:left}
   .ar-txt b{font:600 19px/1.35 'Literata',Georgia,serif;color:#fff}
@@ -675,7 +688,7 @@
   <!-- Hôm nay: 7 câu trong ngày, câu hay tự chép, bài đọc dài (dồn lại tới khi đọc xong), ghi chép sau bài đọc, lịch sử -->
   <section class="win app drag" id="w-today" data-app="today" aria-label="Hôm nay" hidden>
     <div class="tb"><span class="t">hôm nay <i id="tdDate"></i></span><span class="r" id="tdUpd"></span><button type="button" data-act="hide" aria-label="Ẩn khung hôm nay">_</button><button type="button" data-full aria-label="Mở rộng toàn màn hình" aria-pressed="false">⛶</button></div>
-    <div class="tabs" role="tablist" aria-label="Hôm nay"><button type="button" role="tab" aria-selected="true" data-td="today">☀ hôm nay</button><button type="button" role="tab" aria-selected="false" data-td="note">✎ note</button><button type="button" role="tab" aria-selected="false" data-td="hist">◷ lịch sử</button></div>
+    <div class="tabs" role="tablist" aria-label="Hôm nay"><button type="button" role="tab" aria-selected="true" data-td="today">☀ hôm nay</button><button type="button" role="tab" aria-selected="false" data-td="tc">✦ tạp chí<span class="fd-n" id="fdN-tc"></span></button><button type="button" role="tab" aria-selected="false" data-td="gn">◎ góc nhìn<span class="fd-n" id="fdN-gn"></span></button><button type="button" role="tab" aria-selected="false" data-td="note">✎ note</button><button type="button" role="tab" aria-selected="false" data-td="hist">◷ lịch sử</button></div>
     <div class="wb" id="tdBody"><p class="note">◌ đang tải…</p></div>
   </section>
   <!-- Language: web làm đề & học miễn phí (Anh · Trung · Hàn); chỉ có nút ở thanh dưới, không có trong START -->
@@ -2121,6 +2134,7 @@
     $('#tdDate').textContent = '— ' + (TD_WD[t.wd] || '') + ' ' + dmy(t.date);
     document.querySelectorAll('[data-td]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.td === TD.tab)));
     if (TD.tab === 'hist') return histRender();
+    if (TD.tab === 'tc' || TD.tab === 'gn') return fdRender(TD.tab);
     if (TD.tab === 'note') return noteRender(keep);
     // 7 câu trong ngày: ra lần lượt 8h → 20h (2 tiếng một câu), câu mới nhất ở trên, không giải thích
     const shown = revealed(), all = (TD.idioms && TD.idioms.items) || [];
@@ -2129,7 +2143,6 @@
     let h = `<div class="td-sec"><b>❝ câu hôm nay</b><span>${shown.length}/${all.length || IDIOM_AT.length}</span></div>`;
     h += shown.length ? '<ol class="td-idi">' + shown.slice().reverse().map((x, n) => `<li${n === 0 ? ' class="new"' : ''}><span class="h">${esc(x.at || '')}</span><q>${esc(x.text || '')}</q>${x.kind ? `<span class="k">${esc(x.kind)}</span>` : ''}</li>`).join('') + '</ol>' : '';
     h += next ? `<p class="td-next">câu tiếp theo · ${next}</p>` : (!shown.length ? `<p class="td-next">câu đầu tiên ra lúc ${IDIOM_AT[0]}</p>` : '');
-    h += fdHtml();                                           // ✦ tạp chí · ◎ góc nhìn: ngay dưới câu hôm nay, trên danh sách bài đọc
     // bài đọc: chưa có ghi chép thì còn nằm đây, dồn qua các ngày
     const done = new Set(rnDone());
     const queue = TD.reads.filter(r => !done.has(r.id)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (a.id || '').localeCompare(b.id || ''));
@@ -2139,8 +2152,6 @@
     else h += '<ul class="td-reads">' + queue.map(r => `<li><button type="button" data-read="${esc(r.id)}"><b>${esc(r.title || '')}</b><span class="m">${r.date && r.date !== t.date ? `<span class="old">từ ${dmy(r.date)}</span> · ` : ''}${esc(kindRead(r))}</span>${r.summary ? `<span class="s">${esc(r.summary)}</span>` : ''}</button></li>`).join('') + '</ul>';
     tdBody.innerHTML = h;
     tdBody.querySelectorAll('[data-read]').forEach(b => b.addEventListener('click', () => openRead(b.dataset.read)));
-    tdBody.querySelectorAll('[data-feed]').forEach(b => b.addEventListener('click', () => openFeed(b.dataset.feed)));
-    tdBody.querySelectorAll('[data-fdmore]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.fdmore; FD.more[k] = !FD.more[k]; const y = tdBody.scrollTop; tdRender(); tdBody.scrollTop = y; }));
     const rm = $('#tdRm'); if (rm) rm.addEventListener('click', () => { TD.rmOpen = !TD.rmOpen; tdRender(); });
   }
 
@@ -2314,23 +2325,86 @@
   const FD = { items: [], seen: new Set(ls.get('fd-seen') || []), md: {}, cur: '', more: {} };
   async function fdLoad(){
     const j = await getJSON(TD_DATA + 'feeds.json');
-    if (j && Array.isArray(j.items)){ FD.items = j.items.filter(x => x && x.url && x.title && FD_SRC[x.src]); if (TD.tab === 'today') tdRender(); }
+    if (j && Array.isArray(j.items)){ FD.items = j.items.filter(x => x && x.url && x.title && FD_SRC[x.src]); fdCount(); if (TD.tab === 'tc' || TD.tab === 'gn') tdRender(); }
   }
   setInterval(() => { if (opened && !document.hidden) fdLoad(); }, 30 * 60 * 1000);
-  function fdPick(key){                                      // mỗi nguồn 2 bài mới nhất, xếp theo ngày, tối đa 6
-    const by = {};
-    FD.items.filter(x => FD_SRC[x.src][1] === key).sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach(x => { (by[x.src] = by[x.src] || []).push(x); });
-    return Object.values(by).flatMap(l => l.slice(0, 2)).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+  function fdCount(){                                         // số bài chưa mở hiện cạnh tên tab
+    FD_SEC.forEach(([key]) => { const n = FD.items.filter(x => FD_SRC[x.src][1] === key && !FD.seen.has(x.url)).length; const el = $('#fdN-' + key); if (el) el.textContent = n ? String(n) : ''; });
   }
-  function fdHtml(){
-    if (!FD.items.length) return '';
-    return FD_SEC.map(([key, title]) => {
-      const all = fdPick(key); if (!all.length) return '';
-      const fresh = all.filter(x => !FD.seen.has(x.url)).length, list = FD.more[key] ? all : all.slice(0, 3);
-      const more = all.length > 3 ? `<p class="td-next"><button type="button" class="fd-more" data-fdmore="${key}">${FD.more[key] ? '− thu gọn' : '＋ xem thêm ' + (all.length - 3) + ' bài'}</button></p>` : '';
-      return `<div class="td-sec"><b>${title}</b><span>${fresh ? fresh + ' bài chưa mở' : ''}</span></div><ul class="td-reads fd-list">` + list.map(x =>
-        `<li><button type="button" data-feed="${esc(x.url)}"${FD.seen.has(x.url) ? ' class="seen"' : ''}><b>${esc(x.title)}</b><span class="m"><span class="src">${esc(FD_SRC[x.src][0])}</span>${x.date ? ' · ' + esc(ago(x.date)) : ''}${x.author ? ' · ' + esc(x.author) : ''}</span>${x.desc ? `<span class="s">${esc(x.desc)}</span>` : ''}</button></li>`).join('') + '</ul>' + more;
-    }).join('');
+  function fdRender(key){                                     // tab ✦ tạp chí / ◎ góc nhìn: bài mới nhất trước, lọc theo nguồn
+    const srcs = Object.keys(FD_SRC).filter(k => FD_SRC[k][1] === key);
+    const f = FD.more[key] && srcs.includes(FD.more[key]) ? FD.more[key] : '';
+    const all = FD.items.filter(x => FD_SRC[x.src][1] === key).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const list = f ? all.filter(x => x.src === f) : all;
+    let h = `<div class="fd-src" role="group" aria-label="Lọc theo nguồn"><button type="button" data-fdsrc="" aria-pressed="${!f}">tất cả</button>` +
+      srcs.map(k => `<button type="button" data-fdsrc="${k}" aria-pressed="${f === k}">${esc(FD_SRC[k][0])}</button>`).join('') + '</div>';
+    h += !FD.items.length ? '<p class="td-empty">◌ đang tải danh sách bài…</p>' : !list.length ? '<p class="td-empty">◌ chưa có bài mới.</p>' :
+      '<ul class="td-reads fd-list">' + list.map(x =>
+        `<li><button type="button" data-feed="${esc(x.url)}"${FD.seen.has(x.url) ? ' class="seen"' : ''}><b>${esc(x.title_vi || x.title)}</b>${x.title_vi ? `<span class="m fd-orig" lang="en">${esc(x.title)}</span>` : ''}<span class="m"><span class="src">${esc(FD_SRC[x.src][0])}</span>${x.date ? ' · ' + esc(ago(x.date)) : ''}${x.author ? ' · ' + esc(x.author) : ''}</span>${(x.desc_vi || x.desc) ? `<span class="s">${esc(x.desc_vi || x.desc)}</span>` : ''}</button></li>`).join('') + '</ul>';
+    h += '<p class="td-next">bài mới tự cập nhật khoảng 2 giờ một lần · bấm vào bài để đọc ngay trong khung, bài tiếng Anh tự dịch sang tiếng Việt</p>';
+    tdBody.innerHTML = h;
+    tdBody.querySelectorAll('[data-feed]').forEach(b => b.addEventListener('click', () => openFeed(b.dataset.feed)));
+    tdBody.querySelectorAll('[data-fdsrc]').forEach(b => b.addEventListener('click', () => { FD.more[key] = b.dataset.fdsrc; fdRender(key); tdBody.scrollTop = 0; }));
+  }
+
+  /* dịch bài sang tiếng Việt — Google Translate miễn phí (không tốn lượt dùng Claude). Mặc định tự dịch; nút VI / EN ở góc phải
+     khung đọc để xem bản gốc. Bản dịch giữ trong bộ nhớ tới khi tải lại trang. */
+  const TR = { pref: ls.get('fd-tr') || 'vi', cache: {} };
+  async function gtx(texts, onp){
+    const segs = [];                                         // đoạn quá dài thì tách theo câu (mỗi lượt ≤ ~1800 ký tự)
+    texts.forEach((t, i) => {
+      if (t.length <= 1800) return segs.push([i, t]);
+      let cur = '';
+      t.split(/(?<=[.!?…;:])\s+/).forEach(x => { if (cur && cur.length + x.length > 1700){ segs.push([i, cur]); cur = ''; } cur += (cur ? ' ' : '') + x; });
+      if (cur) segs.push([i, cur]);
+    });
+    const res = new Array(segs.length).fill(''), batches = []; let b = [], len = 0;
+    segs.forEach((x, k) => { if (b.length && len + x[1].length > 1800){ batches.push(b); b = []; len = 0; } b.push(k); len += x[1].length + 1; });
+    if (b.length) batches.push(b);
+    const one = async q => {
+      const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&q=' + encodeURIComponent(q));
+      if (!r.ok) throw new Error('dịch ' + r.status);
+      const j = await r.json(); return ((j && j[0]) || []).map(x => (x && x[0]) || '').join('');
+    };
+    let n = 0, done = 0;
+    const worker = async () => {
+      while (n < batches.length){
+        const bt = batches[n++], parts = (await one(bt.map(k => segs[k][1]).join('\n'))).split('\n');
+        if (parts.length === bt.length) bt.forEach((k, m) => { res[k] = parts[m].trim(); });
+        else for (const k of bt) res[k] = (await one(segs[k][1])).trim();
+        done += bt.length; if (onp) onp(done / segs.length);
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    const out = texts.map(() => '');
+    segs.forEach(([i], k) => { out[i] += (out[i] ? ' ' : '') + res[k]; });
+    return out;
+  }
+  const trBlocks = root => [...root.querySelectorAll('h1,h2,h3,h4,p,li,blockquote')]
+    .filter(el => !el.closest('.rd-meta,.fd-cr') && !el.querySelector('p,li,blockquote,h2,h3') && el.textContent.trim().length > 1);
+  function fdTrWire(url){
+    const art = rdBody.querySelector('.rd-art'), orig = art.innerHTML, st = $('#trSt');
+    const set = async lang => {
+      TR.pref = lang; ls.set('fd-tr', lang);
+      rdBody.querySelectorAll('[data-tr]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tr === lang)));
+      art.style.visibility = '';
+      if (lang === 'en'){ art.innerHTML = orig; art.lang = 'en'; st.textContent = ''; return; }
+      if (TR.cache[url]){ art.innerHTML = TR.cache[url]; art.lang = 'vi'; st.textContent = ''; return; }
+      art.innerHTML = orig; art.style.visibility = 'hidden'; st.textContent = '◌ đang dịch…';   // dịch xong mới hiện bài
+      const els = trBlocks(art);
+      try {
+        const out = await gtx(els.map(el => el.textContent.replace(/\s+/g, ' ').trim()), p => { st.textContent = '◌ đang dịch ' + Math.round(p * 100) + '%'; });
+        if (FD.cur !== url || TR.pref !== 'vi' || !art.isConnected) return;
+        els.forEach((el, k) => { if (out[k]) el.innerHTML = esc(out[k]); });
+        art.lang = 'vi'; TR.cache[url] = art.innerHTML; st.textContent = '';
+      } catch (e) {
+        art.innerHTML = orig; art.lang = 'en';
+        st.innerHTML = `<a href="https://translate.google.com/translate?sl=auto&tl=vi&u=${encodeURIComponent(url)}" target="_blank" rel="noopener">chưa dịch được — mở bản dịch Google ↗</a>`;
+      }
+      art.style.visibility = '';
+    };
+    rdBody.querySelectorAll('[data-tr]').forEach(b => b.addEventListener('click', () => set(b.dataset.tr)));
+    set(TR.pref);
   }
   // chữ markdown của r.jina.ai: bỏ phần đầu (Title/URL Source…), đổi tiêu đề kiểu gạch dưới (=== / ---) thành #, giữ ảnh
   function fdClean(src, title){
@@ -2358,10 +2432,10 @@
   async function openFeed(url){
     const it = FD.items.find(x => x.url === url) || { url, title: url, src: '' };
     const S = FD_SRC[it.src] || ['', '', 'en'];
-    FD.seen.add(url); ls.set('fd-seen', [...FD.seen].slice(-300)); FD.cur = url;
+    FD.seen.add(url); ls.set('fd-seen', [...FD.seen].slice(-300)); FD.cur = url; fdCount();
     openApp('reader'); $('#rdT').textContent = '— ' + (it.title || '');
     rdBody.innerHTML = `<p class="note">◌ đang tải bài từ ${esc(S[0] || 'nguồn')}…</p>`; rdBody.scrollTop = 0;
-    if (TD.tab === 'today') tdRender();
+    if (TD.tab === 'tc' || TD.tab === 'gn') tdRender();
     let m = FD.md[url];
     if (!m){
       try { const r = await fetch('https://r.jina.ai/' + url); if (r.ok){ const t = await r.text(); if (t.length > 400) m = FD.md[url] = t; } } catch (e) {}
@@ -2369,13 +2443,15 @@
     if (FD.cur !== url || wins.reader.hidden || $('#rdT').textContent !== '— ' + (it.title || '')) return;   // đã chuyển sang bài khác
     const body = m ? fdClean(m, it.title) : '';
     const src = `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(it.title || url)}</a>${S[0] ? ' — ' + esc(S[0]) : ''}`;
-    rdBody.innerHTML = `<article class="rd-art" lang="${S[2]}">
+    const canTr = S[2] === 'en' && !!body;
+    rdBody.innerHTML = (canTr ? '<div class="rd-tr"><div><span class="st" id="trSt"></span><button type="button" data-tr="vi" aria-label="Đọc bản dịch tiếng Việt">VI</button><button type="button" data-tr="en" aria-label="Đọc bản gốc tiếng Anh">EN</button></div></div>' : '') + `<article class="rd-art" lang="${S[2]}">
       <p class="rd-meta">${esc(S[0])}${it.date ? ' · ' + esc(dmy(vnNow(new Date(it.date)).date)) : ''}${it.author ? ' · ' + esc(it.author) : ''}</p><h1>${esc(it.title || '')}</h1>
       ${it.desc ? `<p class="rd-sum">${esc(it.desc)}</p>` : ''}
       ${body ? mdImg(body) : `<p>Chưa tải được nội dung bài này ngay trong Studio (trang nguồn chặn hoặc mạng chập chờn). Bấm “mở tại nguồn” để đọc.</p>`}
       <p class="fd-cr">nguồn: ${src}</p>
     </article><section class="rd-done"><div class="td-row"><a class="td-go alt" href="${esc(url)}" target="_blank" rel="noopener">↗ mở tại nguồn</a>${body ? '' : '<button class="td-go alt" type="button" id="fdRe">↻ thử lại</button>'}<button class="td-go alt" type="button" id="fdAsk">✦ hỏi Claude về bài này</button></div></section>`;
     const re = $('#fdRe'); if (re) re.addEventListener('click', () => openFeed(url));
+    if (canTr) fdTrWire(url);
     $('#fdAsk').addEventListener('click', () => askClaude(`Mình đang đọc bài “${it.title}” (${S[0]}): ${url}\nTóm tắt ý chính bằng tiếng Việt và giải thích phần khó nhất giúp mình.`));
   }
   // mỗi nửa phút: tới giờ thì hiện câu mới; sang ngày mới thì tải lại
@@ -2392,7 +2468,7 @@
      hôm nay (trước 7:00 vẫn là bộ hôm qua). Chỉ giữ 2 ngày gần nhất — không lưu lịch sử.
      Ảnh: ⤢ phóng to (bấm vào ảnh lớn để xem cỡ thật) · chạm 3 lần để lật mặt sau · ⤓ tải về máy. */
   const AR_AT = '07:00';
-  const AR_KIND = { painting: 'hội hoạ', photo: 'nhiếp ảnh', sculpture: 'điêu khắc', architecture: 'kiến trúc' };
+  const AR_KIND = { painting: 'hội hoạ', photo: 'nhiếp ảnh', sculpture: 'điêu khắc', print: 'đồ hoạ', architecture: 'kiến trúc' };
   const AR = { want: '', data: null, flip: {}, tap: {} };
   const arBody = $('#arBody');
   // ảnh do bot tải về kho (img/…) nằm cạnh tệp ngày, phục vụ cùng tên miền nên không bị nguồn chặn
@@ -2411,15 +2487,15 @@
     const d = AR.data, t = vnNow();
     $('#arDate').textContent = d ? `— ${dmy(d.date)} · ${d.items.length} tác phẩm` : '';
     $('#arUpd').textContent = t.hm < AR_AT ? 'bộ mới lúc 7:00' : (d && d.date !== t.date ? 'chưa có bộ hôm nay' : '');
-    if (!d){ arBody.innerHTML = '<p class="note">◌ chưa có tác phẩm — mỗi sáng 7:00 có 4 tác phẩm mới.</p>'; return; }
+    if (!d){ arBody.innerHTML = '<p class="note">◌ chưa có tác phẩm — mỗi sáng 7:00 có 6 tác phẩm mới.</p>'; return; }
     const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
     arBody.innerHTML = '<div class="ar-grid">' + d.items.map((it, i) => {
       const arch = it.kind === 'architecture', txt = !it.img;
-      const back = `<div class="ar-back" data-face="${i}"><h3>${esc(it.title || '')}</h3><dl>
+      const back = `<div class="ar-back" data-face="${i}"><h3>${esc(it.title || '')}${it.title_vi ? `<small>${esc(it.title_vi)}</small>` : ''}</h3><dl>
           ${row(arch ? 'thiết kế' : 'tác giả', it.maker)}${row(arch ? 'hoàn thành' : 'năm', it.year)}${row('bài đăng', it.posted ? dmy(it.posted) + '/' + it.posted.slice(0, 4) : '')}
           ${row(arch ? 'địa điểm' : 'nơi lưu giữ', it.place)}${row('chất liệu', it.medium)}${row('trường phái', it.style)}</dl>
           ${it.vi ? `<p>${esc(it.vi)}</p>` : (it.en ? `<p lang="en">${esc(it.en)}</p>` : '')}
-          ${it.rights ? `<p class="rt">${esc(it.rights)}</p>` : ''}</div>`;
+          ${it.rights ? `<p class="rt">${esc(it.rights)}${it.tr ? ' · lời giới thiệu dịch tự động' : ''}</p>` : ''}</div>`;
       const front = txt
         ? `<div class="ar-txt" data-face="${i}"><small>${esc(AR_KIND[it.kind] || '')}</small><b>${esc(it.title || '')}</b><span>${esc([it.maker, it.place].filter(Boolean).join(' · '))}</span><small>${esc([it.year ? 'hoàn thành ' + it.year : '', it.posted ? 'đăng ' + dmy(it.posted) + '/' + it.posted.slice(0, 4) : ''].filter(Boolean).join(' · '))}</small></div>`
         : `<img src="${esc(arSrc(it.img))}" alt="${esc((it.title || '') + (it.maker ? ' — ' + it.maker : ''))}" loading="lazy" referrerpolicy="no-referrer" data-face="${i}">`;
