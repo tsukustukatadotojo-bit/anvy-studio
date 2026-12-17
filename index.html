@@ -449,6 +449,42 @@
   .lg-go{flex:none;font:14px/1 var(--mono);color:var(--g-dim)}
   .lg-item:hover .lg-go{color:var(--g)}
   @media (max-width: 899px){ .lg-ic{width:48px;height:48px;font-size:16px} }
+  /* ---- HÔM NAY · tạp chí & góc nhìn: bài mới từ các nguồn, bấm là đọc ngay trong khung đọc ---- */
+  .fd-list button.seen b{color:var(--g-mid);font-weight:400}
+  .fd-list .src{color:var(--g-hi)}
+  .rd-art img.rd-img{display:block;max-width:100%;height:auto;margin:14px auto;border:1px solid var(--g-line);background:#0b2a14}
+  .rd-art .fd-cr{margin:26px 0 0;padding-top:10px;border-top:1px dashed var(--g-line);font:12.5px/1.6 var(--mono);color:var(--g-mid)}
+  .td-row a.td-go{display:inline-flex;align-items:center;text-decoration:none}
+  /* ---- ARTS: 4 tác phẩm mỗi ngày · chạm 3 lần vào ảnh để lật mặt sau ---- */
+  #w-arts{z-index:21}
+  .ar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+  #w-arts.full .ar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ar-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--g-dim);background:#000}
+  .ar-face{position:relative;height:clamp(230px,36vh,420px);background:#020a04;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer;overflow:hidden}
+  #w-arts.full .ar-face{height:calc(100vh - var(--bar) - 150px);min-height:300px}
+  .ar-face img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+  .ar-txt{display:flex;flex-direction:column;justify-content:center;gap:10px;height:100%;padding:20px 18px;text-align:left}
+  .ar-txt b{font:600 19px/1.35 'Literata',Georgia,serif;color:#fff}
+  .ar-txt span{font:12.5px/1.55 var(--mono);color:var(--g)}
+  .ar-txt small{font:11.5px/1.5 var(--mono);color:var(--g-mid)}
+  .ar-back{height:100%;overflow:auto;padding:12px 14px;cursor:pointer;scrollbar-width:thin;scrollbar-color:var(--g-dim) #000}
+  .ar-back h3{margin-bottom:8px;font:600 16px/1.35 'Literata',Georgia,serif;color:#fff}
+  .ar-back dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin-bottom:10px;font:12px/1.5 var(--mono)}
+  .ar-back dt{color:var(--g-mid)}
+  .ar-back dd{color:var(--g-hi);overflow-wrap:anywhere}
+  .ar-back p{font:14.5px/1.65 'Literata',Georgia,serif;color:#dff5e4}
+  .ar-back .rt{margin-top:10px;font:11px/1.45 var(--mono);color:var(--g-dim)}
+  .ar-bar{flex:none;display:flex;align-items:center;gap:6px;padding:6px 8px;border-top:1px solid var(--g-line);font:12px/1.3 var(--mono);color:var(--g-mid)}
+  .ar-bar .k{color:var(--g)}
+  .ar-bar .hint{flex:1;min-width:0;color:var(--g-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ar-bar button,.ar-bar a{flex:none;padding:2px 8px;border:1px solid var(--g-dim);color:var(--g);font:12px/1.4 var(--mono);text-decoration:none;white-space:nowrap}
+  .ar-bar button:hover,.ar-bar a:hover,.ar-bar button:focus-visible,.ar-bar a:focus-visible{background:var(--g);color:#000;outline:none}
+  .ar-box{position:fixed;inset:0;z-index:1100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.95);overflow:auto;cursor:zoom-in}
+  .ar-box img{max-width:96vw;max-height:94vh;object-fit:contain}
+  .ar-box.big{display:block;cursor:zoom-out}
+  .ar-box.big img{max-width:none;max-height:none}
+  .ar-box p{position:fixed;left:12px;bottom:10px;max-width:calc(100vw - 24px);padding:4px 10px;background:#000;border:1px solid var(--g-dim);font:12px/1.4 var(--mono);color:var(--g-mid)}
+  @media (max-width: 899px){ .ar-grid{grid-template-columns:1fr;padding:10px} #w-arts.full .ar-grid{grid-template-columns:1fr} .ar-face,#w-arts.full .ar-face{height:62vh;min-height:0} }
   /* ---- cửa sổ app ---- */
   .app{position:absolute;left:calc(clamp(290px,25vw,380px) + 32px);top:14px;right:calc(clamp(320px,28vw,430px) + 46px);bottom:calc(var(--bar) + 12px);min-width:300px;min-height:220px;z-index:20}
   #w-poolsuite{right:18px}
@@ -650,6 +686,11 @@
     </div>
     <div class="wb" id="lgBody"></div>
   </section>
+  <!-- Arts: 4 tác phẩm mỗi ngày (hội hoạ · nhiếp ảnh · điêu khắc · kiến trúc), đổi lúc 7:00; chỉ có nút ở thanh dưới, không có trong START -->
+  <section class="win app drag" id="w-arts" data-app="arts" aria-label="Arts" hidden>
+    <div class="tb"><span class="t">arts <i id="arDate"></i></span><span class="r" id="arUpd"></span><button type="button" data-act="hide" aria-label="Ẩn khung Arts">_</button><button type="button" data-full aria-label="Mở rộng toàn màn hình" aria-pressed="false">⛶</button></div>
+    <div class="wb" id="arBody"><p class="note">◌ đang tải…</p></div>
+  </section>
   <!-- Đọc bài -->
   <section class="win app drag" id="w-reader" data-app="reader" aria-label="Đọc bài" hidden>
     <div class="tb"><span class="t">đọc <i id="rdT"></i></span><button type="button" data-act="hide" aria-label="Đóng bài đọc">_</button><button type="button" data-full aria-label="Mở rộng toàn màn hình" aria-pressed="false">⛶</button></div>
@@ -783,8 +824,8 @@
   /* ---------- 3. cửa sổ, thanh tác vụ, menu ---------- */
   let z = 10;
   const wins = {}, tasks = $('#tasks');
-  ['plaza', 'letterboxd', 'music', 'spotify', 'lastfm', 'poolsuite', 'today', 'lang', 'reader'].forEach(a => { wins[a] = $('#w-' + a); });
-  const NAMES = { plaza: 'plaza', spotify: 'spotify', music: 'new music', letterboxd: 'letterboxd', lastfm: 'last.fm', today: '☀ hôm nay', lang: '✦ Language', reader: '▤ đọc' };
+  ['plaza', 'letterboxd', 'music', 'spotify', 'lastfm', 'poolsuite', 'today', 'lang', 'arts', 'reader'].forEach(a => { wins[a] = $('#w-' + a); });
+  const NAMES = { plaza: 'plaza', spotify: 'spotify', music: 'new music', letterboxd: 'letterboxd', lastfm: 'last.fm', today: '☀ hôm nay', lang: '✦ Language', arts: '✿ arts', reader: '▤ đọc' };
   function front(w){
     Object.values(wins).forEach(x => x.classList.remove('front'));
     w.classList.add('front'); w.style.zIndex = ++z;
@@ -804,7 +845,7 @@
     if (app === 'spotify' && spW.classList.contains('big')) setBig(false);
     if (w.classList.contains('full')) setFull(w, false);
     w.hidden = true; taskBtn(app).classList.add('min');
-    if (app !== 'today' && app !== 'reader' && app !== 'lang'){ HID.add(app); saveHid(); }
+    if (app !== 'today' && app !== 'reader' && app !== 'lang' && app !== 'arts'){ HID.add(app); saveHid(); }
     updBare();
   }
   function openApp(app){
@@ -816,6 +857,7 @@
     else if (narrow()) w.scrollIntoView({ block: 'start' });
     if (app === 'lastfm') lfPoll();
     if (app === 'today') tdRender();
+    if (app === 'arts') arLoad();
     $('#menu').hidden = true; $('#start').setAttribute('aria-expanded', 'false');
   }
   // Poolsuite: _ ẩn (nhạc vẫn phát) · ✕ tắt hẳn
@@ -2064,6 +2106,7 @@
     TD.reads = (idx && Array.isArray(idx.items)) ? idx.items : []; TD.idioms = idi; TD.hist = hist; if (cur && cur.stages) TD.cur = cur;
     $('#tdUpd').textContent = TD.reads.length ? '' : '◌';
     tdRender();
+    fdLoad();
   }
   const revealed = () => { const now = vnNow().hm; return ((TD.idioms && TD.idioms.items) || []).filter(x => (x.at || '') <= now); };
   const kindRead = r => (r.track && TRACK[r.track] ? TRACK[r.track] + (ROLE[r.role] ? ' · ' + ROLE[r.role] : '') : (r.kind === 'big' ? 'chủ đề lớn' : 'chủ đề nhỏ'))
@@ -2091,8 +2134,10 @@
     if (!TD.reads.length) h += '<p class="td-empty">◌ chưa có bài — bài mỗi ngày được soạn vào khoảng 5–6 giờ sáng.</p>';
     else if (!queue.length) h += '<p class="td-empty">✓ đã đọc hết. Bài mới có vào sáng mai.</p>';
     else h += '<ul class="td-reads">' + queue.map(r => `<li><button type="button" data-read="${esc(r.id)}"><b>${esc(r.title || '')}</b><span class="m">${r.date && r.date !== t.date ? `<span class="old">từ ${dmy(r.date)}</span> · ` : ''}${esc(kindRead(r))}</span>${r.summary ? `<span class="s">${esc(r.summary)}</span>` : ''}</button></li>`).join('') + '</ul>';
+    h += fdHtml();
     tdBody.innerHTML = h;
     tdBody.querySelectorAll('[data-read]').forEach(b => b.addEventListener('click', () => openRead(b.dataset.read)));
+    tdBody.querySelectorAll('[data-feed]').forEach(b => b.addEventListener('click', () => openFeed(b.dataset.feed)));
     const rm = $('#tdRm'); if (rm) rm.addEventListener('click', () => { TD.rmOpen = !TD.rmOpen; tdRender(); });
   }
 
@@ -2253,6 +2298,82 @@
     });
     $('#rdAsk').addEventListener('click', () => askClaude(`Mình vừa đọc bài “${a.title}”.` + (ta.value.trim() ? `\nĐây là điều mình hiểu được:\n${ta.value.trim()}\n\nMình hiểu đúng chưa, còn thiếu ý nào quan trọng?` : '\nGiải thích thêm giúp mình phần khó nhất của chủ đề này.')));
   }
+
+  /* ================= HÔM NAY · ✦ tạp chí & ◎ góc nhìn =================
+     Bot studio-sync đọc RSS của các nguồn (~2 giờ một lần) vào anrevy-house/studio/data/feeds.json — chỉ tiêu đề, tác giả,
+     ngày, vài dòng giới thiệu (không chép bài). Bấm vào bài: Studio mở chế độ đọc (r.jina.ai lấy phần nội dung chính của
+     trang gốc) ngay trong khung ▤ đọc; không tải được thì có nút mở tại nguồn. */
+  const FD_SRC = {
+    aeon: ['Aeon', 'tc', 'en'], pdr: ['The Public Domain Review', 'tc', 'en'], tiasang: ['Tia Sáng', 'tc', 'vi'],
+    conv: ['The Conversation', 'gn', 'en'], row: ['Rest of World', 'gn', 'en'],
+  };
+  const FD_SEC = [['tc', '✦ tạp chí'], ['gn', '◎ góc nhìn']];
+  const FD = { items: [], seen: new Set(ls.get('fd-seen') || []), md: {}, cur: '' };
+  async function fdLoad(){
+    const j = await getJSON(TD_DATA + 'feeds.json');
+    if (j && Array.isArray(j.items)){ FD.items = j.items.filter(x => x && x.url && x.title && FD_SRC[x.src]); if (TD.tab === 'today') tdRender(); }
+  }
+  setInterval(() => { if (opened && !document.hidden) fdLoad(); }, 30 * 60 * 1000);
+  function fdPick(key){                                      // mỗi nguồn 2 bài mới nhất, xếp theo ngày, tối đa 6
+    const by = {};
+    FD.items.filter(x => FD_SRC[x.src][1] === key).sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach(x => { (by[x.src] = by[x.src] || []).push(x); });
+    return Object.values(by).flatMap(l => l.slice(0, 2)).sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+  }
+  function fdHtml(){
+    if (!FD.items.length) return '';
+    return FD_SEC.map(([key, title]) => {
+      const list = fdPick(key); if (!list.length) return '';
+      const fresh = list.filter(x => !FD.seen.has(x.url)).length;
+      return `<div class="td-sec"><b>${title}</b><span>${fresh ? fresh + ' bài chưa mở' : ''}</span></div><ul class="td-reads fd-list">` + list.map(x =>
+        `<li><button type="button" data-feed="${esc(x.url)}"${FD.seen.has(x.url) ? ' class="seen"' : ''}><b>${esc(x.title)}</b><span class="m"><span class="src">${esc(FD_SRC[x.src][0])}</span>${x.date ? ' · ' + esc(ago(x.date)) : ''}${x.author ? ' · ' + esc(x.author) : ''}</span>${x.desc ? `<span class="s">${esc(x.desc)}</span>` : ''}</button></li>`).join('') + '</ul>';
+    }).join('');
+  }
+  // chữ markdown của r.jina.ai: bỏ phần đầu (Title/URL Source…), đổi tiêu đề kiểu gạch dưới (=== / ---) thành #, giữ ảnh
+  function fdClean(src, title){
+    let t = String(src || '').replace(/\r/g, '');
+    const k = t.indexOf('Markdown Content:'); if (k >= 0) t = t.slice(k + 17);
+    const L = t.split('\n'), out = [];
+    for (let i = 0; i < L.length; i++){
+      const a = L[i], b = L[i + 1] || '';
+      if (a.trim() && !/^\s*([-*•]|\d+[.)])\s/.test(a) && /^=+\s*$/.test(b)){ out.push('# ' + a.trim()); i++; continue; }
+      if (a.trim() && !/^\s*([-*•]|\d+[.)])\s/.test(a) && /^-{3,}\s*$/.test(b)){ out.push('## ' + a.trim()); i++; continue; }
+      out.push(a);
+    }
+    t = out.join('\n').trim();
+    const norm = x => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+    const first = /^#{1,3}\s+(.*)\n/.exec(t);                // bỏ tiêu đề trùng với tiêu đề bài (đã in ở trên)
+    if (first && norm(first[1]) === norm(title)) t = t.slice(first[0].length);
+    return t;
+  }
+  function mdImg(src){                                       // md() + ảnh ![..](..)
+    const imgs = [];
+    const s = String(src || '').replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/g, (m, alt, u) => { imgs.push([alt, u]); return '@@IMG' + (imgs.length - 1) + '@@'; });
+    return md(s).replace(/@@IMG(\d+)@@/g, (m, n) => { const [alt, u] = imgs[+n]; return `<img class="rd-img" src="${esc(u)}" alt="${esc(alt)}" loading="lazy" referrerpolicy="no-referrer">`; })
+      .replace(/<p>\s*(<img class="rd-img"[^>]*>)\s*<\/p>/g, '$1');
+  }
+  async function openFeed(url){
+    const it = FD.items.find(x => x.url === url) || { url, title: url, src: '' };
+    const S = FD_SRC[it.src] || ['', '', 'en'];
+    FD.seen.add(url); ls.set('fd-seen', [...FD.seen].slice(-300)); FD.cur = url;
+    openApp('reader'); $('#rdT').textContent = '— ' + (it.title || '');
+    rdBody.innerHTML = `<p class="note">◌ đang tải bài từ ${esc(S[0] || 'nguồn')}…</p>`; rdBody.scrollTop = 0;
+    if (TD.tab === 'today') tdRender();
+    let m = FD.md[url];
+    if (!m){
+      try { const r = await fetch('https://r.jina.ai/' + url); if (r.ok){ const t = await r.text(); if (t.length > 400) m = FD.md[url] = t; } } catch (e) {}
+    }
+    if (FD.cur !== url || wins.reader.hidden || $('#rdT').textContent !== '— ' + (it.title || '')) return;   // đã chuyển sang bài khác
+    const body = m ? fdClean(m, it.title) : '';
+    const src = `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(it.title || url)}</a>${S[0] ? ' — ' + esc(S[0]) : ''}`;
+    rdBody.innerHTML = `<article class="rd-art" lang="${S[2]}">
+      <p class="rd-meta">${esc(S[0])}${it.date ? ' · ' + esc(dmy(vnNow(new Date(it.date)).date)) : ''}${it.author ? ' · ' + esc(it.author) : ''}</p><h1>${esc(it.title || '')}</h1>
+      ${it.desc ? `<p class="rd-sum">${esc(it.desc)}</p>` : ''}
+      ${body ? mdImg(body) : `<p>Chưa tải được nội dung bài này ngay trong Studio (trang nguồn chặn hoặc mạng chập chờn). Bấm “mở tại nguồn” để đọc.</p>`}
+      <p class="fd-cr">nguồn: ${src}</p>
+    </article><section class="rd-done"><div class="td-row"><a class="td-go alt" href="${esc(url)}" target="_blank" rel="noopener">↗ mở tại nguồn</a>${body ? '' : '<button class="td-go alt" type="button" id="fdRe">↻ thử lại</button>'}<button class="td-go alt" type="button" id="fdAsk">✦ hỏi Claude về bài này</button></div></section>`;
+    const re = $('#fdRe'); if (re) re.addEventListener('click', () => openFeed(url));
+    $('#fdAsk').addEventListener('click', () => askClaude(`Mình đang đọc bài “${it.title}” (${S[0]}): ${url}\nTóm tắt ý chính bằng tiếng Việt và giải thích phần khó nhất giúp mình.`));
+  }
   // mỗi nửa phút: tới giờ thì hiện câu mới; sang ngày mới thì tải lại
   setInterval(() => {
     if (!opened) return;
@@ -2260,13 +2381,103 @@
     if (TD.tab === 'today' && revealed().length !== TD.shown) tdRender();
   }, 30000);
 
+
+  /* ================= ARTS: 4 tác phẩm mỗi ngày — hội hoạ · nhiếp ảnh · điêu khắc · kiến trúc =================
+     Bot studio-sync chọn tác phẩm có quyền dùng ghi rõ (Art Institute of Chicago, The Met; kiến trúc từ ArchDaily)
+     vào anrevy-house/studio/data/arts/<ngày>.json, tác vụ buổi sáng viết tóm tắt tiếng Việt. Từ 7:00 hiện bộ của
+     hôm nay (trước 7:00 vẫn là bộ hôm qua). Chỉ giữ 2 ngày gần nhất — không lưu lịch sử.
+     Ảnh: ⤢ phóng to (bấm vào ảnh lớn để xem cỡ thật) · chạm 3 lần để lật mặt sau · ⤓ tải về máy. */
+  const AR_AT = '07:00';
+  const AR_KIND = { painting: 'hội hoạ', photo: 'nhiếp ảnh', sculpture: 'điêu khắc', architecture: 'kiến trúc' };
+  const AR = { want: '', data: null, flip: {}, tap: {} };
+  const arBody = $('#arBody');
+  async function arLoad(force){
+    const t = vnNow(), want = t.hm >= AR_AT ? t.date : dAdd(t.date, -1);
+    if (!force && AR.want === want && AR.data) return arRender();
+    if (!AR.data) arBody.innerHTML = '<p class="note">◌ đang tải…</p>';
+    let d = await getJSON(TD_DATA + `arts/${want}.json`);
+    if (!d || !Array.isArray(d.items)) d = want === t.date ? await getJSON(TD_DATA + `arts/${dAdd(want, -1)}.json`) : null;
+    if (d && !Array.isArray(d.items)) d = null;
+    if (AR.want !== want || (d && AR.data && d.date !== AR.data.date)) AR.flip = {};
+    AR.want = want; AR.data = d; arRender();
+  }
+  function arRender(){
+    const d = AR.data, t = vnNow();
+    $('#arDate').textContent = d ? `— ${dmy(d.date)} · ${d.items.length} tác phẩm` : '';
+    $('#arUpd').textContent = t.hm < AR_AT ? 'bộ mới lúc 7:00' : (d && d.date !== t.date ? 'chưa có bộ hôm nay' : '');
+    if (!d){ arBody.innerHTML = '<p class="note">◌ chưa có tác phẩm — mỗi sáng 7:00 có 4 tác phẩm mới.</p>'; return; }
+    const row = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+    arBody.innerHTML = '<div class="ar-grid">' + d.items.map((it, i) => {
+      const arch = it.kind === 'architecture', txt = !it.img;
+      const back = `<div class="ar-back" data-face="${i}"><h3>${esc(it.title || '')}</h3><dl>
+          ${row(arch ? 'thiết kế' : 'tác giả', it.maker)}${row(arch ? 'hoàn thành' : 'năm', it.year)}${row('bài đăng', it.posted ? dmy(it.posted) + '/' + it.posted.slice(0, 4) : '')}
+          ${row(arch ? 'địa điểm' : 'nơi lưu giữ', it.place)}${row('chất liệu', it.medium)}${row('trường phái', it.style)}</dl>
+          ${it.vi ? `<p>${esc(it.vi)}</p>` : (it.en ? `<p lang="en">${esc(it.en)}</p>` : '')}
+          ${it.rights ? `<p class="rt">${esc(it.rights)}</p>` : ''}</div>`;
+      const front = txt
+        ? `<div class="ar-txt" data-face="${i}"><small>${esc(AR_KIND[it.kind] || '')}</small><b>${esc(it.title || '')}</b><span>${esc([it.maker, it.place].filter(Boolean).join(' · '))}</span><small>${esc([it.year ? 'hoàn thành ' + it.year : '', it.posted ? 'đăng ' + dmy(it.posted) + '/' + it.posted.slice(0, 4) : ''].filter(Boolean).join(' · '))}</small></div>`
+        : `<img src="${esc(it.img)}" alt="${esc((it.title || '') + (it.maker ? ' — ' + it.maker : ''))}" loading="lazy" referrerpolicy="no-referrer" data-face="${i}">`;
+      const gal = it.gallery || (txt ? it.url : '');
+      return `<article class="ar-card"><div class="ar-face" data-i="${i}" role="button" tabindex="0" aria-label="${esc(it.title || '')} — chạm 3 lần để lật">${AR.flip[i] ? back : front}</div>
+        <div class="ar-bar"><span class="k">${esc(AR_KIND[it.kind] || it.kind || '')}</span><span class="hint">${AR.flip[i] ? 'chạm 3 lần để lật lại' : 'chạm 3 lần để lật'}</span>
+        ${it.three_d ? `<a href="${esc(it.three_d)}" target="_blank" rel="noopener">◇ 3D</a>` : ''}
+        ${gal ? `<a href="${esc(gal)}" target="_blank" rel="noopener">xem bộ ảnh tại nguồn ↗</a>` : ''}
+        ${txt ? '' : `<button type="button" data-zoom="${i}" aria-label="Phóng to ảnh">⤢</button><button type="button" data-dl="${i}" aria-label="Tải tác phẩm về máy">⤓ tải</button>`}</div></article>`;
+    }).join('') + '</div>';
+    arBody.querySelectorAll('.ar-face').forEach(f => {
+      const i = +f.dataset.i;
+      const tap = () => {                                    // 3 lần chạm liền nhau (mỗi lần cách nhau < 0,5 giây) thì lật
+        const now = Date.now(), x = AR.tap[i];
+        AR.tap[i] = x && now - x.t < 500 ? { n: x.n + 1, t: now } : { n: 1, t: now };
+        if (AR.tap[i].n >= 3){ AR.tap[i] = null; AR.flip[i] = !AR.flip[i]; const y = arBody.scrollTop; arRender(); arBody.scrollTop = y; const nf = arBody.querySelector(`.ar-face[data-i="${i}"]`); if (nf) nf.focus({ preventScroll: true }); }
+      };
+      f.addEventListener('click', tap);
+      f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); AR.tap[i] = { n: 2, t: Date.now() }; tap(); } });
+    });
+    arBody.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => arZoom(d.items[+b.dataset.zoom])));
+    arBody.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => arDl(d.items[+b.dataset.dl])));
+  }
+  function arZoom(it){
+    if (!it || !it.img) return;
+    const box = document.createElement('div'); box.className = 'ar-box'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Ảnh phóng to');
+    box.innerHTML = `<img src="${esc(it.full || it.img)}" alt="${esc(it.title || '')}" referrerpolicy="no-referrer"><p>${esc([it.title, it.maker, it.year].filter(Boolean).join(' · '))} — bấm để xem cỡ thật · Esc để đóng</p>`;
+    let downAt = 0;
+    const close = () => { box.remove(); removeEventListener('keydown', key, true); };
+    const key = e => { if (e.key === 'Escape'){ e.stopPropagation(); close(); } };
+    box.addEventListener('pointerdown', () => { downAt = Date.now(); });
+    box.addEventListener('click', e => {                     // ảnh: bấm để xem cỡ thật / thu lại; nền đen: đóng
+      if (e.target.tagName === 'IMG'){ box.classList.toggle('big'); return; }
+      if (Date.now() - downAt < 400) close();
+    });
+    addEventListener('keydown', key, true);
+    document.body.appendChild(box);
+  }
+  async function arDl(it){
+    const u = it && (it.full || it.img); if (!u) return;
+    const ext = (/\.(png|tif|tiff|webp)(\?|$)/i.exec(u) || [, 'jpg'])[1].toLowerCase();
+    const name = [it.title, it.maker].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|#&'%]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) + '.' + ext;
+    toast('⤓ đang tải ' + name + '…');
+    try {
+      const r = await fetch(u, { mode: 'cors', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(r.status);
+      const b = await r.blob(), a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+      toast('✓ đã tải ' + name);
+    } catch (e) {
+      window.open(u, '_blank', 'noopener');
+      toast('nguồn không cho tải thẳng — đã mở ảnh gốc ở thẻ mới: chuột phải / nhấn giữ → Lưu ảnh');
+    }
+  }
+  // tới 7:00 (hoặc sang ngày mới) thì tự đổi bộ tác phẩm nếu khung đang mở
+  setInterval(() => { if (opened && !wins.arts.hidden){ const t = vnNow(); if ((t.hm >= AR_AT ? t.date : dAdd(t.date, -1)) !== AR.want) arLoad(); } }, 60000);
   /* ================= MỞ STUDIO ================= */
   let opened = false;
   async function openDesk(){
     if (opened) return; opened = true;
     $('#desk').hidden = false; document.body.classList.remove('locked');
-    ['today', 'lang', 'plaza', 'spotify', 'music', 'letterboxd', 'lastfm'].forEach(taskBtn);
+    ['today', 'lang', 'arts', 'plaza', 'spotify', 'music', 'letterboxd', 'lastfm'].forEach(taskBtn);
     taskBtn('lang').classList.add('min');   // Language: nút ngay cạnh ☀ hôm nay, bấm mới mở khung
+    taskBtn('arts').classList.add('min');   // Arts: nút ngay sau Language, bấm mới mở khung
     openApp('today'); tdLoad();        // thẻ Hôm nay hiện ngay khi mở Studio
     $('#plFrame').src = 'https://plaza.one/';
     if (!narrow()) front(wins.today);
