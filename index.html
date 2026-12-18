@@ -185,7 +185,7 @@
   .ch-row div span{display:block;font-size:12px;line-height:1.3;color:var(--g-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ch-row .ib{flex:none;width:30px;height:26px;border:1px solid var(--g-dim);color:var(--g);font:13px/1 var(--mono)}
   .ch-row .ib:hover{background:var(--g);color:#000}
-  .nm-fbar{flex:none;display:flex;align-items:center;gap:10px;padding:5px 8px;border-bottom:1px dashed var(--g-line);font:12px/1.3 var(--mono);color:var(--g-mid)}
+  .nm-fbar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:5px 8px;border-bottom:1px dashed var(--g-line);font:12px/1.3 var(--mono);color:var(--g-mid)}
   .nm-fbar #nmFrameUrl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .nm-sites{display:flex;gap:6px;flex:none}
   .nm-sites:empty{display:none}
@@ -616,12 +616,12 @@
       <button type="button" role="tab" data-tab="song" aria-selected="true">♪ bài mới</button>
       <button type="button" role="tab" data-tab="album" aria-selected="false">◎ album mới</button>
       <button type="button" role="tab" data-tab="rel" aria-selected="false">▦ phát hành</button>
-      <button type="button" role="tab" data-tab="news" aria-selected="false">✎ tin nhạc</button>
       <button type="button" role="tab" data-tab="charts" aria-selected="false">♫ top charts</button>
       <span class="sep" aria-hidden="true"></span>
       <button type="button" role="tab" data-tab="hypem" aria-selected="false">♨ hypem</button>
       <button type="button" role="tab" data-tab="bandcamp" aria-selected="false">▣ bandcamp</button>
       <button type="button" role="tab" data-site="npr" aria-selected="false">báo nhạc</button>
+      <button type="button" role="tab" data-tab="news" aria-selected="false">✎ tin nhạc</button>
     </div>
     <div class="bc-player" id="bcPlayer" hidden>
       <span class="bc-art" id="bcArt"></span>
@@ -733,7 +733,7 @@
     <button type="button" role="menuitem" id="poolBtn">☼ poolsuite · summer radio</button>
     <p>☰ báo nhạc</p>
     <button type="button" role="menuitem" data-msite="npr">☰ npr music</button>
-    <button type="button" role="menuitem" data-msite="rollingstone">☰ rolling stone</button>
+    <a role="menuitem" href="https://www.rollingstone.com/music/" target="_blank" rel="noopener">☰ rolling stone ↗</a>
     <a role="menuitem" href="https://pitchfork.com/" target="_blank" rel="noopener">☰ pitchfork ↗</a>
     <a role="menuitem" href="https://www.pastemagazine.com/music" target="_blank" rel="noopener">☰ paste music ↗</a>
     <a role="menuitem" href="https://musicboard.app/albums?order_by=new" target="_blank" rel="noopener">☰ musicboard · album mới ↗</a>
@@ -775,13 +775,16 @@
   const IMDB = 'https://streamimdb.ru/';
   const SITES = {
     npr: ['npr music', 'https://www.npr.org/music/'],
-    rollingstone: ['rolling stone', 'https://www.rollingstone.com/music/'],
     stereogum: ['stereogum', 'https://www.stereogum.com/'],
     consequence: ['consequence', 'https://consequence.net/category/music/'],
+    nme: ['nme', 'https://www.nme.com/news/music'],
+    quietus: ['the quietus', 'https://thequietus.com/'],
+    diy: ['diy', 'https://diymag.com/news'],
+    soompi: ['soompi · k-pop', 'https://www.soompi.com/'],
   };
   const SRC = { pitchfork: 'pitchfork', stereogum: 'stereogum', nme: 'nme', consequence: 'consequence', npr: 'npr music', bandcamp: 'bandcamp daily',
     guardian: 'the guardian', rollingstone: 'rolling stone', billboard: 'billboard', clash: 'clash', quietus: 'the quietus', diy: 'diy', spin: 'spin', soompi: 'soompi · k-pop' };
-  const FRAMEABLE = ['stereogum', 'nme', 'consequence', 'npr', 'rollingstone', 'quietus', 'diy', 'soompi'];   // các trang cho phép mở trong khung (pitchfork, bandcamp, guardian, billboard, clash, spin thì không)
+  const FRAMEABLE = ['stereogum', 'nme', 'consequence', 'npr', 'quietus', 'diy', 'soompi'];   // các trang đọc được trong khung → nằm ở “báo nhạc” (có dịch tiếng Việt); pitchfork, rolling stone, bandcamp, guardian, billboard, clash, spin phải mở trang → nằm ở “tin nhạc”
   /* ==================================================== */
   const $ = s => document.querySelector(s);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1705,7 +1708,7 @@
       if (k === 'rel') n = relData && relData.items ? relData.items.filter(r => r.d === dkey(new Date())).length : 0;
       else if (k === 'bandcamp') n = (nmData.bandcamp || []).filter(r => Date.parse(r.d) > since).length;
       else if (k === 'hypem') n = 0;
-      else if (k !== 'charts') n = nmData.items.filter(it => it.k === k && Date.parse(it.d) > since).length;
+      else if (k !== 'charts') n = nmData.items.filter(it => it.k === k && !(k === 'news' && FRAMEABLE.includes(it.s)) && Date.parse(it.d) > since).length;
       let sp = b.querySelector('.cnt'); if (!sp){ sp = document.createElement('span'); sp.className = 'cnt'; b.appendChild(sp); }
       sp.textContent = n ? ' +' + n : '';
     });
@@ -1718,7 +1721,7 @@
     if (nmTab === 'hypem'){ hyRender(); return; }
     if (nmTab === 'bandcamp'){ bcRender(); return; }
     if (!nmData || !nmData.items){ nmBody.innerHTML = '<p class="note">◌ chưa có dữ liệu nhạc mới, máy chủ sẽ tự cập nhật trong ít phút.</p>'; return; }
-    const list = nmData.items.filter(it => it.k === nmTab);
+    const list = nmData.items.filter(it => it.k === nmTab && !(nmTab === 'news' && FRAMEABLE.includes(it.s)));
     let lastDay = '';
     nmBody.innerHTML = '<ul class="nm-list">' + list.map((it, i) => {
       const dk = it.d ? dkey(new Date(it.d)) : '', head = dk && dk !== lastDay ? `<li class="nm-day">${esc(dayLabel(dk))}</li>` : '';
@@ -1745,8 +1748,25 @@
     if (open && !more){ more = document.createElement('p'); more.className = 'nm-more'; more.innerHTML = `<a class="btn sm" href="${esc(it.u)}" target="_blank" rel="noopener">đọc toàn bài trên ${esc(SRC[it.s] || it.s)} ↗</a>`; li.querySelector('.nm-meta').appendChild(more); }
     if (more) more.hidden = !open;
   }
+  // đọc báo nhạc bằng tiếng Việt: mở trang qua bản dịch của Google (tên miền *.translate.goog), bấm VI/EN để đổi
+  let nmVi = ls.get('nm-vi') !== false, nmUrl = '';
+  function viUrl(u){
+    try {
+      const x = new URL(u); if (/translate\.goog$/.test(x.hostname)) return u;
+      const host = x.hostname.replace(/-/g, '--').replace(/\./g, '-') + '.translate.goog';
+      x.searchParams.set('_x_tr_sl', 'auto'); x.searchParams.set('_x_tr_tl', 'vi'); x.searchParams.set('_x_tr_hl', 'vi'); x.searchParams.set('_x_tr_pto', 'wapp');
+      return 'https://' + host + x.pathname + x.search + x.hash;
+    } catch (e) { return u; }
+  }
+  function nmLangBtn(){
+    let b = $('#nmLang');
+    if (!b){ b = document.createElement('button'); b.type = 'button'; b.id = 'nmLang'; b.className = 'btn sm'; $('#nmBack').after(b);
+      b.addEventListener('click', () => { nmVi = !nmVi; ls.set('nm-vi', nmVi); nmLangBtn(); if (nmUrl) nmFrame.src = nmVi ? viUrl(nmUrl) : nmUrl; }); }
+    b.textContent = nmVi ? 'VI · bản dịch' : 'EN · bản gốc'; b.title = nmVi ? 'Đang đọc bản dịch tiếng Việt — bấm để xem bản gốc' : 'Đang đọc bản gốc — bấm để dịch tiếng Việt';
+  }
   function nmFrameOpen(url, label, site){
     nmBody.hidden = true; nmWrap.hidden = false;
+    nmUrl = url; nmLangBtn(); url = nmVi ? viUrl(url) : url;
     $('#nmFrameUrl').textContent = site ? '' : (label || url);
     const box = $('#nmSites');
     box.innerHTML = site ? Object.keys(SITES).map(k => `<button type="button" class="chip" data-s="${k}" aria-pressed="${k === site}">${esc(SITES[k][0])}</button>`).join('') : '';
