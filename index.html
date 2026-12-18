@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script src="desk-check.js" defer></script>
 <script src="ai.js?v=3" defer></script>
-<script src="studio-plus.js?v=2" defer></script>
+<script src="studio-plus.js?v=3" defer></script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Studio">
@@ -1297,6 +1297,8 @@
     sc.onerror = () => { FP.sdkSt = 'fail'; npRender(); };
     document.head.appendChild(sc);
   }
+  // cổng cho tính năng thêm (studio-plus.js · bong bóng nhạc): dùng chung đăng nhập Spotify, không đổi gì ở khung Spotify
+  window.STUDIO_SP = { api: (p, o) => spApi(p, o), dev: () => FP.dev, ok: () => fullOK(), connected: () => !!(SP.tok && SP.me) };
   function fpStart(){
     npRender();
     if (!fullOK()) return;

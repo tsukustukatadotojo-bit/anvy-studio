@@ -124,7 +124,19 @@
   .ev-list li span{flex:1}
   .ev-list li.past{color:var(--g-dim)}
   .ev-note{padding:4px 12px 12px;font:12px/1.6 var(--mono);color:var(--g-mid)}
-  .tasks .ev-task.on{background:var(--g);color:#000}`;
+  .tasks .ev-task.on{background:var(--g);color:#000}
+  #mbWrap{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:990;display:flex;align-items:center;gap:8px;pointer-events:none}
+  #mbWrap>*{pointer-events:auto}
+  #mbub{position:relative;width:46px;height:46px;border-radius:50%;padding:0;color:var(--g-mid);background:#000;border:1px solid var(--g-dim);box-shadow:0 0 0 3px #000,0 0 14px rgba(57,255,106,.15);cursor:pointer;user-select:none}
+  #mbub.on{color:var(--g);border-color:var(--g)}
+  #mbub .disc{display:block;width:100%;height:100%}
+  #mbub.spin .disc{animation:mbspin 3.2s linear infinite!important}
+  @keyframes mbspin{to{transform:rotate(360deg)}}
+  #mbub .mb-wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--g-hi);font:16px var(--mono)}
+  #mbMenu{display:flex;flex-direction:column;gap:6px}
+  #mbMenu button{padding:6px 12px;background:#000;border:1px solid var(--g);color:var(--g);font:13px/1.2 var(--mono);white-space:nowrap}
+  #mbMenu button:hover{background:var(--g);color:#000}
+  body.locked #mbWrap{display:none}`;
 
   /* =================================================================== 1. ♪ NGHE ============ */
   const TTS = { on: false, paused: false, items: [], i: 0, key: '', voice: null, rate: st.get('tts-rate', 1.1) };
@@ -498,11 +510,131 @@
   // lịch đổi mà chưa gửi được → gửi lại khi mở Studio
   function resendIfNeeded(){ const sent = st.get('ev-trips-sent', 0), ch = st.get('ev-trips-changed', 0); if (EV.trips.length && (!sent || sent < ch)) publishTrips(); }
 
+
+  /* =================================================================== 4. ♪ BONG BÓNG NHẠC ============
+     Bong bóng nhỏ bên phải màn hình. Bấm đúp → 2 lựa chọn: Tập trung (lofi / piano / jazz, máy tự chọn 1 thể loại)
+     và Freedom (mọi đất nước, mọi thể loại, mọi thời kỳ). Bấm 1 lần → dừng / phát tiếp. Muốn chuyển bài: vào khung Spotify.
+     Dùng chung đăng nhập Spotify (Premium) của khung Spotify; phát trên trình phát "Anrevy Studio" trong trang. */
+  const MB = { on: false, playing: false, mode: '', genre: '', uris: [], dev: '', busy: false };
+  const FOCUS = {
+    lofi: ['genre:"lo-fi beats"', 'genre:"lo-fi"', 'genre:chillhop', 'genre:"lo-fi jazz"', 'genre:"chillhop"'],
+    piano: ['genre:"neo-classical"', 'genre:"neoclassical"', 'genre:"classical piano"', 'genre:"compositional ambient"', 'genre:"modern classical"'],
+    jazz: ['genre:"cool jazz"', 'genre:"jazz piano"', 'genre:bebop', 'genre:"hard bop"', 'genre:"modal jazz"', 'genre:jazz'],
+  };
+  const WORLD = ['afrobeat', 'highlife', 'soukous', 'mbalax', 'bossa nova', 'samba', 'mpb', 'tango', 'cumbia', 'salsa', 'bolero', 'son cubano', 'fado', 'flamenco', 'rebetiko',
+    'chanson', 'french pop', 'italian pop', 'schlager', 'krautrock', 'nordic folk', 'celtic', 'russian rock', 'turkish pop', 'arabesk', 'rai', 'qawwali', 'bollywood', 'carnatic',
+    'thai pop', 'v-pop', 'bolero viet', 'cantopop', 'mandopop', 'c-pop', 'k-pop', 'k-indie', 'j-pop', 'city pop', 'enka', 'shibuya-kei', 'indonesian pop', 'opm', 'gamelan',
+    'reggae', 'dancehall', 'calypso', 'blues', 'soul', 'funk', 'motown', 'disco', 'rock', 'punk', 'post-punk', 'shoegaze', 'dream pop', 'indie folk', 'country', 'bluegrass',
+    'hip hop', 'trip hop', 'house', 'techno', 'ambient', 'classical', 'baroque', 'opera', 'gospel', 'swing', 'big band', 'grunge', 'metal', 'psychedelic rock', 'synthpop', 'new wave',
+    'singer-songwriter', 'latin jazz', 'ethio-jazz', 'mande', 'gnawa', 'klezmer', 'balkan brass', 'polka', 'tropicalia', 'nueva cancion', 'chamber pop', 'art pop', 'r&b'];
+  const RND = 'abcdefghijklmnopqrstuvwxyzáéíóúñçøåäöüあいうかきさしたなはまやらわ가나다라마바사아자하абвгдежзиклмнопрстуأبتجدرسعفقلمنهوي中国人心爱月风花天'.split('');
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  async function spSearch(q, offset){
+    const SPI = window.STUDIO_SP;
+    const r = await SPI.api(`/search?type=track&limit=10&offset=${offset}&market=from_token&q=${encodeURIComponent(q)}`);
+    return ((r && r.tracks && r.tracks.items) || []).filter(t => t && t.uri && t.is_playable !== false);
+  }
+  async function gather(mode, want){
+    const out = new Map(); let tries = 0;
+    while (out.size < want && tries < 14){
+      tries++;
+      let q, off;
+      if (mode === 'focus'){ q = pick(FOCUS[MB.genre]); off = Math.floor(Math.random() * (tries < 4 ? 200 : 60)); }
+      else {
+        const y = 1940 + Math.floor(Math.random() * 87), span = pick([0, 2, 5, 9]);
+        const yr = ` year:${y}-${Math.min(2026, y + span)}`;
+        q = Math.random() < .6 ? `genre:"${pick(WORLD)}"${Math.random() < .5 ? yr : ''}` : `${pick(RND)}${yr}`;
+        off = Math.floor(Math.random() * 120);
+      }
+      try {
+        let got = await spSearch(q, off);
+        if (!got.length && off) got = await spSearch(q, 0);
+        shuf(got).slice(0, mode === 'focus' ? 6 : 2).forEach(t => { if (!out.has(t.uri)) out.set(t.uri, t); });   // Freedom: ít bài mỗi lượt cho thật đa dạng
+      } catch (e) { if (/chưa kết nối|401|403|premium/i.test(e.message)) throw e; }
+    }
+    return shuf([...out.keys()]);
+  }
+  async function mbDevice(){
+    const SPI = window.STUDIO_SP;
+    if (SPI.dev()) return SPI.dev();
+    const d = await SPI.api('/me/player/devices').catch(() => null);
+    const ds = (d && d.devices) || [];
+    const x = ds.find(v => v.name === 'Anrevy Studio') || ds.find(v => v.is_active) || ds.find(v => v.type === 'Computer') || ds[0];
+    return x ? x.id : '';
+  }
+  async function mbStart(mode){
+    const SPI = window.STUDIO_SP;
+    if (!SPI || !SPI.connected()){ toast('Bong bóng nhạc dùng tài khoản Spotify Premium: mở khung Spotify → kết nối tài khoản một lần.'); return; }
+    if (MB.busy) return; MB.busy = true;
+    MB.mode = mode; MB.genre = mode === 'focus' ? pick(Object.keys(FOCUS)) : '';
+    mbPaint('◌');
+    try {
+      const uris = await gather(mode, mode === 'focus' ? 40 : 36);
+      if (!uris.length) throw new Error('Spotify chưa trả bài nào, thử lại nhé.');
+      const dev = await mbDevice();
+      if (!dev) throw new Error('Chưa có trình phát: mở khung Spotify một lần để trình phát trong Studio sẵn sàng.');
+      await SPI.api('/me/player/play?device_id=' + encodeURIComponent(dev), { method: 'PUT', body: { uris } });
+      MB.uris = uris; MB.dev = dev; MB.on = true; MB.playing = true;
+      toast(mode === 'focus' ? `♪ Tập trung · ${MB.genre}` : '♪ Freedom · mọi đất nước, mọi thể loại, mọi thời kỳ');
+    } catch (e) { toast('Bong bóng nhạc: ' + e.message); }
+    MB.busy = false; mbPaint();
+  }
+  async function mbToggle(){
+    const SPI = window.STUDIO_SP;
+    if (!MB.on){ mbMenu(true); return; }
+    try {
+      if (MB.playing){ await SPI.api('/me/player/pause' + (MB.dev ? '?device_id=' + encodeURIComponent(MB.dev) : ''), { method: 'PUT' }); MB.playing = false; }
+      else { await SPI.api('/me/player/play' + (MB.dev ? '?device_id=' + encodeURIComponent(MB.dev) : ''), { method: 'PUT' }); MB.playing = true; }
+    } catch (e) { toast('Bong bóng nhạc: ' + e.message); }
+    mbPaint();
+  }
+  // đồng bộ khi chuyển / dừng bài trong khung Spotify; gần hết danh sách thì tự thêm bài cùng kiểu
+  setInterval(async () => {
+    const SPI = window.STUDIO_SP; if (!MB.on || !SPI || document.hidden) return;
+    try {
+      const st = await SPI.api('/me/player');
+      if (!st || !st.item){ return; }
+      const ours = MB.uris.indexOf(st.item.uri);
+      if (ours < 0 && st.item.uri){ MB.on = MB.playing = false; mbPaint(); return; }        // đã phát thứ khác trong khung Spotify
+      if (MB.playing !== !!st.is_playing){ MB.playing = !!st.is_playing; mbPaint(); }
+      if (ours >= MB.uris.length - 3 && !MB.busy){
+        MB.busy = true;
+        const more = (await gather(MB.mode, 12)).filter(u => !MB.uris.includes(u));
+        for (const u of more){ await SPI.api('/me/player/queue?uri=' + encodeURIComponent(u) + (MB.dev ? '&device_id=' + encodeURIComponent(MB.dev) : ''), { method: 'POST' }).catch(() => {}); MB.uris.push(u); }
+        MB.busy = false;
+      }
+    } catch (e) { MB.busy = false; }
+  }, 20000);
+
+  function mbPaint(wait){
+    const b = $('#mbub'); if (!b) return;
+    b.classList.toggle('spin', MB.on && MB.playing);
+    b.classList.toggle('on', MB.on);
+    const lab = MB.on ? (MB.mode === 'focus' ? 'tập trung · ' + MB.genre : 'freedom') + (MB.playing ? '' : ' · đang dừng') : 'nhạc';
+    b.title = wait ? 'đang tìm bài…' : `${lab} — bấm 1 lần: ${MB.on ? (MB.playing ? 'dừng' : 'phát tiếp') : 'chọn kiểu nhạc'} · bấm đúp: Tập trung / Freedom`;
+    $('.mb-wait', b).hidden = !wait;
+  }
+  function mbMenu(open){ const m = $('#mbMenu'); if (m) m.hidden = !open; }
+  function mbBuild(){
+    if ($('#mbub') || !$('#desk')) return;
+    const wrap = document.createElement('div'); wrap.id = 'mbWrap';
+    wrap.innerHTML = `<div id="mbMenu" hidden><button type="button" data-mb="focus">◎ Tập trung</button><button type="button" data-mb="free">✦ Freedom</button></div>
+      <button type="button" id="mbub" aria-label="Bong bóng nhạc"><svg class="disc" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#031a0a" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" stroke-width=".6" opacity=".5"/><circle cx="20" cy="20" r="8.5" fill="none" stroke="currentColor" stroke-width=".6" opacity=".4"/><path d="M20 2a18 18 0 0 1 16 10" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="20" cy="20" r="4.5" fill="currentColor"/><circle cx="20" cy="20" r="1.4" fill="#000"/></svg><span class="mb-wait" hidden>◌</span></button>`;
+    $('#desk').appendChild(wrap);
+    const b = $('#mbub'); let t = 0;
+    b.addEventListener('click', () => { clearTimeout(t); t = setTimeout(() => { if (!$('#mbMenu').hidden){ mbMenu(false); return; } mbToggle(); }, 260); });
+    b.addEventListener('dblclick', e => { e.preventDefault(); clearTimeout(t); mbMenu($('#mbMenu').hidden); });
+    $$('[data-mb]', wrap).forEach(x => x.addEventListener('click', () => { mbMenu(false); mbStart(x.dataset.mb === 'focus' ? 'focus' : 'free'); }));
+    document.addEventListener('pointerdown', e => { if (!e.target.closest('#mbWrap')) mbMenu(false); });
+    mbPaint();
+  }
+
   /* ---------- khởi động ---------- */
   function boot(){
     if (!$('#desk')) return;
     const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
-    watchReader(); sgSetup(); evBuild();
+    watchReader(); sgSetup(); evBuild(); mbBuild();
     setInterval(() => { if (SG.data && SG.data.date !== vnDate()) sgLoad(SG.on); }, 15 * 6e4);
     setTimeout(resendIfNeeded, 8000);
   }
