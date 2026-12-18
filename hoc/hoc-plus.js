@@ -167,6 +167,10 @@
   /* ================================================================ giao diện ================ */
   const css = `
   .px-wrap{max-width:1180px}
+  .px-navh{padding:14px 10px 4px;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+  .nav .px-navh:first-child{padding-top:0}
+  #pxEmb .px-wrap{max-width:none}
+  .px-lh{font-size:18px;font-weight:800;margin:18px 0 10px}
   .px-mut{color:var(--ink-3);font-size:13.5px}
   .px-ok{color:var(--mint-ink)}
   .px-box{background:var(--panel);border-radius:var(--r-lg);box-shadow:var(--sh);padding:16px 18px;margin-bottom:16px}
@@ -308,14 +312,76 @@
   const route = () => { const h = location.hash.replace(/^#\/?/, ''); const p = h.split('/'); return { name: p[0] || 'home', arg: p[1] ? decodeURIComponent(p[1]) : null, rest: p.slice(2).map(decodeURIComponent) }; };
 
   function addNav(){
-    const nav = $('#nav'); if (!nav || nav.querySelector('[data-r="phong-thi"]')) return;
+    const nav = $('#nav'); if (!nav) return;
     const mk = (r, ic, col, name) => { const a = document.createElement('a'); a.href = '#/' + r; a.dataset.r = r; a.innerHTML = `<span class="ic ${col}">${ic}</span>${name}`; return a; };
-    const after = (sel, el) => { const x = nav.querySelector(sel); if (x && x.nextSibling) nav.insertBefore(el, x.nextSibling); else nav.appendChild(el); };
-    after('[data-r="luyen"]', mk('cong-viec', '工', 'sand', 'Từ công việc'));
-    after('[data-r="video"]', mk('xem', '播', 'peach', 'Xem video'));
-    const sep = nav.querySelector('.sep');
-    const t = mk('phong-thi', '考', 'red', 'Phòng thi'), l = mk('so-loi', '错', 'rose', 'Sổ lỗi trung tâm');
-    if (sep && sep.nextSibling){ nav.insertBefore(t, sep.nextSibling); nav.insertBefore(l, t.nextSibling); } else { nav.appendChild(t); nav.appendChild(l); }
+    if (!nav.querySelector('[data-r="phong-thi"]')){
+      nav.appendChild(mk('cong-viec', '工', 'sand', 'Từ công việc'));
+      nav.appendChild(mk('xem', '播', 'peach', 'Xem video'));
+      nav.appendChild(mk('phong-thi', '考', 'red', 'Phòng thi'));
+      nav.appendChild(mk('so-loi', '错', 'rose', 'Sổ lỗi trung tâm'));
+    }
+    orderNav();
+    if (!addNav.mo){ addNav.mo = new MutationObserver(() => orderNav()); addNav.mo.observe(nav, { childList: true }); }
+  }
+  // thanh trái chia theo nhóm, không trộn Anh – Hàn – Trung. Mục cũ "Đề luyện thi" nằm trong Phòng thi,
+  // "Sổ tay & lỗi sai" nằm trong Sổ lỗi trung tâm (trang cũ vẫn giữ nguyên, chỉ không đứng riêng ở thanh trái).
+  const NAV_GROUPS = [
+    ['Hằng ngày · cả 3 thứ tiếng', ['home', 'ngay', 'luyen', 'on']],
+    ['中 Tiếng Trung', ['nhap-mon', 'chu', 'cau', 'noi', 'video']],
+    ['한 Tiếng Hàn', ['han']],
+    ['EN Tiếng Anh', ['toeic']],
+    ['Thi & lỗi sai', ['phong-thi', 'so-loi']],
+    ['Công cụ chung', ['cong-viec', 'xem', 'tra', 'ai', 'lo-trinh']],
+  ];
+  const NAV_INSIDE = { thi: 'phong-thi', de: 'phong-thi', so: 'so-loi' };
+  let ordering = false;
+  function orderNav(){
+    const nav = $('#nav'); if (!nav || ordering) return;
+    const links = $$('a[data-r]', nav);
+    const want = []; NAV_GROUPS.forEach(([h, rs]) => { want.push('h:' + h); rs.forEach(r => { if (links.some(a => a.dataset.r === r)) want.push(r); }); });
+    links.forEach(a => { if (!want.includes(a.dataset.r) && !NAV_INSIDE[a.dataset.r]) want.push(a.dataset.r); });
+    const cur = [...nav.children].filter(e => !e.hidden && !e.classList.contains('sep')).map(e => e.dataset.r || (e.dataset.h ? 'h:' + e.dataset.h : '?'));
+    if (cur.join('|') === want.join('|')) return;
+    ordering = true;
+    $$('.sep', nav).forEach(e => { e.hidden = true; });
+    want.forEach(k => {
+      if (k.startsWith('h:')){ let h = $$('.px-navh', nav).find(e => e.dataset.h === k.slice(2)); if (!h){ h = document.createElement('div'); h.className = 'px-navh'; h.dataset.h = k.slice(2); h.textContent = k.slice(2); } nav.appendChild(h); }
+      else nav.appendChild(links.find(a => a.dataset.r === k));
+    });
+    links.forEach(a => { if (NAV_INSIDE[a.dataset.r]){ a.hidden = true; nav.appendChild(a); } });
+    ordering = false;
+    markNav();
+  }
+  function markNav(){
+    const r = route().name, host = NAV_INSIDE[r];
+    if (host) $$('#nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === host));
+  }
+  // trang cũ nằm trong trang mới: thêm đầu trang + thanh tab của trang mới, ẩn tiêu đề cũ (nội dung giữ nguyên)
+  function embedOld(){
+    const r = route(), main = $('#main'); if (!main || $('#pxEmb', main)) return;
+    if (r.name !== 'thi' && r.name !== 'so') return;
+    const box = document.createElement('div'); box.id = 'pxEmb';
+    box.innerHTML = r.name === 'thi' ? thiHead('cu', true) : loiHead(r.arg || 'ghi', true);
+    const old = $('.h1', main);
+    if (old){ old.hidden = true; const ld = old.nextElementSibling; if (ld && ld.classList.contains('lead')) ld.hidden = true; }
+    if (r.name === 'so'){ const tb = $('.tabs', main); if (tb) tb.hidden = true; }
+    if (r.name === 'thi'){
+      // xếp các đề cũ theo từng thứ tiếng (chỉ di chuyển thẻ, không bỏ thẻ nào)
+      const grid = $('.cards3', main);
+      if (grid){
+        const langOf = c => { const t = (($('b', c) || {}).textContent || '') + ' ' + (($('.glyph', c) || {}).textContent || ''); return /TOEIC|Coursera|\bEN\b/.test(t) ? 'en' : /Hàn|TOPIK|한/.test(t) ? 'ko' : /HSK|Hán/.test(t) ? 'zh' : 'chung'; };
+        const cards = $$('.bigcard', grid);
+        [['zh', '中 Tiếng Trung'], ['ko', '한 Tiếng Hàn'], ['en', 'EN Tiếng Anh'], ['chung', 'Chung · cả 3 thứ tiếng']].forEach(([l, n]) => {
+          const mine = cards.filter(c => langOf(c) === l); if (!mine.length) return;
+          const h = document.createElement('h3'); h.className = 'px-lh'; h.textContent = n;
+          const g = document.createElement('div'); g.className = 'cards3'; mine.forEach(c => g.appendChild(c));
+          grid.parentNode.insertBefore(h, grid); grid.parentNode.insertBefore(g, grid);
+        });
+        grid.hidden = true;
+      }
+    }
+    if (old) old.parentNode.insertBefore(box, old); else main.insertBefore(box, main.firstChild);
+    markNav();
   }
 
   /* ================================================================ ▶ BẮT ĐẦU HÔM NAY ================ */
@@ -475,10 +541,11 @@ Chỉ trả JSON: {"items":[${mcq}, …]}` };
   }
   function autoMins(lang, kind, n){ const per = (KINDS[lang].find(k => k[0] === kind) || [0, 0, 50])[2]; return Math.max(5, Math.round(n * per / 60)); }
 
-  function thiHead(sub){
+  function thiHead(sub, bare){
+    const tabs = [['lam', 'Làm đề', '#/phong-thi/lam'], ['cu', 'Đề luyện thi (HSK · TOPIK · TOEIC)', '#/thi'], ['in', 'In đề & chấm ảnh', '#/phong-thi/in'], ['kho', 'Kho đề của tôi', '#/phong-thi/kho'], ['co-san', 'Đề chính thức', '#/phong-thi/co-san'], ['lich-su', 'Lịch sử', '#/phong-thi/lich-su']];
     return `<div class="px-wrap"><h1 class="h1">考 Phòng thi</h1>
-      <p class="lead">Mọi việc luyện đề ở một chỗ: chọn thứ tiếng → làm ngay trên trang có đồng hồ, hoặc tải đề về in rồi chụp bài làm cho AI chấm. Câu sai tự vào <a href="#/so-loi">Sổ lỗi trung tâm</a>.</p>
-      <div class="px-tabs">${[['lam', 'Làm đề'], ['in', 'In đề & chấm ảnh'], ['kho', 'Kho đề của tôi'], ['co-san', 'Đề có sẵn & chính thức'], ['lich-su', 'Lịch sử']].map(([k, n]) => `<a href="#/phong-thi/${k}" class="${sub === k ? 'on' : ''}">${n}</a>`).join('')}</div>`;
+      <p class="lead">Mọi việc luyện đề ở một chỗ, tách riêng từng thứ tiếng: làm ngay trên trang có đồng hồ, làm các đề có sẵn của phòng học, hoặc tải đề về in rồi chụp bài làm cho AI chấm. Câu sai tự vào <a href="#/so-loi">Sổ lỗi trung tâm</a>.</p>
+      <div class="px-tabs">${tabs.map(([k, n, h]) => `<a href="${h}" class="${sub === k ? 'on' : ''}">${n}</a>`).join('')}</div>${bare ? '</div>' : ''}`;
   }
   function formHTML(forPrint){
     const p = PREF, kinds = KINDS[p.lang];
@@ -744,20 +811,18 @@ Chỉ trả JSON: {"items":[{"n":"số câu","q":"tóm tắt câu hỏi ≤ 25 t
 
   function coSanView(main){
     const card = (col, g, b, s, href, ext) => `<div class="px-card ${col}"><b>${g} ${b}</b><span class="px-mut" style="color:inherit;opacity:.85">${s}</span><a class="btn small" href="${href}" ${ext ? 'target="_blank" rel="noopener"' : ''}>${ext ? 'mở ↗' : 'làm đề'}</a></div>`;
-    main.innerHTML = thiHead('co-san') + `<h3 style="margin:4px 0 10px">Đề có sẵn trong phòng học</h3><div class="px-grid">
-      ${card('peach', '卷', 'Đề HSK tổng hợp', 'Trộn từ mọi bài đã mở và bài soạn các tuần.', '#/de/hsk')}
-      ${card('mint', '한', 'Đề tiếng Hàn (kiểu TOPIK I)', 'Theo đúng bài đang học trên lộ trình.', '#/de/topik')}
-      ${card('butter', 'EN', 'Đề TOEIC mini', 'Part 5 + Part 6 + Part 7, có giải thích.', '#/de/toeic')}
-      ${card('sky', '考', 'Kiểm tra lên cấp HSK', '20 câu trộn nhận diện, gõ chữ, nghe · 15 phút.', '#/on/test')}
-      ${card('lilac', '題', 'Mọi đề cũ của phòng học', 'Trang Đề luyện thi (gồm đề thi thử trong Drive).', '#/thi')}</div>
-      <h3 style="margin:22px 0 10px">Đề chính thức miễn phí (tải PDF về in, có đáp án)</h3><div class="px-grid">
+    main.innerHTML = thiHead('co-san') + `<h3 style="margin:4px 0 10px">Đề chính thức miễn phí (tải PDF về in, có đáp án)</h3><div class="px-grid">
       ${card('butter', 'EN', 'ETS · TOEIC Listening & Reading sample test', 'Đề mẫu chính thức của ETS (PDF + audio + đáp án). In ra làm, chụp bài nộp ở “In đề & chấm ảnh” (thêm file vào Kho đề trước).', 'https://www.ets.org/toeic/test-takers/listening-reading/prepare/sample-test.html', 1)}
       ${card('mint', '한', 'TOPIK · 기출문제 (đề thi các kỳ trước)', 'Đề + đáp án + file nghe chính thức của NIIED trên topik.go.kr — mục 학습자료 → 기출문제. Lần đầu mở có thể bị đưa về trang chủ, bấm lại lần nữa.', 'https://www.topik.go.kr', 1)}
       ${card('peach', '中', 'HSK · đề mẫu chính thức (chinesetest.cn)', 'Trang thi chính thức của Hán khảo quốc tế; đề mẫu HSK 3.0 và đề cũ. Đề HSK1 bạn đã lưu trong Drive cũng ở trang Đề luyện thi.', 'https://www.chinesetest.cn', 1)}</div>
       <p class="px-mut" style="margin-top:14px">Phòng thi không tự chép hàng loạt đề từ các trang chia sẻ không rõ bản quyền; đề tìm được ở đâu bạn cứ thêm vào <a href="#/phong-thi/kho">Kho đề của tôi</a> để in và chấm.</p></div>`;
   }
   function histView(main){
-    main.innerHTML = thiHead('lich-su') + `<ul class="px-list">${T.hist.map(h => `<li><span class="px-chip">${LG[h.lang] || ''}</span><span class="f"><b>${h.ok}/${h.n}</b> · ${esc(h.title)}<br><span class="px-mut">${new Date(h.at).toLocaleString('vi-VN')}${h.sec ? ' · ' + fmtT(h.sec) : ''}</span></span>${T.tests[h.code] && h.sec ? `<a class="btn small ghost" href="#/phong-thi/ket-qua/${encodeURIComponent(h.code)}">xem lại</a>` : ''}</li>`).join('') || '<li><span class="f px-mut">Chưa làm đề nào.</span></li>'}</ul></div>`;
+    const f = st.get('px-hist-l', '');
+    const rows = T.hist.filter(h => !f || h.lang === f);
+    main.innerHTML = thiHead('lich-su') + `<div class="px-tabs">${[['', 'tất cả'], ['en', 'EN Tiếng Anh'], ['zh', '中 Tiếng Trung'], ['ko', '한 Tiếng Hàn']].map(([k, n]) => `<button type="button" data-hl="${k}" class="${f === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <ul class="px-list">${rows.map(h => `<li><span class="px-chip">${LG[h.lang] || ''}</span><span class="f"><b>${h.ok}/${h.n}</b> · ${esc(h.title)}<br><span class="px-mut">${new Date(h.at).toLocaleString('vi-VN')}${h.sec ? ' · ' + fmtT(h.sec) : ''}</span></span>${T.tests[h.code] && h.sec ? `<a class="btn small ghost" href="#/phong-thi/ket-qua/${encodeURIComponent(h.code)}">xem lại</a>` : ''}</li>`).join('') || '<li><span class="f px-mut">Chưa làm đề nào.</span></li>'}</ul></div>`;
+    $$('[data-hl]', main).forEach(b => b.onclick = () => { st.set('px-hist-l', b.dataset.hl); histView(main); });
   }
   async function miniStart(){
     await weeks();
@@ -801,8 +866,7 @@ Chỉ trả JSON: {"items":[{"n":"số câu","q":"tóm tắt câu hỏi ≤ 25 t
     const list = L.items.filter(x => (!FL.lang || x.lang === FL.lang) && (!FL.src || x.src === FL.src));
     const due = dueErr().length;
     const cnt = k => L.items.filter(x => x.src === k).length;
-    main.innerHTML = `<div class="px-wrap"><h1 class="h1">错 Sổ lỗi trung tâm</h1>
-      <p class="lead">Mọi câu từng sai — trong bài học, Phòng thi, bài chấm ảnh, đề làm ở web ngoài, ghi chú video — ở một chỗ, tự hẹn ngày ôn lại (1 → 3 → 7 → 16 → 35 → 80 → 150 ngày). Câu đã thuộc vẫn được nhắc lại thưa dần.</p>
+    main.innerHTML = loiHead('trung-tam') + `
       <div class="sl-cols"><div>
         <div class="px-box" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><button class="btn" type="button" id="slGo" ${due ? '' : 'disabled'}>▶ Ôn ${due} lỗi đến hạn</button>
           <span class="px-mut">${L.items.length} lỗi · ${Object.keys(SRC).map(k => `${SRC[k]} ${cnt(k)}`).join(' · ')}</span></div>
@@ -811,7 +875,7 @@ Chỉ trả JSON: {"items":[{"n":"số câu","q":"tóm tắt câu hỏi ≤ 25 t
           <div class="px-row"><textarea id="slTxt" placeholder="Ví dụ: The manager asked that all reports ___ by Friday. (A) submit (B) be submitted … Tôi chọn A, đáp án B."></textarea></div>
           <div class="px-row"><input type="file" id="slImg" accept="image/*" multiple><select id="slLang"><option value="">tự nhận ngôn ngữ</option>${['en', 'zh', 'ko'].map(l => `<option value="${l}">${LN[l]}</option>`).join('')}</select><button class="btn small" type="button" id="slAdd">AI phân tích & thêm</button></div>
           <div class="px-imgs" id="slPrev"></div><div id="slOut"></div></div>
-        <div class="px-tabs">${[['', 'tất cả'], ['en', 'EN'], ['zh', '中'], ['ko', '한']].map(([k, n]) => `<button type="button" data-fl="${k}" class="${FL.lang === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+        <div class="px-tabs">${[['', 'mọi thứ tiếng'], ['en', 'EN Tiếng Anh'], ['zh', '中 Tiếng Trung'], ['ko', '한 Tiếng Hàn']].map(([k, n]) => `<button type="button" data-fl="${k}" class="${FL.lang === k ? 'on' : ''}">${n}</button>`).join('')}</div>
         <div class="px-tabs">${[['', 'mọi nguồn']].concat(Object.entries(SRC)).map(([k, n]) => `<button type="button" data-fs="${k}" class="${FL.src === k ? 'on' : ''}">${n}</button>`).join('')}</div>
         <div id="slList">${list.slice(0, 120).map(itemHTML).join('') || '<p class="px-mut">Chưa có lỗi nào ở đây.</p>'}${list.length > 120 ? `<p class="px-mut">… và ${list.length - 120} lỗi cũ hơn.</p>` : ''}</div>
       </div>${chatHTML()}</div></div>`;
@@ -839,6 +903,12 @@ Chỉ trả JSON: {"items":[{"lang":"en","q":"...","mine":"...","right":"...","w
       } catch (e) { out.innerHTML = `<div class="px-err">${esc(e.message)}</div>`; if (e.setup){ out.insertAdjacentHTML('beforeend', aiSetupHTML(e.setup)); bindAiSetup(); } }
     };
   };
+  function loiHead(sub, bare){
+    const tabs = [['trung-tam', 'Sổ lỗi (mọi nguồn)', '#/so-loi'], ['ghi', 'Ghi chép & mẹo nhớ', '#/so/ghi'], ['loi', 'Lỗi trong bài (bản gốc)', '#/so/loi'], ['luu', 'Sao lưu', '#/so/luu']];
+    return `<div class="px-wrap"><h1 class="h1">错 Sổ lỗi trung tâm</h1>
+      <p class="lead">Mọi câu từng sai — trong bài học, Phòng thi, bài chấm ảnh, đề làm ở web ngoài, ghi chú video — ở một chỗ, lọc riêng từng thứ tiếng, tự hẹn ngày ôn lại (1 → 3 → 7 → 16 → 35 → 80 → 150 ngày). Sổ tay ghi chép và sao lưu cũng ở đây.</p>
+      <div class="px-tabs">${tabs.map(([k, n, h]) => `<a href="${h}" class="${sub === k ? 'on' : ''}">${n}</a>`).join('')}</div>${bare ? '</div>' : ''}`;
+  }
   function itemHTML(x){
     const zh = x.lang === 'zh';
     return `<div class="sl-item" data-id="${x.id}"><div class="q ${zh ? 'zh' : ''}">${esc(x.q)}</div>
@@ -1052,10 +1122,10 @@ Chỉ trả JSON: {"items":[{"lang":"en","q":"...","mine":"...","right":"...","w
     const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
     addNav();
     const main = $('#main');
-    if (main) new MutationObserver(() => { ensureHero(); }).observe(main, { childList: true });
+    if (main) new MutationObserver(() => { ensureHero(); embedOld(); markNav(); }).observe(main, { childList: true });
     weeks().then(() => { const h = $('#pxHero'); if (h && !st.get(QK, null)){ h.outerHTML = heroHTML(); const g = $('#pxGo'); if (g) g.onclick = startQueue; } });
-    ensureHero(); paintQ();
-    addEventListener('hashchange', () => { paintQ(); if (route().name !== 'phong-thi' && route().name !== 'xem') document.body.classList.remove('px-full'); });
+    ensureHero(); embedOld(); markNav(); paintQ();
+    addEventListener('hashchange', () => { markNav(); paintQ(); if (route().name !== 'phong-thi' && route().name !== 'xem') document.body.classList.remove('px-full'); });
     // đang thi dở (tải lại trang): quay về bài
     if (EX && route().name !== 'phong-thi'){ toast('Bạn đang thi dở — đồng hồ vẫn chạy. Mở Phòng thi để làm tiếp.'); }
   }
