@@ -2,7 +2,7 @@
    1. ♪ NGHE: đọc to bài trong khung "đọc" (Hôm nay · Tạp chí · Góc nhìn) bằng giọng tiếng Việt của máy — nghe bằng một bên tai nghe khi đang làm.
    2. ✧ ĐỀ XUẤT: tab mới trong Letterboxd, cạnh watchlist. Xem mù: chỉ thấy khung hình, bảng màu, cỡ cảnh – góc máy, đạo diễn;
       chấm "muốn xem / bỏ qua" rồi mới hiện tên phim, bấm Letterboxd để thêm vào watchlist. Mỗi ngày 12 phim, hết là hết.
-   3. ◷ EVENT (trong START): sự kiện Hà Nội trong những ngày về Phúc Yên; đánh dấu ngày về, thêm tay sự kiện thấy trên Facebook.
+   3. ◷ EVENT (trong START): sự kiện Hà Nội trong những ngày về Phúc Yên; đánh dấu ngày về.
    Dữ liệu do bot GitHub Actions của anrevy-house soạn (không dùng AI). Phân tích góc máy dùng key Gemini miễn phí (nếu có, lưu trên máy này). */
 (() => {
   'use strict';
@@ -375,14 +375,14 @@
   const EV_TOPIC = 'anrevy-house-9q2/trips/v1';
   const EV_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
   const EV_CATS = ['triển lãm', 'hoà nhạc', 'kịch & múa', 'hội thảo · talkshow', 'phim & ảnh', 'workshop', 'lễ hội', 'khác'];
-  const EV = { data: null, tab: 'ev', cat: st.get('ev-cat', ''), trips: st.get('ev-trips', []), mine: st.get('ev-mine', []) };
+  const EV = { data: null, tab: 'ev', cat: st.get('ev-cat', ''), trips: st.get('ev-trips', []) };
   let EW = null, evTask = null;
   function evBuild(){
     const desk = $('#desk'), menu = $('#menu'); if (!desk || !menu || $('#w-ev')) return;
     const w = document.createElement('section');
     w.className = 'win app'; w.id = 'w-ev'; w.hidden = true; w.setAttribute('aria-label', 'Event');
     w.innerHTML = `<div class="tb"><span class="t">◷ event <i>— Hà Nội · những ngày về Phúc Yên</i></span><span class="r" id="evUpd"></span><button type="button" data-ev="hide" aria-label="Ẩn khung Event">_</button><button type="button" data-ev="full" aria-label="Mở rộng toàn màn hình" aria-pressed="false">⛶</button></div>
-      <div class="tabs" role="tablist" aria-label="Event"><button type="button" role="tab" data-et="ev" aria-selected="true">◷ sự kiện</button><button type="button" role="tab" data-et="trip" aria-selected="false">⌂ ngày về</button><button type="button" role="tab" data-et="add" aria-selected="false">＋ thêm tay</button></div>
+      <div class="tabs" role="tablist" aria-label="Event"><button type="button" role="tab" data-et="ev" aria-selected="true">◷ sự kiện</button><button type="button" role="tab" data-et="trip" aria-selected="false">⌂ ngày về</button></div>
       <div class="ev-body" id="evBody"></div>`;
     desk.appendChild(w); EW = w;
     const mb = document.createElement('button'); mb.type = 'button'; mb.setAttribute('role', 'menuitem'); mb.textContent = '◷ Event';
@@ -439,24 +439,9 @@
       $$('[data-rm]', body).forEach(x => x.addEventListener('click', () => { EV.trips = EV.trips.filter(t => t.from !== x.dataset.rm); tripSave(); }));
       return;
     }
-    if (EV.tab === 'add'){
-      body.innerHTML = `<p class="ev-note">Thấy sự kiện hay trên Facebook? Chỉ cần tên và thời gian — địa điểm, vé… bạn tự tìm hiểu sau.</p>
-        <div class="ev-form"><label class="full">tên sự kiện<input id="maT" maxlength="160" placeholder="vd: Talkshow “Đọc chậm” — Nhã Nam"></label>
-        <label>ngày<input type="date" id="maA"></label><label>đến ngày (nếu kéo dài)<input type="date" id="maB"></label><label>giờ<input type="time" id="maH"></label>
-        <label>loại<select id="maK">${EV_CATS.map(c => `<option>${c}</option>`).join('')}</select></label><label class="full">link (không bắt buộc)<input id="maU" type="url" placeholder="https://facebook.com/events/…"></label>
-        <label>&nbsp;<button class="btn solid" type="button" id="maAdd">＋ thêm</button></label></div>`;
-      $('#maAdd').addEventListener('click', () => {
-        const t = $('#maT').value.trim(), a = $('#maA').value; if (!t || !a){ toast('Cần tên và ngày.'); return; }
-        const b = $('#maB').value && $('#maB').value >= a ? $('#maB').value : a;
-        EV.mine.push({ id: 'm' + Date.now().toString(36), t, from: a, to: b, time: $('#maH').value, cat: $('#maK').value, url: $('#maU').value.trim(), src: 'tự thêm' });
-        st.set('ev-mine', EV.mine); toast('Đã thêm.'); EV.tab = 'ev'; $$('#w-ev [data-et]').forEach(x => x.setAttribute('aria-selected', x.dataset.et === 'ev')); evRender();
-      });
-      return;
-    }
     // ◷ sự kiện
     const bot = (EV.data && EV.data.items || []).filter(e => e.to >= today);
-    const mine = EV.mine.filter(e => e.to >= today);
-    let all = bot.concat(mine).sort((a, b) => (a.from < today ? today : a.from).localeCompare(b.from < today ? today : b.from) || (a.time || '').localeCompare(b.time || ''));
+    let all = bot.sort((a, b) => (a.from < today ? today : a.from).localeCompare(b.from < today ? today : b.from) || (a.time || '').localeCompare(b.time || ''));
     const cats = EV_CATS.filter(c => all.some(e => (e.cat || 'khác') === c));
     if (EV.cat && !cats.includes(EV.cat)) EV.cat = '';
     const show = all.filter(e => !EV.cat || (e.cat || 'khác') === EV.cat);
@@ -465,7 +450,7 @@
       return `<${tag} class="ev-card ${hot ? 'hot' : ''}" ${e.url ? `href="${esc(e.url)}" target="_blank" rel="noopener"` : ''}>
         ${e.img ? `<span class="im" style="background-image:url('${esc(e.img)}')"></span>` : `<span class="im no">◷</span>`}
         <span class="tx"><b>${esc(e.t)}</b><span class="d">${esc(dm(e.from))}${e.to && e.to !== e.from ? ' → ' + esc(dm(e.to)) : ''}${e.time ? ' · ' + esc(e.time) : ''}</span>${e.venue ? `<span class="v">${esc(e.venue)}</span>` : ''}
-        <span class="k">${esc(e.cat || 'khác')}${e.src === 'tự thêm' ? ' · tự thêm' : ''}</span>${e.src === 'tự thêm' ? `<button type="button" class="x" data-del="${esc(e.id)}">xoá</button>` : ''}</span></${tag}>`; };
+        <span class="k">${esc(e.cat || 'khác')}</span></span></${tag}>`; };
     let html = '';
     if (!ups.length) html += `<p class="ev-note">Chưa đánh dấu chuyến về nào — vào tab <b>⌂ ngày về</b> để thêm. Bot chỉ tìm sự kiện cho những ngày bạn ở Hà Nội / Phúc Yên.</p>`;
     if (cats.length > 1) html += `<div class="ev-chips"><button type="button" data-c="" aria-pressed="${!EV.cat}">tất cả (${all.length})</button>${cats.map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${EV.cat === c}">${esc(c)}</button>`).join('')}</div>`;
@@ -479,10 +464,9 @@
     const other = show.filter(e => !inTrip(e.from, e.to));
     if (other.length) html += `<p class="ev-trip" style="border-color:var(--g-dim);color:var(--g-mid)">ngoài những ngày về</p><div class="ev-grid">${other.map(card).join('')}</div>`;
     if (ups.length && !show.length && !EV.data) html += '<p class="ev-note">◌ đang tải…</p>';
-    html += `<p class="ev-note">Nguồn tự động: Hanoi Grapevine (tổng hợp triển lãm, hoà nhạc, kịch, talk… ở Hà Nội). Sự kiện chỉ có trên Facebook: thêm ở tab ＋ thêm tay.</p>`;
+    html += `<p class="ev-note">Nguồn tự động: Hanoi Grapevine (tổng hợp triển lãm, hoà nhạc, kịch, talk… ở Hà Nội).</p>`;
     body.innerHTML = html;
     $$('[data-c]', body).forEach(b => b.addEventListener('click', () => { EV.cat = b.dataset.c; st.set('ev-cat', EV.cat); evRender(); }));
-    $$('[data-del]', body).forEach(b => b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); EV.mine = EV.mine.filter(x => x.id !== b.dataset.del); st.set('ev-mine', EV.mine); evRender(); }));
   }
   function tripSave(){
     const today = vnDate();

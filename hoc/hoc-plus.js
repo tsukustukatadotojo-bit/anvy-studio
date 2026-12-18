@@ -330,8 +330,8 @@
     ['中 Tiếng Trung', ['nhap-mon', 'chu', 'cau', 'noi', 'video']],
     ['한 Tiếng Hàn', ['han']],
     ['EN Tiếng Anh', ['toeic']],
-    ['Thi & lỗi sai', ['phong-thi', 'so-loi']],
-    ['Công cụ chung', ['cong-viec', 'xem', 'tra', 'ai', 'lo-trinh']],
+    ['Cả 3 thứ tiếng · thi, lỗi sai, tra từ', ['phong-thi', 'so-loi', 'tra']],
+    ['Công cụ chung', ['cong-viec', 'xem', 'ai', 'lo-trinh']],
   ];
   const NAV_INSIDE = { thi: 'phong-thi', de: 'phong-thi', so: 'so-loi' };
   let ordering = false;
@@ -1064,20 +1064,101 @@ Chỉ trả JSON: {"items":[{"lang":"en","q":"...","mine":"...","right":"...","w
       bindSay(); return;
     }
     const lang = CS.lang, all = CV[lang] || [], list = all.filter(x => !CS.tp || x.tp === CS.tp);
-    const mode = arg === 'the' || arg === 'nhanh' ? arg : 'ds';
+    const mode = arg === 'the' || arg === 'nhanh' ? arg : arg === 'bai-ai' ? 'ai' : 'ds';
     let body = '';
     if (mode === 'ds') body = `<div class="cv-list">${list.map(x => cvItem(x, lang)).join('')}</div>`;
     main.innerHTML = `<div class="px-wrap"><h1 class="h1">工 Từ công việc</h1><p class="lead">Từ và câu lấy thẳng từ việc bạn làm mỗi ngày — biên bản họp, hợp đồng, mua sắm, thương thảo, thanh toán, công trường nhà máy điện. Học ở đây, dùng ngay ở cơ quan. Phòng thi cũng lồng các từ này khi chọn chủ đề “công việc”.</p>
       <div class="px-tabs">${['zh', 'en', 'ko'].map(l => `<button type="button" data-cl="${l}" class="${lang === l ? 'on' : ''}">${LG[l]} ${LN[l]} (${(CV[l] || []).length})</button>`).join('')}</div>
       <div class="px-tabs">${[['', 'mọi chủ đề']].concat(CV.topics.map(t => [t[0], t[2] + ' ' + t[1]])).map(([k, n]) => `<button type="button" data-ct="${k}" class="${CS.tp === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-      <div class="px-tabs"><a href="#/cong-viec" class="${mode === 'ds' ? 'on' : ''}">danh sách</a><a href="#/cong-viec/the" class="${mode === 'the' ? 'on' : ''}">thẻ ôn (nhìn nghĩa → nhớ từ)</a><a href="#/cong-viec/nhanh" class="${mode === 'nhanh' ? 'on' : ''}">trắc nghiệm 10 câu</a><a href="#/cong-viec/hom-nay">5 câu hôm nay</a></div>
+      <div class="px-tabs"><a href="#/cong-viec" class="${mode === 'ds' ? 'on' : ''}">danh sách</a><a href="#/cong-viec/the" class="${mode === 'the' ? 'on' : ''}">thẻ ôn (nhìn nghĩa → nhớ từ)</a><a href="#/cong-viec/nhanh" class="${mode === 'nhanh' ? 'on' : ''}">trắc nghiệm 10 câu</a><a href="#/cong-viec/hom-nay">5 câu hôm nay</a><a href="#/cong-viec/bai-ai" class="${mode === 'ai' ? 'on' : ''}">✦ bài AI theo công việc</a></div>
       <div id="cvBody">${body}</div></div>`;
     $$('[data-cl]', main).forEach(b => b.onclick = () => { CS.lang = b.dataset.cl; saveC(); VIEWS.cv(main, arg); });
     $$('[data-ct]', main).forEach(b => b.onclick = () => { CS.tp = b.dataset.ct; saveC(); VIEWS.cv(main, arg); });
     bindSay();
     if (mode === 'the') flash(list, lang);
     if (mode === 'nhanh') quick(list.length >= 4 ? list : all, all, lang);
+    if (mode === 'ai') aiLesson(lang);
   };
+
+  /* ---------- ✦ bài AI theo công việc: AI miễn phí soạn ngay trên máy, không tốn lượt Claude ---------- */
+  const AIL_TP = [['hd', 'Hợp đồng (điều khoản, thương thảo, thay đổi, khiếu nại)'], ['ks', 'Kiểm soát dự án (tiến độ, chi phí, báo cáo, biên bản họp)'], ['dt', 'Đấu thầu & mua sắm (mời chào giá, đánh giá, trao thầu)'], ['tt', 'Thanh toán & quyết toán (HSTT, nghiệm thu khối lượng, bảo lãnh)']];
+  const AIL_LV = { en: 'mức IELTS 6.5 / TOEIC 750–850', zh: 'mức HSK 2–3 (HSK 3.0), câu ngắn, từ chuyên ngành có giải thích', ko: 'mức TOPIK II cấp 3–4' };
+  function ailPrompt(lang, tp){
+    const topic = (AIL_TP.find(t => t[0] === tp) || AIL_TP[0])[1];
+    const ph = lang === 'zh' ? 'pinyin có dấu' : lang === 'ko' ? 'phát âm thực tế nếu khác chữ viết, kèm Hán tự + Hán-Việt nếu là từ gốc Hán' : 'phiên âm IPA ngắn';
+    return `Soạn MỘT bài học ${LN[lang]} ${AIL_LV[lang]} cho người Việt làm phòng hợp đồng & kiểm soát dự án của liên danh EPC (LILAMA – POWERCHINA) xây nhà máy điện khí LNG, chủ đề: ${topic}.
+Gợi ý từ nên dùng: ${cvSample(lang, 8)}.
+Yêu cầu: tình huống công việc thật (email, điều khoản, biên bản họp, báo cáo tiến độ, thư mời chào giá…); giải thích bằng tiếng Việt; đúng ngữ pháp chuẩn, không bịa thuật ngữ.${lang === 'zh' ? ' Câu tiếng Trung giản thể; trong "read" và "qs" không ghi pinyin.' : ''}
+Chỉ trả JSON:
+{"title":"tên bài ngắn","intro":"3–5 câu tiếng Việt: bài này học gì, dùng ở đâu trong công việc",
+"vocab":[{"w":"từ/cụm","p":"${ph}","m":"nghĩa tiếng Việt","ex":"câu ví dụ trong công việc","exv":"dịch"}] (10–12 mục),
+"grammar":[{"t":"mẫu ngữ pháp/cấu trúc","vi":"giải thích tiếng Việt, khi nào dùng, bẫy hay gặp","ex":[["câu","phiên âm hoặc \\"\\"","nghĩa"]]}] (2–3 mục, mỗi mục 2 ví dụ),
+"read":{"title":"...","sents":[["câu gốc","dịch tiếng Việt"]]} (8–14 câu, là một văn bản công việc liền mạch),
+"qs":[{"q":"...","o":["...","...","...","..."],"a":0,"why":"giải thích tiếng Việt"}] (8 câu: 4 hỏi về bài đọc, 4 về từ & ngữ pháp vừa học; đáp án rải đều),
+"rw":[{"q":"câu tiếng Việt cần dịch sang ${LN[lang].toLowerCase()}","a":["đáp án 1","cách viết khác"]}] (4 câu),
+"write":"một đề viết ngắn 60–120 từ/chữ: viết email, đoạn biên bản hoặc điều khoản theo tình huống cụ thể"}`;
+  }
+  async function aiLesson(lang){
+    const box = $('#cvBody');
+    const tp = st.get('px-ail-tp', 'hd');
+    const key = `px-ail-${TODAY()}-${lang}-${tp}`;
+    const L0 = st.get(key, null);
+    box.innerHTML = `<div class="px-box"><h3>✦ Bài học AI theo công việc · ${LN[lang]}</h3>
+      <p class="px-mut">AI miễn phí (máy chủ AI chung / Gemini) soạn ngay trên máy — không tốn lượt Claude. Mỗi ngày mỗi chủ đề một bài, lưu lại trên máy; muốn bài khác thì bấm “soạn bài khác”. Bài chính của tuần vẫn do bot sáng thứ Hai soạn.</p>
+      <div class="px-tabs" style="margin:8px 0 0">${AIL_TP.map(t => `<button type="button" data-tp="${t[0]}" class="${tp === t[0] ? 'on' : ''}">${t[1].split(' (')[0]}</button>`).join('')}</div>
+      <div class="px-row"><button class="btn" type="button" id="ailGo">${L0 ? '↻ soạn bài khác' : '✦ soạn bài hôm nay'}</button><span class="px-mut" id="ailMsg"></span></div></div><div id="ailOut"></div>`;
+    $$('[data-tp]', box).forEach(b => b.onclick = () => { st.set('px-ail-tp', b.dataset.tp); aiLesson(lang); });
+    const run = async () => {
+      if (!AI.ready()){ $('#ailOut').innerHTML = aiSetupHTML(); bindAiSetup(() => aiLesson(lang)); return; }
+      $('#ailGo').disabled = true; $('#ailMsg').textContent = 'AI đang soạn bài… (khoảng 20–60 giây)';
+      try {
+        const r = await AI.ask(ailPrompt(lang, tp), { json: true });
+        const d = r.data || {};
+        if (!Array.isArray(d.vocab) || !d.read) throw new Error('AI trả bài thiếu phần — bấm soạn lại.');
+        d.by = r.by; st.set(key, d);
+        try { Object.keys(localStorage).filter(k => k.startsWith('px-ail-') && k.slice(7, 17) < dstr(new Date(Date.now() - 14 * DAY))).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+        aiLesson(lang);
+      } catch (e) { $('#ailGo').disabled = false; $('#ailMsg').innerHTML = `<span class="px-err">${esc(e.message)}</span>`; }
+    };
+    $('#ailGo').onclick = run;
+    if (L0) renderAil(L0, lang, key);
+  }
+  function renderAil(d, lang, key){
+    const out = $('#ailOut'), zh = lang === 'zh' ? 'zh' : '';
+    const arr = a => Array.isArray(a) ? a : [];
+    out.innerHTML = `<div class="px-box"><h3>${esc(d.title || 'Bài học')}</h3><p style="white-space:pre-wrap">${esc(d.intro || '')}</p>${d.by ? `<p class="px-mut">soạn bởi ${esc(d.by)}</p>` : ''}</div>
+      <h3 class="px-lh">1 · Từ mới</h3><div class="cv-list">${arr(d.vocab).map(v => cvItem({ w: v.w, p: v.p, m: v.m, ex: v.ex, exv: v.exv }, lang)).join('')}</div>
+      <h3 class="px-lh">2 · Ngữ pháp & cấu trúc</h3>${arr(d.grammar).map(g => `<div class="px-box"><b>${esc(g.t)}</b><p style="white-space:pre-wrap;margin-top:4px">${esc(g.vi)}</p>${arr(g.ex).map(e => `<div class="cv-it" style="box-shadow:none;margin-top:6px"><span class="${zh}">${esc(e[0])}</span> <button type="button" class="cv-say" data-say="${esc(e[0])}" data-l="${lang}">♪</button>${e[1] ? `<br><span class="px-mut">${esc(e[1])}</span>` : ''}<br><span class="px-mut">${esc(e[2] || '')}</span></div>`).join('')}</div>`).join('')}
+      <h3 class="px-lh">3 · Bài đọc · ${esc((d.read || {}).title || '')} <button class="btn small ghost" type="button" id="ailTr">hiện / ẩn bản dịch</button> <button class="btn small ghost" type="button" id="ailSay">♪ nghe cả bài</button></h3>
+      <div class="px-box">${arr((d.read || {}).sents).map(x => `<p class="${zh}" style="margin:6px 0;${zh ? 'font-family:var(--han);font-size:19px' : 'font-size:16.5px'}">${esc(x[0])}<br><span class="px-mut ail-tr" hidden style="font-family:var(--sans);font-size:14px">${esc(x[1])}</span></p>`).join('')}</div>
+      <h3 class="px-lh">4 · Trắc nghiệm</h3>${arr(d.qs).filter(okItem).map((q, i) => `<div class="ex-q" style="margin-bottom:10px"><span class="n">Câu ${i + 1}</span><div class="qq ${zh}" style="font-size:16.5px">${esc(q.q)}</div><div class="ex-opts ${zh}">${q.o.map((o, k) => `<button type="button" data-q="${i}" data-k="${k}">${'ABCD'[k]}. ${esc(o)}</button>`).join('')}</div><div class="ex-why" hidden data-w="${i}">${esc(q.why || '')}</div></div>`).join('')}
+      <h3 class="px-lh">5 · Viết lại câu (Việt → ${esc(LN[lang])})</h3>${arr(d.rw).map((x, i) => `<div class="ex-q" style="margin-bottom:10px"><div class="qq" style="font-size:16px">${esc(x.q)}</div><div class="px-row"><textarea class="px-in ${zh}" data-rw="${i}" rows="2"></textarea></div><div class="px-row"><button class="btn small ghost" type="button" data-rws="${i}">xem đáp án</button><button class="btn small" type="button" data-rwa="${i}">✦ AI chấm</button></div><div class="ex-why" hidden data-rwo="${i}"></div></div>`).join('')}
+      ${d.write ? `<h3 class="px-lh">6 · Viết</h3><div class="ex-q"><p style="white-space:pre-wrap">${esc(d.write)}</p><div class="px-row"><textarea class="px-in ${zh}" id="ailW" rows="6"></textarea></div><div class="px-row"><button class="btn small" type="button" id="ailWg">✦ AI chữa bài</button></div><div class="ex-why" hidden id="ailWo"></div></div>` : ''}`;
+    $$('[data-say]', out).forEach(b => b.onclick = () => speak(b.dataset.say, b.dataset.l));
+    $('#ailTr').onclick = () => $$('.ail-tr', out).forEach(e => { e.hidden = !e.hidden; });
+    $('#ailSay').onclick = () => speak(arr((d.read || {}).sents).map(x => x[0]).join(lang === 'en' ? ' ' : ''), lang);
+    const qs = arr(d.qs).filter(okItem);
+    $$('[data-q]', out).forEach(b => b.onclick = () => {
+      const i = +b.dataset.q, q = qs[i], k = +b.dataset.k;
+      $$(`[data-q="${i}"]`, out).forEach(x => { x.disabled = true; if (+x.dataset.k === +q.a) x.classList.add('right'); });
+      if (k !== +q.a){ b.classList.add('wrong'); addErr({ lang, src: 'bai', q: q.q + '\n' + q.o.map((o, j) => `${'ABCD'[j]}. ${o}`).join('\n'), mine: `${'ABCD'[k]}. ${q.o[k]}`, right: `${'ABCD'[q.a]}. ${q.o[q.a]}`, why: q.why || '' }); }
+      $(`[data-w="${i}"]`, out).hidden = false;
+    });
+    const rws = arr(d.rw);
+    $$('[data-rws]', out).forEach(b => b.onclick = () => { const i = +b.dataset.rws, o = $(`[data-rwo="${i}"]`, out); o.hidden = false; o.textContent = 'Đáp án tham khảo: ' + [].concat(rws[i].a || []).join(' / '); });
+    const grade = async (task, mine, o) => {
+      if (!mine.trim()){ toast('Viết câu trả lời trước đã.'); return; }
+      o.hidden = false; o.textContent = '◌ AI đang chấm…';
+      try { const r = await AI.ask(`Chấm bài ${LN[lang]} của học viên người Việt (bối cảnh: hợp đồng, kiểm soát dự án, đấu thầu ở dự án EPC). Đề: ${task}\nBài làm: ${mine}\nTrả lời tiếng Việt, ngắn gọn: [Đúng/Sai/Gần đúng] → lỗi cụ thể (ngữ pháp, từ, văn phong công việc) → bản sửa tự nhiên${lang === 'zh' ? ' kèm pinyin' : ''}.`); o.textContent = r.text.trim(); return r.text; }
+      catch (e) { o.textContent = '✕ ' + e.message; }
+    };
+    $$('[data-rwa]', out).forEach(b => b.onclick = async () => {
+      const i = +b.dataset.rwa, mine = $(`[data-rw="${i}"]`, out).value;
+      const t = await grade(`Dịch sang ${LN[lang]}: ${rws[i].q} (đáp án tham khảo: ${[].concat(rws[i].a || []).join(' / ')})`, mine, $(`[data-rwo="${i}"]`, out));
+      if (t && !/^\s*\[?\s*Đúng\]?/i.test(t)) addErr({ lang, src: 'bai', q: 'Dịch: ' + rws[i].q, mine, right: [].concat(rws[i].a || []).join(' / '), why: t.trim().slice(0, 800) });
+    });
+    const wg = $('#ailWg'); if (wg) wg.onclick = () => grade(d.write, $('#ailW').value, $('#ailWo'));
+  }
   function flash(list, lang){
     const now = Date.now();
     const due = shuffle(list.filter(x => !CS.cards[x.id] || CS.cards[x.id].due <= now)).slice(0, 15);
