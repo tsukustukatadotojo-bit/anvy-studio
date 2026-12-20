@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-21",
  "zh": {
-  "lastLesson": 7,
-  "note": "Bài 1–7 đã soạn (tuần 14/12: B6, ôn B6, B7, ôn B7, ôn tập B1–7). Tuần sau: Bài 8 (phương vị, 在, 能, 只), Bài 9 (câu tồn tại, Thời gian–Địa điểm–Động từ, 第, 本), Bài 10. Bài đọc mở rộng lên 10–12 câu.",
+  "lastLesson": 9,
+  "note": "Bài 1–9 đã soạn (tuần 21/12: B8, B9, ôn B8–9, đề cuối tuần). Tuần sau: Bài 10 trở đi theo lo-trinh. Bài đọc mở rộng 10–12 câu. Ghi chú âm Hán-Việt: data.js ghi 上 \"thướng\" (thường đọc \"thượng\"), 只 \"chỉ\" (lượng từ 只 = phồn thể 隻 \"chích\") — bài tuần 21/12 đã ghi đúng, data.js chưa sửa (ngoài phạm vi hoc/tuan/).",
   "themeWords": [
    "越南",
    "国籍",
@@ -45,7 +45,23 @@
    "迟到",
    "提前",
    "推迟",
-   "会议室"
+   "会议室",
+   "看病",
+   "感冒",
+   "发烧",
+   "头疼",
+   "药",
+   "护士",
+   "急诊",
+   "安全帽",
+   "仓库",
+   "货架",
+   "叉车",
+   "文件柜",
+   "打印机",
+   "抽屉",
+   "图纸",
+   "备件"
   ],
   "reads": [
    "Cuộc gọi cho thầy Vương",
@@ -67,18 +83,25 @@
    "看电影吧！",
    "2027年的元旦和春节放假",
    "王小语的星期五",
-   "邮件：协调会推迟"
+   "邮件：协调会推迟",
+   "小语的猫",
+   "第一次全国低温健康提醒",
+   "李文的第一本中文书",
+   "2027年春晚的“羊”",
+   "我们的学校",
+   "电线上的机器人"
   ],
   "videos": {
    "4": "https://www.youtube.com/watch?v=9ZC3e8CKBW4"
   },
-  "hsk4Decision": null
+  "hsk4Decision": null,
+  "lv": "HSK1"
  },
  "ko": {
-  "stage": "Hangul",
-  "unit": 0,
-  "session": 9,
-  "note": "Đã xong Hangul (buổi 0–9): nguyên âm, phụ âm, ghép khối, bật hơi/căng, nguyên âm ghép, patchim + 7 âm đại diện, nối âm, patchim kép, mũi hoá, căng hoá, bật hơi hoá, ㅎ câm, lời chào, hai hệ số đếm, biển hiệu; kiểm tra T6 18/12. Lỏng hoá/vòm hoá mới giới thiệu. Tuần 21/12: Sơ cấp 1 Bài 1.",
+  "stage": "SC1",
+  "unit": 3,
+  "session": 0,
+  "note": "Sơ cấp 1 tuần 21/12: Bài 1 (3 suất) + Bài 2 (3 suất) + Bài 3 suất 1 đã soạn (입니다/입니까, 은/는, 이에요/예요, 이/가 아니에요, 이/가, 있어요/없어요, 이/그/저 N). Tuần sau: Bài 3 suất 2–3 (아요/어요) rồi Bài 4 theo lo-trinh.",
   "themeWords": [
    "여유",
    "자료",
@@ -123,17 +146,56 @@
    "공급",
    "서명",
    "발주",
-   "구매팀"
+   "구매팀",
+   "과장",
+   "사원",
+   "통역사",
+   "명함",
+   "엔지니어",
+   "부장",
+   "팀장",
+   "국적",
+   "외국인",
+   "거래처",
+   "고객",
+   "동지",
+   "팥죽",
+   "도장",
+   "복사기",
+   "영수증",
+   "안전모",
+   "노트북",
+   "도면",
+   "부품",
+   "장비",
+   "견본",
+   "청구서",
+   "출입증",
+   "경비",
+   "확인",
+   "출근",
+   "퇴근",
+   "점심",
+   "회식",
+   "송년회",
+   "교대"
   ],
   "reads": [
    "Hội thoại đầu tiên (T6 11/12)",
    "Tin vui ở văn phòng (T4 16/12)",
    "Biển hiệu ở nhà máy điện (T5 17/12)",
-   "Cuộc gọi về báo giá (T6 18/12)"
+   "Cuộc gọi về báo giá (T6 18/12)",
+   "Hai tấm danh thiếp (T2 21/12)",
+   "Cuộc họp đầu tiên với đối tác Hàn (T3 22/12)",
+   "동지와 팥죽 (T3 22/12)",
+   "Bàn làm việc của Thuý (T4 23/12)",
+   "Ở cổng công trường (T5 24/12)",
+   "Email: hàng giao không đúng (T5 24/12)",
+   "Toà văn phòng của nhà máy (T6 25/12)"
   ]
  },
  "en": {
-  "level": "700–750 (tuần 14/12)",
+  "level": "750–800 (tuần 21/12)",
   "usedCollocations": [
    "comply with",
    "award a contract",
@@ -272,7 +334,31 @@
    "upon receipt of",
    "variation order (VO)",
    "variation request",
-   "whereas"
+   "whereas",
+   "preliminary injunction",
+   "serve a notice of termination (on sb)",
+   "withhold payment",
+   "withdraw a notice",
+   "dispute resolution procedure",
+   "refer a dispute to arbitration",
+   "governing law",
+   "file a lawsuit (against sb)",
+   "plaintiff / defendant",
+   "irreparable harm",
+   "seek remedies",
+   "reach a settlement / settle out of court",
+   "dismiss a claim",
+   "confidentiality clause",
+   "indemnify (sb against sth)",
+   "limitation of liability",
+   "force majeure",
+   "warranty claim",
+   "in good faith",
+   "customs clearance",
+   "inspection certificate",
+   "air freight",
+   "supporting documents",
+   "free up a slot"
   ],
   "usedIds": [
    "E1207-01…E1207-64",
@@ -281,7 +367,16 @@
    "E1207-T14a",
    "E1207-T14b",
    "E1214-01…E1214-91",
-   "E1214-T01…E1214-T17"
+   "E1214-T01…E1214-T17",
+   "E1221-01…E1221-22",
+   "E1221-31…E1221-44",
+   "E1221-51…E1221-77",
+   "E1221-81…E1221-91",
+   "E1221-R01…E1221-R07",
+   "E1221-R11…E1221-R16",
+   "E1221-R21…E1221-R22",
+   "E1221-R31…E1221-R32",
+   "E1221-T01…E1221-T20"
   ],
   "reads": [
    "Letter of Award – Cooling Water Pump Package",
@@ -305,14 +400,19 @@
    "P6: Reply to VR-012",
    "P6: Temporary canteen arrangements",
    "P6: Negotiation meeting summary – Kanto Valves",
-   "P6: Year-end closing of purchase orders"
+   "P6: Year-end closing of purchase orders",
+   "Vineyard Wind and GE Vernova: from termination notice to settlement (tin thật 2026)",
+   "P7: Notice – New Supplier Registration Portal",
+   "States challenge federal deal to cancel offshore wind lease + e-mail Pipeline update (2 văn bản; tin thật 15/12/2026)",
+   "Nghe P3: valve shipment held at Busan port; scaffolding invoice · P4: site tour safety briefing"
   ],
-  "drive": "Thư mục TOEIC trên Drive vẫn không trả về tệp (14/12) — toàn bộ câu tự soạn."
+  "drive": "Thư mục TOEIC trên Drive (1OxWaazG1-3oMkcnjhEcCB3jo4OMagI0z) vẫn không trả về tệp nào (21/12) — toàn bộ câu tự soạn."
  },
  "weeks": [
   "2026-11-30",
   "2026-12-07",
-  "2026-12-14"
+  "2026-12-14",
+  "2026-12-21"
  ],
  "plan2027": {
   "note": "Từ 21/12/2026 theo lộ trình 2027 (hoc/lo-trinh.js): Thứ 2–Thứ 7 19:00–22:00, Chủ nhật nghỉ. Tiếng Hàn học mọi tối T2–T6 (7 giờ/tuần tới hết tháng 6, 11 giờ/tuần từ 5/7). Mục tiêu: TOPIK II cấp 4 (kỳ vọng 5) kỳ PBT 10/2027; HSK3 (kỳ vọng HSK4) — thi HSK3 7/2027; TOEIC ≈ 800+ (ngang IELTS 6.5) cuối 6/2027; bằng lái hạng B.",
