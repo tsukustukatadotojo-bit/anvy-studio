@@ -598,6 +598,6 @@
         ${L.script ? `<details class="lp-d"><summary>Văn bản bài nghe SBT</summary><div class="lp-pre" style="margin-top:8px">${esc(L.script)}</div></details>` : ''}
         ${L.ans ? `<details class="lp-d"><summary>Đáp án sách bài tập (mở sau khi đã tự làm)</summary><div class="lp-pre" style="margin-top:8px">${esc(L.ans)}</div></details>` : ''}
       </div></details>`; }).join('') + (s.t === 'D' || s.t === 'K' || s.t === 'T' ? sec('File nghe đề mô phỏng', (A.mockc || {})[c]) : '') +
-      (!Object.keys(CA).length ? '<p class="lp-muted">File nghe đang được sao lưu vào Drive — sẽ hiện ở đây khi xong.</p>' : '<p class="lp-muted">File nghe mở từ bản sao trong Drive của bạn (cần đang đăng nhập Google trên trình duyệt này).</p>');
+      (!Object.keys(CA).length ? '<p class="lp-muted">File nghe đang được sao lưu vào Drive — sẽ hiện ở đây khi xong.</p>' : '<p class="lp-muted">File nghe phát từ Google Drive (cần đang đăng nhập Google trên trình duyệt này). Bản sao đầy đủ nằm trong thư mục “11. Trung tâm C&amp;E…” của bạn.</p>');
   }
 })();
