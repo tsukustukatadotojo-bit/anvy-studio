@@ -2342,7 +2342,9 @@
      trang gốc) ngay trong khung ▤ đọc; không tải được thì có nút mở tại nguồn. */
   const FD_SRC = {
     aeon: ['Aeon', 'tc', 'en'], pdr: ['The Public Domain Review', 'tc', 'en'], tiasang: ['Tia Sáng', 'tc', 'vi'],
+    noema: ['Noema', 'tc', 'en'], nautilus: ['Nautilus', 'tc', 'en'], psyche: ['Psyche', 'tc', 'en'],
     conv: ['The Conversation', 'gn', 'en'], row: ['Rest of World', 'gn', 'en'], luatkhoa: ['Luật Khoa', 'gn', 'vi'],
+    diplomat: ['The Diplomat', 'gn', 'en'], bigthink: ['Big Think', 'gn', 'en'], nckt: ['Nghiên cứu Quốc tế', 'gn', 'vi'],
   };
   const FD_SEC = [['tc', '✦ tạp chí'], ['gn', '◎ góc nhìn']];
   const FD = { items: [], seen: new Set(ls.get('fd-seen') || []), md: {}, cur: '', more: {} };
@@ -2364,7 +2366,7 @@
     h += !FD.items.length ? '<p class="td-empty">◌ đang tải danh sách bài…</p>' : !list.length ? '<p class="td-empty">◌ chưa có bài mới.</p>' :
       '<ul class="td-reads fd-list">' + list.map(x =>
         `<li><button type="button" data-feed="${esc(x.url)}"${FD.seen.has(x.url) ? ' class="seen"' : ''}><b>${esc(x.title_vi || x.title)}</b>${x.title_vi ? `<span class="m fd-orig" lang="en">${esc(x.title)}</span>` : ''}<span class="m"><span class="src">${esc(FD_SRC[x.src][0])}</span>${x.date ? ' · ' + esc(ago(x.date)) : ''}${x.author ? ' · ' + esc(x.author) : ''}</span>${(x.desc_vi || x.desc) ? `<span class="s">${esc(x.desc_vi || x.desc)}</span>` : ''}</button></li>`).join('') + '</ul>';
-    h += '<p class="td-next">bài mới tự cập nhật khoảng 2 giờ một lần · bấm vào bài để đọc ngay trong khung, bài tiếng Anh tự dịch sang tiếng Việt</p>';
+    h += '<p class="td-next">bài mới tự cập nhật khoảng 2 giờ một lần · bài quá 1 tháng tự xoá · bấm vào bài để đọc ngay trong khung, bài tiếng Anh tự dịch sang tiếng Việt</p>';
     tdBody.innerHTML = h;
     tdBody.querySelectorAll('[data-feed]').forEach(b => b.addEventListener('click', () => openFeed(b.dataset.feed)));
     tdBody.querySelectorAll('[data-fdsrc]').forEach(b => b.addEventListener('click', () => { FD.more[key] = b.dataset.fdsrc; fdRender(key); tdBody.scrollTop = 0; }));
