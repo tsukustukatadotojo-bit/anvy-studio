@@ -403,9 +403,7 @@
   document.head.appendChild(css);
 
   function addNav(){
-    const nav = $('#nav'); if (!nav || nav.querySelector('[data-r="web"]')) return;
-    const a = document.createElement('a'); a.href = '#/web'; a.dataset.r = 'web'; a.innerHTML = '<span class="ic butter">🚀</span>Bệ phóng · web học &amp; luyện đề';
-    nav.appendChild(a);
+    const nav = $('#nav'); if (!nav) return;
     [['web-zh', '考', 'peach', 'Web luyện đề · 中文'], ['web-ko', '시', 'mint', 'Web luyện đề · 한국어'], ['web-en', 'S4', 'sky', 'Web luyện đề · English']].forEach(([r, ic, c, t]) => {
       if (nav.querySelector(`[data-r="${r}"]`)) return;
       const b = document.createElement('a'); b.href = '#/' + r; b.dataset.r = r; b.innerHTML = `<span class="ic ${c}">${ic}</span>${t}`; nav.appendChild(b);
@@ -466,7 +464,7 @@
       ${SITES[lg].map(([h, list], gi) => `<div class="wb-h"><h2>${h}</h2><span class="wl-cnt">${list.filter(x => S.last[x[0]]).length}/${list.length} đã thử</span></div><div class="wb-grid wl-g${gi}">${list.map(item).join('')}</div>`).join('')}
       ${lg === 'en' ? `<div class="wb-h"><h2>⚒ Cho công việc</h2><span class="wl-cnt">tiếng Anh chuyên ngành &amp; công cụ</span></div>
       <div class="wb-grid wb-work">${WORK.map(w => link(w[0], w[2], 'wb-it', `<span class="ic">${esc(w[3])}</span><span><b>${esc(w[1])}</b><small>${esc(w[4])}</small></span>`)).join('')}</div>` : ''}
-      <p class="lp-muted" style="margin-top:10px;font-size:13px">Gộp cả 3 thứ tiếng ở <a href="#/web">🚀 Bệ phóng</a>.</p>`;
+      `;
     $$('a[data-id]', main).forEach(a => a.addEventListener('click', () => { hit(a.dataset.id); if (!a.getAttribute('href').startsWith('#')) setTimeout(() => viewLang(main, lg), 300); }));
     $$('#nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === 'web-' + lg));
   }
