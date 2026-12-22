@@ -25,21 +25,316 @@
     ['camie', 'Camie Kit', 'https://kit.camie.vn/', 'CK', 'Bộ công cụ hỗ trợ công việc'],
   ];
   const SITES = {
-    en: [
-      ['✎ Làm đề · thi thử', [['Study4', 'https://study4.com/tests/', 'S4', 'IELTS · TOEIC'], ['IELTS Online Tests', 'https://ieltsonlinetests.com/', 'IO', 'IELTS'], ['TOEIC Test Pro', 'https://toeic-testpro.com/', 'TP', 'TOEIC'], ['EngExam', 'https://www.engexam.info/', 'EE', 'IELTS · TOEIC · TOEFL'], ['Exam English', 'https://www.examenglish.com/', 'EX', 'A1–C2'], ['Test-English', 'https://test-english.com/', 'TE', 'A1–C1']]],
-      ['♪ Nghe · nói · chép', [['Parroto', 'https://parroto.app/vi/dashboard', 'PR', 'dictation · shadowing'], ['Daily Dictation', 'https://dailydictation.com/', 'DD', 'chép chính tả'], ['ShadowingEnglish', 'https://shadowingenglish.com/vi', 'SE', 'shadowing'], ['ELLLO', 'https://elllo.org/', 'EL', 'hội thoại thật'], ['Corodomo', 'https://corodomo.com/', 'CO', 'video · shadowing']]],
-      ['▤ Từ vựng · học · tra', [['Write & Improve', 'https://writeandimprove.com/', 'W&I', 'chấm bài viết'], ['British Council', 'https://learnenglish.britishcouncil.org/', 'BC', 'bài học'], ['BBC Learning English', 'https://www.bbc.co.uk/learningenglish/', 'BBC', 'A2 → C1'], ['YouGlish', 'https://youglish.com/', 'YG', 'phát âm'], ['Oxford Learner\'s', 'https://www.oxfordlearnersdictionaries.com/', 'OX', 'từ điển']]],
+ "en": [
+  [
+   "✎ Làm đề · thi thử",
+   [
+    [
+     "Study4",
+     "https://study4.com/tests/",
+     "S4",
+     "IELTS · TOEIC"
     ],
-    zh: [
-      ['✎ Làm đề · thi thử', [['Chinese Test · HSK chính thức', 'https://www.chinesetest.cn/', '考', 'HSK 1–9'], ['Mock Tangce', 'https://mock.tangce.cn/', '模', 'thi thử chính thức'], ['StudyCLI · HSK 3.0', 'https://studycli.org/vi/chinese-tools/hsk-1-practice-test/', 'CLI', 'HSK 3.0'], ['HSK Online', 'https://hskonline.com/vi', 'HO', 'HSK 1–6'], ['Mandarin Bean', 'https://mandarinbean.com/', '豆', 'HSK 1–6'], ['HSK Academy', 'https://hsk.academy/', 'HA', 'HSK 1–6']]],
-      ['♪ Nghe · nói · chép', [['Baolingo', 'https://baolingo.app/', '宝', 'dictation · HSK'], ['Corodomo', 'https://corodomo.com/', 'CO', 'video · shadowing']]],
-      ['▤ Từ vựng · học · tra', [['Hanzii', 'https://hanzii.net/', '汉', 'Trung–Việt'], ['Chinese Grammar Wiki', 'https://resources.allsetlearning.com/chinese/grammar/', '语', 'ngữ pháp'], ['Hanzi Yuan', 'https://hanziyuan.net/', '源', 'nguồn gốc chữ'], ['Chinese Reading Practice', 'https://chinesereadingpractice.com/', '读', 'đọc HSK'], ['MDBG', 'https://www.mdbg.net/chinese/dictionary', 'MD', 'từ điển']]],
+    [
+     "IELTS Online Tests",
+     "https://ieltsonlinetests.com/",
+     "IO",
+     "IELTS"
     ],
-    ko: [
-      ['✎ Làm đề · thi thử', [['TOPIK chính thức', 'https://www.topik.go.kr/', '시', 'TOPIK I · II'], ['TOPIK Guide', 'https://www.topikguide.com/', 'TG', 'TOPIK'], ['Arno · TOPIK', 'https://goarno.io/vi/topik', 'AR', 'TOPIK'], ['Korean Topik', 'https://www.koreantopik.com/', 'KT', 'TOPIK 3–6']]],
-      ['▤ Từ vựng · học · tra', [['How to Study Korean', 'https://www.howtostudykorean.com/', 'HS', '0 → cao cấp'], ['Nuri-Sejong', 'https://nuri.iksi.or.kr/', '세', 'sơ → cao cấp'], ['Talk To Me In Korean', 'https://talktomeinkorean.com/', 'TT', 'cơ bản'], ['KRDict Hàn–Việt', 'https://krdict.korean.go.kr/vie/mainAction', '사', 'từ điển'], ['Naver Hàn–Việt', 'https://dict.naver.com/kovidict/', 'N', 'từ điển']]],
+    [
+     "TOEIC Test Pro",
+     "https://toeic-testpro.com/",
+     "TP",
+     "TOEIC"
     ],
-  };
+    [
+     "EngExam",
+     "https://www.engexam.info/",
+     "EE",
+     "IELTS · TOEIC · TOEFL"
+    ],
+    [
+     "Exam English",
+     "https://www.examenglish.com/",
+     "EX",
+     "A1–C2"
+    ],
+    [
+     "Test-English",
+     "https://test-english.com/",
+     "TE",
+     "A1–C1"
+    ]
+   ]
+  ],
+  [
+   "♪ Nghe · nói · chép chính tả",
+   [
+    [
+     "Parroto",
+     "https://parroto.app/vi/dashboard",
+     "PR",
+     "dictation · shadowing"
+    ],
+    [
+     "Corodomo",
+     "https://corodomo.com/",
+     "CO",
+     "video · dictation · shadowing"
+    ],
+    [
+     "ShadowingEnglish",
+     "https://shadowingenglish.com/vi",
+     "SE",
+     "shadowing qua YouTube"
+    ],
+    [
+     "Daily Dictation",
+     "https://dailydictation.com/",
+     "DD",
+     "nghe chép chính tả"
+    ],
+    [
+     "ELLLO",
+     "https://elllo.org/",
+     "EL",
+     "nghe hội thoại thật"
+    ]
+   ]
+  ],
+  [
+   "▤ Từ vựng · học · tra cứu",
+   [
+    [
+     "British Council LearnEnglish",
+     "https://learnenglish.britishcouncil.org/",
+     "BC",
+     "cơ bản → nâng cao"
+    ],
+    [
+     "BBC Learning English",
+     "https://www.bbc.co.uk/learningenglish/",
+     "BBC",
+     "A2 → C1"
+    ],
+    [
+     "Write & Improve (Cambridge)",
+     "https://writeandimprove.com/",
+     "W&I",
+     "viết"
+    ],
+    [
+     "Perfect English Grammar",
+     "https://www.perfect-english-grammar.com/",
+     "PG",
+     "ngữ pháp"
+    ],
+    [
+     "VOA Learning English",
+     "https://learningenglish.voanews.com/",
+     "VOA",
+     "đọc · nghe"
+    ],
+    [
+     "YouGlish",
+     "https://youglish.com/",
+     "YG",
+     "phát âm"
+    ],
+    [
+     "Oxford Learner's Dictionaries",
+     "https://www.oxfordlearnersdictionaries.com/",
+     "OX",
+     "tra cứu"
+    ]
+   ]
+  ]
+ ],
+ "zh": [
+  [
+   "✎ Làm đề · thi thử",
+   [
+    [
+     "Chinese Test · HSK chính thức",
+     "https://www.chinesetest.cn/",
+     "考",
+     "HSK 1–9"
+    ],
+    [
+     "Mock Tangce · thi thử chính thức",
+     "https://mock.tangce.cn/",
+     "模",
+     "HSK 1–6"
+    ],
+    [
+     "StudyCLI · thi thử HSK 3.0",
+     "https://studycli.org/vi/chinese-tools/hsk-1-practice-test/",
+     "CLI",
+     "HSK 3.0"
+    ],
+    [
+     "HSK Online",
+     "https://hskonline.com/vi",
+     "HO",
+     "HSK 1–6"
+    ],
+    [
+     "Mandarin Bean",
+     "https://mandarinbean.com/",
+     "豆",
+     "HSK 1–6"
+    ],
+    [
+     "HSK Academy",
+     "https://hsk.academy/",
+     "HA",
+     "HSK 1–6"
+    ]
+   ]
+  ],
+  [
+   "♪ Nghe · nói · chép chính tả",
+   [
+    [
+     "Baolingo",
+     "https://baolingo.app/",
+     "宝",
+     "dictation · shadowing · HSK"
+    ],
+    [
+     "Corodomo",
+     "https://corodomo.com/",
+     "CO",
+     "video · dictation · shadowing"
+    ]
+   ]
+  ],
+  [
+   "▤ Từ vựng · học · tra cứu",
+   [
+    [
+     "Chinese Grammar Wiki",
+     "https://resources.allsetlearning.com/chinese/grammar/",
+     "语",
+     "A1 → C1"
+    ],
+    [
+     "Hanzi Yuan · 汉字源",
+     "https://hanziyuan.net/",
+     "源",
+     "nguồn gốc chữ"
+    ],
+    [
+     "Hanzii · Trung–Việt",
+     "https://hanzii.net/",
+     "汉",
+     "tra cứu"
+    ],
+    [
+     "Arch Chinese",
+     "https://www.archchinese.com/",
+     "笔",
+     "viết chữ"
+    ],
+    [
+     "Yoyo Chinese · bảng pinyin",
+     "https://yoyochinese.com/chinese-learning-tools/Mandarin-Chinese-pronunciation-lesson/pinyin-chart-table",
+     "拼",
+     "nhập môn"
+    ],
+    [
+     "Chinese Reading Practice",
+     "https://chinesereadingpractice.com/",
+     "读",
+     "HSK 1 → 6"
+    ],
+    [
+     "MDBG",
+     "https://www.mdbg.net/chinese/dictionary",
+     "MD",
+     "tra cứu"
+    ]
+   ]
+  ]
+ ],
+ "ko": [
+  [
+   "✎ Làm đề · thi thử",
+   [
+    [
+     "TOPIK chính thức · 기출문제",
+     "https://www.topik.go.kr/",
+     "시",
+     "TOPIK I · II"
+    ],
+    [
+     "TOPIK Guide",
+     "https://www.topikguide.com/",
+     "TG",
+     "TOPIK I · II"
+    ],
+    [
+     "Arno · TOPIK",
+     "https://goarno.io/vi/topik",
+     "AR",
+     "TOPIK"
+    ],
+    [
+     "Korean Topik",
+     "https://www.koreantopik.com/",
+     "KT",
+     "TOPIK 3–6"
+    ]
+   ]
+  ],
+  [
+   "♪ Nghe · nói · chép chính tả",
+   [
+    [
+     "Corodomo",
+     "https://corodomo.com/",
+     "CO",
+     "video · dictation · shadowing"
+    ]
+   ]
+  ],
+  [
+   "▤ Từ vựng · học · tra cứu",
+   [
+    [
+     "How to Study Korean",
+     "https://www.howtostudykorean.com/",
+     "HS",
+     "từ 0 → cao cấp"
+    ],
+    [
+     "Nuri-Sejong (King Sejong)",
+     "https://nuri.iksi.or.kr/",
+     "세",
+     "sơ → cao cấp"
+    ],
+    [
+     "Talk To Me In Korean",
+     "https://talktomeinkorean.com/",
+     "TT",
+     "cơ bản → trung cấp"
+    ],
+    [
+     "한국어기초사전 · Hàn–Việt",
+     "https://krdict.korean.go.kr/vie/mainAction",
+     "사",
+     "tra cứu"
+    ],
+    [
+     "Naver từ điển Hàn–Việt",
+     "https://dict.naver.com/kovidict/",
+     "N",
+     "tra cứu"
+    ]
+   ]
+  ]
+ ]
+};
   /* nhiệm vụ hôm nay theo thứ (0 = CN) — lớp tiếng Trung T2-4-6 */
   const PLAN = { 1: ['lop', 'quizlet'], 2: ['prep', 'parroto'], 3: ['lop', 'quizlet'], 4: ['prep', 'parroto'], 5: ['lop', 'quizlet'], 6: ['prep', 'Study4'], 0: ['quizlet'] };
 
