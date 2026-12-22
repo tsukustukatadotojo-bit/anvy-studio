@@ -326,7 +326,7 @@
   // thanh trái chia theo nhóm, không trộn Anh – Hàn – Trung. Mục cũ "Đề luyện thi" nằm trong Phòng thi,
   // "Sổ tay & lỗi sai" nằm trong Sổ lỗi trung tâm (trang cũ vẫn giữ nguyên, chỉ không đứng riêng ở thanh trái).
   const NAV_GROUPS = [
-    ['Hằng ngày · cả 3 thứ tiếng', ['home', 'ngay', 'luyen', 'on']],
+    ['Hằng ngày · cả 3 thứ tiếng', ['home', 'web', 'ngay', 'luyen', 'on']],
     ['中 Tiếng Trung', ['lop', 'nhap-mon', 'chu', 'cau', 'noi', 'video']],
     ['한 Tiếng Hàn', ['han']],
     ['EN Tiếng Anh', ['toeic']],
