@@ -31,7 +31,7 @@
   const DATA = {}, DOCS = {};
   async function load(lg){
     if (!DATA[lg]) { const r = await fetch(`tuvung/${lg}.json?v=1`); DATA[lg] = await r.json(); DATA[lg].byId = Object.fromEntries(DATA[lg].decks.map(d => [d.id, d])); }
-    if (!DOCS[lg]) { try { const r = await fetch(`tuvung/doc-${lg}.json?v=1`); DOCS[lg] = await r.json(); } catch (e) { DOCS[lg] = {}; } }
+    if (!DOCS[lg]) { try { const r = await fetch(`tuvung/doc-${lg}.json?v=2`); DOCS[lg] = await r.json(); } catch (e) { DOCS[lg] = {}; } }
     return DATA[lg];
   }
   /* từ: en = [từ, phiên âm, nghĩa, đồng nghĩa] · zh = [chữ Hán, pinyin, nghĩa] */
