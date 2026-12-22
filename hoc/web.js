@@ -399,6 +399,28 @@
   .wl-g0 .wb-it .ic{background:var(--butter)}.wl-g1 .wb-it .ic{background:var(--mint)}.wl-g2 .wb-it .ic{background:var(--lilac)}
   .wb-it:hover .ic{transform:rotate(-6deg) scale(1.08)}.wb-it .ic{transition:transform .15s}
   .wb-task{border-radius:12px;padding:8px 8px}.wb-task:hover{background:var(--panel)}
+  .pt-wrap{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh);padding:16px 18px;margin-bottom:22px}
+  .pt-bar{height:10px;border-radius:99px;background:var(--panel);overflow:hidden;margin-bottom:14px}.pt-bar i{display:block;height:100%;background:linear-gradient(90deg,#4f8cff,#7c5cff);border-radius:99px}
+  .pt-row{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:12px}
+  .pt-c{border:1px solid var(--line);border-radius:18px;padding:13px 14px;display:flex;flex-direction:column;gap:8px;background:var(--card)}
+  .pt-c.big{background:linear-gradient(135deg,var(--sky),var(--lilac));border-color:transparent}
+  .pt-c.td{outline:3px solid #4f8cff}.pt-c.dn{opacity:.55}
+  .pt-ch{display:flex;justify-content:space-between;align-items:baseline}.pt-ch b{font-size:16px;font-weight:800}.pt-c.big .pt-ch b{font-size:22px}
+  .pt-d{font-size:12px;font-weight:700;color:var(--ink-3)}
+  .pt-c ul{margin:0;padding-left:16px;font-size:13px;line-height:1.4}.pt-c.big ul{font-size:14.5px;font-weight:600}
+  .pt-cf{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .pt-sk{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:var(--panel)}
+  .pt-sk.sky{background:var(--sky)}.pt-sk.mint{background:var(--mint)}.pt-sk.butter{background:var(--butter)}.pt-sk.peach{background:var(--peach)}.pt-sk.lilac{background:var(--lilac)}
+  .pt-ck{font:inherit;font-size:12px;font-weight:800;border:0;border-radius:99px;padding:5px 11px;background:var(--ink);color:#fff;cursor:pointer;white-space:nowrap}.pt-c.dn .pt-ck{background:var(--mint-ink)}
+  .pt-ft{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+  .pt-open{font-weight:800;font-size:13.5px;color:#fff;background:#2f6bff;border-radius:99px;padding:8px 16px;text-decoration:none}
+  .pt-tg{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line-2);background:var(--card);border-radius:99px;padding:7px 14px;cursor:pointer}
+  .pt-note{font-size:12px;color:var(--ink-3);margin-left:auto}
+  .pt-all{display:flex;flex-direction:column;gap:2px}
+  .pt-li{display:grid;grid-template-columns:26px 30px 78px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;font-size:13px}.pt-li:hover{background:var(--panel)}
+  .pt-li.dn .pt-t{text-decoration:line-through;color:var(--ink-3)}.pt-li.td{background:var(--sky)}
+  .pt-b{width:22px;height:22px;border-radius:7px;border:2px solid var(--line-2);background:none;cursor:pointer;font-weight:800;padding:0}.pt-li.dn .pt-b{background:var(--mint);border-color:var(--mint-ink)}
+  @media (max-width:1150px){ .pt-row{grid-template-columns:1fr 1fr} .pt-row .pt-c.big{grid-column:1/-1} }
   @media (max-width:1150px){ .wl-h1{font-size:34px} .wl-wm{font-size:170px} }`;
   document.head.appendChild(css);
 
@@ -436,7 +458,10 @@
     const all = SITES[lg].flatMap(g => g[1]);
     const find = id => { const m = MINE.find(x => x[0] === id); if (m) return { id, name: m[1], url: m[2] }; const x = all.find(y => y[0] === id); return x ? { id, name: x[0], url: x[1] } : null; };
     const dow = new Date().getDay();
-    const tasks = (LPLAN[lg][dow] || []).map(([id, doo]) => Object.assign(find(id) || {}, { doo })).filter(t => t.url);
+    let plan = (LPLAN[lg][dow] || []).slice();
+    const PT = window.PREP_TOEIC, ptToday = lg === 'en' && PT ? PT.rows.find(r => r[1] === TODAY()) : null;
+    if (ptToday){ plan = plan.filter(p => p[0] !== 'prep'); plan.unshift(['prep', `Buổi ${ptToday[0]} · ${ptToday[2][0]}`]); }
+    const tasks = plan.map(([id, doo]) => Object.assign(find(id) || {}, { doo })).filter(t => t.url);
     const isToday = id => S.last[id] && dstr(new Date(S.last[id])) === TODAY();
     const done = tasks.filter(t => isToday(t.id)).length;
     const tried = all.filter(x => S.last[x[0]]).length + mine.filter(m => S.last[m[0]]).length, tot = all.length + mine.length;
@@ -459,6 +484,7 @@
           ${tasks.map(t => link(t.id, t.url, 'wb-task ' + (isToday(t.id) ? 'done' : ''), `<span class="ck">${isToday(t.id) ? '✓' : ''}</span><span class="tx"><b>${esc(t.name)}</b> — ${esc(t.doo)}</span><span class="wl-go">mở ↗</span>`)).join('') || '<p class="lp-muted">Hôm nay nghỉ — mở bất kỳ trang nào bên dưới cũng được tính.</p>'}
         </div>
       </div>
+      ${lg === 'en' ? prepBlock() : ''}
       ${mine.length ? `<div class="wb-h"><h2>★ Của tôi · đã đăng ký</h2></div><div class="wb-mine" style="grid-template-columns:repeat(${Math.max(mine.length, 3)},1fr)">${mine.map(m => { const cold = !S.last[m[0]] || Date.now() - S.last[m[0]] > 3 * 864e5;
         return link(m[0], m[2], `wb-big ${m[5]} ${cold ? 'cold' : ''}`, `<span class="go">Mở ↗</span><span class="lg">${esc(m[3])}</span><span class="nm">${esc(m[1])}</span><span class="do">${esc(m[4])}</span><span class="ag">${ago(S.last[m[0]])}</span>`); }).join('')}</div>` : ''}
       ${SITES[lg].map(([h, list], gi) => `<div class="wb-h"><h2>${h}</h2><span class="wl-cnt">${list.filter(x => S.last[x[0]]).length}/${list.length} đã thử</span></div><div class="wb-grid wl-g${gi}">${list.map(item).join('')}</div>`).join('')}
@@ -467,6 +493,36 @@
       `;
     $$('a[data-id]', main).forEach(a => a.addEventListener('click', () => { hit(a.dataset.id); if (!a.getAttribute('href').startsWith('#')) setTimeout(() => viewLang(main, lg), 300); }));
     $$('#nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === 'web-' + lg));
+    $$('[data-pt]', main).forEach(b => b.addEventListener('click', e => { e.preventDefault(); const n = b.dataset.pt; PTS.done[n] = !PTS.done[n]; ptSave(); viewLang(main, lg); }));
+    const tg = $('#pt-all', main); if (tg) tg.addEventListener('click', () => { PTS.open = !PTS.open; ptSave(); viewLang(main, lg); });
+  }
+
+  /* ---- Lộ trình Prep TOEIC: lịch 52 buổi, tự tick khi học xong ---- */
+  const PTS = (() => { let o; try { o = JSON.parse(localStorage.getItem('prep-toeic-v1')); } catch (e) {} o = o || { done: {}, open: false };
+    const PT = window.PREP_TOEIC; if (PT && !o.seeded){ Object.entries(PT.prepDone || {}).forEach(([n, v]) => { if (v >= 6) o.done[n] = true; }); o.seeded = 1; } return o; })();
+  function ptSave(){ try { localStorage.setItem('prep-toeic-v1', JSON.stringify(PTS)); } catch (e) {} }
+  const SKC = { Listening: 'sky', Reading: 'mint', Vocabulary: 'butter', Speaking: 'peach', Writing: 'lilac' };
+  const fmtD = d => { const x = new Date(d + 'T00:00:00'); return `${DOW[x.getDay()].replace('Chủ nhật', 'CN')}, ${x.getDate()}/${x.getMonth() + 1}`; };
+  function prepBlock(){
+    const PT = window.PREP_TOEIC; if (!PT) return '';
+    const R = PT.rows, tot = R.length, nd = R.filter(r => PTS.done[r[0]]).length, t = TODAY();
+    const nxt = R.find(r => !PTS.done[r[0]]);
+    const late = R.filter(r => !PTS.done[r[0]] && r[1] < t).length;
+    const card = (r, big) => { const dn = !!PTS.done[r[0]], td = r[1] === t;
+      return `<div class="pt-c ${dn ? 'dn' : ''} ${td ? 'td' : ''} ${big ? 'big' : ''}"><div class="pt-ch"><b>Buổi ${r[0]}</b><span class="pt-d">${td ? 'Hôm nay' : fmtD(r[1])}</span></div>
+        <ul>${r[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <div class="pt-cf"><span class="pt-sk ${SKC[r[3]] || ''}">${esc(r[3])}</span><button class="pt-ck" data-pt="${r[0]}" title="Đánh dấu đã học">${dn ? '✓ Đã học' : 'Tick xong'}</button></div></div>`; };
+    const up = nxt ? R.filter(r => r[0] > nxt[0]).slice(0, 4) : [];
+    const months = {}; R.forEach(r => { const k = r[1].slice(0, 7); (months[k] = months[k] || []).push(r); });
+    return `<div class="wb-h"><h2>🎯 Lộ trình Prep · ${esc(PT.course)}</h2><span class="wl-cnt">${nd}/${tot} buổi${late ? ` · <b style="color:#b4232c">trễ ${late} buổi</b>` : ''}</span></div>
+      <div class="pt-wrap">
+        <div class="pt-bar"><i style="width:${Math.round(nd / tot * 100)}%"></i></div>
+        <div class="pt-row">${nxt ? card(nxt, true) : '<div class="pt-c big dn"><b>Xong cả lộ trình 🎉</b></div>'}${up.map(r => card(r)).join('')}</div>
+        <div class="pt-ft"><a class="pt-open" data-id="prep" href="https://app.prepedu.com/vi/learning-dashboard" target="_blank" rel="noopener noreferrer">Vào học trên Prep ↗</a>
+          <button id="pt-all" class="pt-tg">${PTS.open ? 'Thu gọn' : `Xem cả ${tot} buổi`}</button>
+          <span class="pt-note">Lịch lấy từ Prep ngày ${fmtD(PT.synced)} · cúp ${PT.cups[0]}/${PT.cups[1]} · units ${PT.units[0]}/${PT.units[1]}</span></div>
+        ${PTS.open ? Object.entries(months).map(([k, rs]) => `<div class="wb-sec">Tháng ${+k.slice(5)}/${k.slice(0, 4)}</div><div class="pt-all">${rs.map(r => `<label class="pt-li ${PTS.done[r[0]] ? 'dn' : ''} ${r[1] === t ? 'td' : ''}"><button class="pt-b" data-pt="${r[0]}">${PTS.done[r[0]] ? '✓' : ''}</button><b>${r[0]}</b><span class="pt-d">${fmtD(r[1])}</span><span class="pt-t">${esc(r[2].join(' · '))}</span><span class="pt-sk ${SKC[r[3]] || ''}">${esc(r[3])}</span></label>`).join('')}</div>`).join('') : ''}
+      </div>`;
   }
 
   function view(main){
