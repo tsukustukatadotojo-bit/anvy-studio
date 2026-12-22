@@ -374,7 +374,32 @@
   .wb-it .new{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--rose-ink);background:var(--rose);border-radius:999px;padding:2px 7px;flex:none}
   .wb-sec{font-size:12.5px;font-weight:800;color:var(--ink-3);margin:12px 0 8px;letter-spacing:.02em}
   .wb-work .wb-it{background:var(--butter);border-color:transparent}
-  @media (max-width:1150px){ .wb-mine{grid-template-columns:repeat(2,1fr)} }`;
+  @media (max-width:1150px){ .wb-mine{grid-template-columns:repeat(2,1fr)} }
+  .wl-hero{position:relative;overflow:hidden;border-radius:28px;padding:26px 28px;margin:2px 0 16px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;box-shadow:var(--sh)}
+  .wl-hero.wl-sky{background:linear-gradient(120deg,var(--sky),#e9f2ff 60%,var(--lilac))}
+  .wl-hero.wl-peach{background:linear-gradient(120deg,var(--peach),#fff1e4 55%,var(--rose))}
+  .wl-hero.wl-mint{background:linear-gradient(120deg,var(--mint),#ecfbf3 55%,var(--sky))}
+  .wl-wm{position:absolute;right:-10px;bottom:-60px;font-family:var(--han);font-size:240px;line-height:1;opacity:.12;pointer-events:none;font-weight:700}
+  .wl-hero::before,.wl-hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.45);pointer-events:none}
+  .wl-hero::before{width:140px;height:140px;left:-40px;top:-50px}.wl-hero::after{width:70px;height:70px;left:45%;bottom:-30px}
+  .wl-hl{position:relative;z-index:1;min-width:280px;flex:1}
+  .wl-kick{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+  .wl-h1{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 8px}
+  .wl-q{font-size:17px;font-weight:600}.wl-q span[lang=zh],.wl-q span[lang=ko]{font-family:var(--han);font-size:20px}
+  .wl-q small{display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:2px}
+  .wl-stats{position:relative;z-index:1;display:flex;gap:12px}
+  .wl-st{background:rgba(255,255,255,.72);backdrop-filter:blur(6px);border-radius:20px;padding:12px 16px;min-width:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;overflow:hidden}
+  .wl-st b{font-size:30px;font-weight:800;line-height:1}.wl-st b i{font-style:normal;font-size:16px;opacity:.6;margin-left:2px}
+  .wl-st span{font-size:12px;font-weight:700;opacity:.7}
+  .wl-st em{position:absolute;left:0;bottom:0;height:4px;width:var(--p);background:var(--ink)}
+  .wl-wk{display:flex;gap:3px;margin-top:2px}.wl-wk i{width:9px;height:9px;border-radius:3px;background:rgba(0,0,0,.12)}.wl-wk i.on{background:#f0a400}
+  .wl-go{margin-left:auto;font-size:12px;font-weight:800;opacity:.55}
+  .wb-task:hover .wl-go{opacity:1}
+  .wl-cnt{font-size:12.5px;font-weight:700;color:var(--ink-3)}
+  .wl-g0 .wb-it .ic{background:var(--butter)}.wl-g1 .wb-it .ic{background:var(--mint)}.wl-g2 .wb-it .ic{background:var(--lilac)}
+  .wb-it:hover .ic{transform:rotate(-6deg) scale(1.08)}.wb-it .ic{transition:transform .15s}
+  .wb-task{border-radius:12px;padding:8px 8px}.wb-task:hover{background:var(--panel)}
+  @media (max-width:1150px){ .wl-h1{font-size:34px} .wl-wm{font-size:170px} }`;
   document.head.appendChild(css);
 
   function addNav(){
@@ -393,20 +418,55 @@
   window.HOC_VIEWS = Object.assign(window.HOC_VIEWS || {}, { web: main => view(main), 'web-en': main => viewLang(main, 'en'), 'web-zh': main => viewLang(main, 'zh'), 'web-ko': main => viewLang(main, 'ko') });
 
   /* trang riêng cho từng ngôn ngữ — nằm đúng trong nhóm Tiếng Trung / Hàn / Anh của thanh trái */
+  /* nhiệm vụ hôm nay của từng thứ tiếng: [tên trang / id, việc làm] theo thứ (0 = CN) */
+  const LPLAN = {
+    en: { 1: [['quizlet', 'Lướt 1 bộ thẻ IELTS · 15 phút'], ['Daily Dictation', 'Chép chính tả 1 đoạn']], 2: [['prep', 'Học 1 bài trên lộ trình'], ['parroto', 'Ôn từ + nghe chép']], 3: [['quizlet', '1 bộ thẻ IELTS'], ['Write & Improve (Cambridge)', 'Viết 1 đoạn 120 từ, cho máy chấm']], 4: [['prep', 'Học 1 bài'], ['parroto', 'Ôn từ + nghe chép']], 5: [['quizlet', '1 bộ thẻ IELTS'], ['BBC Learning English', '1 bài 6 phút']], 6: [['Study4', 'Làm 1 đề IELTS/TOEIC bấm giờ'], ['prep', 'Chữa lỗi sai trong đề']], 0: [['quizlet', 'Ôn nhẹ 1 bộ thẻ']] },
+    zh: { 1: [['lop', 'Học lại buổi vừa học trên lớp'], ['HSK Online', 'Làm 10 câu đúng trình độ']], 2: [['Baolingo', 'Nghe chép 10 phút'], ['Hanzii · Trung–Việt', 'Tra & lưu 5 từ mới']], 3: [['lop', 'Học lại buổi vừa học'], ['Mandarin Bean', 'Đọc 1 bài ngắn']], 4: [['Baolingo', 'Nghe chép 10 phút'], ['Chinese Grammar Wiki', '1 điểm ngữ pháp của bài']], 5: [['lop', 'Học lại buổi vừa học'], ['StudyCLI · thi thử HSK 3.0', '1 phần đề thi thử']], 6: [['Mock Tangce · thi thử chính thức', 'Làm 1 đề có bấm giờ']], 0: [['Hanzi Yuan · 汉字源', 'Xem nguồn gốc 3 chữ vừa học']] },
+    ko: { 1: [['How to Study Korean', 'Đọc 1 bài']], 2: [['Talk To Me In Korean', '1 bài nghe ngắn']], 3: [['How to Study Korean', 'Đọc 1 bài']], 4: [['Nuri-Sejong (King Sejong)', '1 bài trên lớp online']], 5: [['한국어기초사전 · Hàn–Việt', 'Tra & lưu 5 từ']], 6: [['TOPIK Guide', 'Làm 1 phần đề TOPIK']], 0: [['Talk To Me In Korean', 'Nghe thư giãn 1 bài']] },
+  };
   const LMINE = { en: ['prep', 'quizlet', 'parroto'], zh: ['lop'], ko: [] };
-  const LNAME = { en: ['English', 'Tiếng Anh · IELTS / TOEIC'], zh: ['中文', 'Tiếng Trung · HSK'], ko: ['한국어', 'Tiếng Hàn · TOPIK'] };
+  const LNAME = { en: ['English', 'Tiếng Anh · IELTS / TOEIC', 'A', 'sky', 'Little by little, a little becomes a lot.', 'Từng chút một, ít sẽ thành nhiều.'],
+    zh: ['中文', 'Tiếng Trung · HSK', '学', 'peach', '学而时习之，不亦说乎', 'Học rồi thường xuyên ôn lại, chẳng phải vui sao? — Luận Ngữ'],
+    ko: ['한국어', 'Tiếng Hàn · TOPIK', '한', 'mint', '천 리 길도 한 걸음부터', 'Đường nghìn dặm cũng bắt đầu từ một bước chân.'] };
+  const DOW = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
   function viewLang(main, lg){
     const top = typeof window.topHTML === 'function' ? window.topHTML() : '';
+    const N = LNAME[lg];
     const link = (id, url, cls, inner) => `<a class="${cls}" data-id="${esc(id)}" href="${esc(url)}" ${url.startsWith('#') ? '' : 'target="_blank" rel="noopener noreferrer"'}>${inner}</a>`;
     const item = it => link(it[0], it[1], 'wb-it', `<span class="ic">${esc(it[2])}</span><span><b>${esc(it[0])}</b><small>${esc(it[3])}</small></span>${S.last[it[0]] ? '' : '<span class="new">chưa thử</span>'}`);
     const mine = MINE.filter(m => LMINE[lg].includes(m[0]));
-    const total = SITES[lg].reduce((n, g) => n + g[1].length, 0);
-    main.innerHTML = top + `<h1 class="h1">Web luyện đề · ${esc(LNAME[lg][0])}</h1>
-      <p class="lead">${esc(LNAME[lg][1])} — ${total} trang làm đề, luyện nghe và học từ. Bấm là mở tab mới; trang nào chưa thử có nhãn đỏ.</p>
+    const all = SITES[lg].flatMap(g => g[1]);
+    const find = id => { const m = MINE.find(x => x[0] === id); if (m) return { id, name: m[1], url: m[2] }; const x = all.find(y => y[0] === id); return x ? { id, name: x[0], url: x[1] } : null; };
+    const dow = new Date().getDay();
+    const tasks = (LPLAN[lg][dow] || []).map(([id, doo]) => Object.assign(find(id) || {}, { doo })).filter(t => t.url);
+    const isToday = id => S.last[id] && dstr(new Date(S.last[id])) === TODAY();
+    const done = tasks.filter(t => isToday(t.id)).length;
+    const tried = all.filter(x => S.last[x[0]]).length + mine.filter(m => S.last[m[0]]).length, tot = all.length + mine.length;
+    const ids = new Set([...all.map(x => x[0]), ...mine.map(m => m[0])]);
+    const wk = Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - 6 + k); const ds = dstr(d); return [...ids].some(i => S.last[i] && dstr(new Date(S.last[i])) === ds) || (k === 6 && false); });
+    const st = streak();
+    const ring = (v, t) => { const r = 26, c = 2 * Math.PI * r, f = t ? v / t : 0; return `<svg width="68" height="68" viewBox="0 0 68 68"><circle cx="34" cy="34" r="${r}" fill="none" stroke="rgba(0,0,0,.1)" stroke-width="7"/><circle cx="34" cy="34" r="${r}" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 34 34)"/><text x="34" y="39" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">${v}/${t}</text></svg>`; };
+    main.innerHTML = top + `
+      <div class="wl-hero wl-${N[3]}"><span class="wl-wm" aria-hidden="true">${esc(N[2])}</span>
+        <div class="wl-hl"><div class="wl-kick">Web luyện đề · ${esc(N[1])}</div><h1 class="wl-h1">${esc(N[0])}</h1>
+          <p class="wl-q"><span lang="${lg === 'en' ? 'en' : lg === 'zh' ? 'zh' : 'ko'}">${esc(N[4])}</span><small>${esc(N[5])}</small></p></div>
+        <div class="wl-stats">
+          <div class="wl-st"><b>${st}<i>🔥</i></b><span>ngày liên tục</span><div class="wl-wk">${wk.map(o => `<i class="${o ? 'on' : ''}"></i>`).join('')}</div></div>
+          <div class="wl-st ring">${ring(done, tasks.length)}<span>nhiệm vụ hôm nay</span></div>
+          <div class="wl-st"><b>${tried}<i>/${tot}</i></b><span>trang đã thử</span><em style="--p:${tot ? Math.round(tried / tot * 100) : 0}%"></em></div>
+        </div>
+      </div>
+      <div class="wb-top">
+        <div class="wb-today"><h3>Nhiệm vụ hôm nay · ${DOW[dow]} ${done === tasks.length && tasks.length ? '· xong hết 🎉' : ''}</h3>
+          ${tasks.map(t => link(t.id, t.url, 'wb-task ' + (isToday(t.id) ? 'done' : ''), `<span class="ck">${isToday(t.id) ? '✓' : ''}</span><span class="tx"><b>${esc(t.name)}</b> — ${esc(t.doo)}</span><span class="wl-go">mở ↗</span>`)).join('') || '<p class="lp-muted">Hôm nay nghỉ — mở bất kỳ trang nào bên dưới cũng được tính.</p>'}
+        </div>
+      </div>
       ${mine.length ? `<div class="wb-h"><h2>★ Của tôi · đã đăng ký</h2></div><div class="wb-mine" style="grid-template-columns:repeat(${Math.max(mine.length, 3)},1fr)">${mine.map(m => { const cold = !S.last[m[0]] || Date.now() - S.last[m[0]] > 3 * 864e5;
         return link(m[0], m[2], `wb-big ${m[5]} ${cold ? 'cold' : ''}`, `<span class="go">Mở ↗</span><span class="lg">${esc(m[3])}</span><span class="nm">${esc(m[1])}</span><span class="do">${esc(m[4])}</span><span class="ag">${ago(S.last[m[0]])}</span>`); }).join('')}</div>` : ''}
-      ${SITES[lg].map(([h, list]) => `<div class="wb-h"><h2>${h}</h2><span class="lp-muted" style="font-size:13px">${list.length} trang</span></div><div class="wb-grid">${list.map(item).join('')}</div>`).join('')}
-      <p class="lp-muted" style="margin-top:6px;font-size:13px">Xem cả 3 thứ tiếng + nhiệm vụ hôm nay ở <a href="#/web">🚀 Bệ phóng</a>.</p>`;
+      ${SITES[lg].map(([h, list], gi) => `<div class="wb-h"><h2>${h}</h2><span class="wl-cnt">${list.filter(x => S.last[x[0]]).length}/${list.length} đã thử</span></div><div class="wb-grid wl-g${gi}">${list.map(item).join('')}</div>`).join('')}
+      ${lg === 'en' ? `<div class="wb-h"><h2>⚒ Cho công việc</h2><span class="wl-cnt">tiếng Anh chuyên ngành &amp; công cụ</span></div>
+      <div class="wb-grid wb-work">${WORK.map(w => link(w[0], w[2], 'wb-it', `<span class="ic">${esc(w[3])}</span><span><b>${esc(w[1])}</b><small>${esc(w[4])}</small></span>`)).join('')}</div>` : ''}
+      <p class="lp-muted" style="margin-top:10px;font-size:13px">Gộp cả 3 thứ tiếng ở <a href="#/web">🚀 Bệ phóng</a>.</p>`;
     $$('a[data-id]', main).forEach(a => a.addEventListener('click', () => { hit(a.dataset.id); if (!a.getAttribute('href').startsWith('#')) setTimeout(() => viewLang(main, lg), 300); }));
     $$('#nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === 'web-' + lg));
   }
@@ -433,8 +493,7 @@
         return link(m[0], m[2], `wb-big ${m[5]} ${cold ? 'cold' : ''}`, `<span class="go">Mở ↗</span><span class="lg">${esc(m[3])}</span><span class="nm">${esc(m[1])}</span><span class="do">${esc(m[4])}</span><span class="ag">${ago(S.last[m[0]])}</span>`); }).join('')}</div>
       <div class="wb-h"><h2>Làm đề · luyện đề · học từ</h2><div class="tabs" style="margin:0">${[['en', 'English'], ['zh', '中文'], ['ko', '한국어']].map(t => `<button data-t="${t[0]}" class="${t[0] === tab ? 'on' : ''}">${t[1]}</button>`).join('')}</div></div>
       ${SITES[tab].map(([h, list]) => `<div class="wb-sec">${h}</div><div class="wb-grid">${list.map(item).join('')}</div>`).join('')}
-      <div class="wb-h"><h2>⚒ Cho công việc</h2></div>
-      <div class="wb-grid wb-work">${WORK.map(w => link(w[0], w[2], 'wb-it', `<span class="ic">${esc(w[3])}</span><span><b>${esc(w[1])}</b><small>${esc(w[4])}</small></span>`)).join('')}</div>`;
+      `;
     $$('.tabs [data-t]', main).forEach(b => b.onclick = () => { tab = b.dataset.t; try { localStorage.setItem('web-tab', tab); } catch (e) {} view(main); });
     $$('a[data-id]', main).forEach(a => a.addEventListener('click', () => { hit(a.dataset.id); if (!a.getAttribute('href').startsWith('#')) setTimeout(() => view(main), 300); }));
     $$('#nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === 'web'));
