@@ -381,12 +381,35 @@
     const nav = $('#nav'); if (!nav || nav.querySelector('[data-r="web"]')) return;
     const a = document.createElement('a'); a.href = '#/web'; a.dataset.r = 'web'; a.innerHTML = '<span class="ic butter">🚀</span>Bệ phóng · web học &amp; luyện đề';
     nav.appendChild(a);
+    [['web-zh', '考', 'peach', 'Web luyện đề · 中文'], ['web-ko', '시', 'mint', 'Web luyện đề · 한국어'], ['web-en', 'S4', 'sky', 'Web luyện đề · English']].forEach(([r, ic, c, t]) => {
+      if (nav.querySelector(`[data-r="${r}"]`)) return;
+      const b = document.createElement('a'); b.href = '#/' + r; b.dataset.r = r; b.innerHTML = `<span class="ic ${c}">${ic}</span>${t}`; nav.appendChild(b);
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addNav); else addNav();
   setTimeout(addNav, 400);
 
   let tab = (() => { try { return localStorage.getItem('web-tab') || 'en'; } catch (e) { return 'en'; } })();
-  window.HOC_VIEWS = Object.assign(window.HOC_VIEWS || {}, { web: main => view(main) });
+  window.HOC_VIEWS = Object.assign(window.HOC_VIEWS || {}, { web: main => view(main), 'web-en': main => viewLang(main, 'en'), 'web-zh': main => viewLang(main, 'zh'), 'web-ko': main => viewLang(main, 'ko') });
+
+  /* trang riêng cho từng ngôn ngữ — nằm đúng trong nhóm Tiếng Trung / Hàn / Anh của thanh trái */
+  const LMINE = { en: ['prep', 'quizlet', 'parroto'], zh: ['lop'], ko: [] };
+  const LNAME = { en: ['English', 'Tiếng Anh · IELTS / TOEIC'], zh: ['中文', 'Tiếng Trung · HSK'], ko: ['한국어', 'Tiếng Hàn · TOPIK'] };
+  function viewLang(main, lg){
+    const top = typeof window.topHTML === 'function' ? window.topHTML() : '';
+    const link = (id, url, cls, inner) => `<a class="${cls}" data-id="${esc(id)}" href="${esc(url)}" ${url.startsWith('#') ? '' : 'target="_blank" rel="noopener noreferrer"'}>${inner}</a>`;
+    const item = it => link(it[0], it[1], 'wb-it', `<span class="ic">${esc(it[2])}</span><span><b>${esc(it[0])}</b><small>${esc(it[3])}</small></span>${S.last[it[0]] ? '' : '<span class="new">chưa thử</span>'}`);
+    const mine = MINE.filter(m => LMINE[lg].includes(m[0]));
+    const total = SITES[lg].reduce((n, g) => n + g[1].length, 0);
+    main.innerHTML = top + `<h1 class="h1">Web luyện đề · ${esc(LNAME[lg][0])}</h1>
+      <p class="lead">${esc(LNAME[lg][1])} — ${total} trang làm đề, luyện nghe và học từ. Bấm là mở tab mới; trang nào chưa thử có nhãn đỏ.</p>
+      ${mine.length ? `<div class="wb-h"><h2>★ Của tôi · đã đăng ký</h2></div><div class="wb-mine" style="grid-template-columns:repeat(${Math.max(mine.length, 3)},1fr)">${mine.map(m => { const cold = !S.last[m[0]] || Date.now() - S.last[m[0]] > 3 * 864e5;
+        return link(m[0], m[2], `wb-big ${m[5]} ${cold ? 'cold' : ''}`, `<span class="go">Mở ↗</span><span class="lg">${esc(m[3])}</span><span class="nm">${esc(m[1])}</span><span class="do">${esc(m[4])}</span><span class="ag">${ago(S.last[m[0]])}</span>`); }).join('')}</div>` : ''}
+      ${SITES[lg].map(([h, list]) => `<div class="wb-h"><h2>${h}</h2><span class="lp-muted" style="font-size:13px">${list.length} trang</span></div><div class="wb-grid">${list.map(item).join('')}</div>`).join('')}
+      <p class="lp-muted" style="margin-top:6px;font-size:13px">Xem cả 3 thứ tiếng + nhiệm vụ hôm nay ở <a href="#/web">🚀 Bệ phóng</a>.</p>`;
+    $$('a[data-id]', main).forEach(a => a.addEventListener('click', () => { hit(a.dataset.id); if (!a.getAttribute('href').startsWith('#')) setTimeout(() => viewLang(main, lg), 300); }));
+    $$('#nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === 'web-' + lg));
+  }
 
   function view(main){
     const top = typeof window.topHTML === 'function' ? window.topHTML() : '';
