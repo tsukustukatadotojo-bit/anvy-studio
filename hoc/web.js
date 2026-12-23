@@ -412,6 +412,7 @@
   .pt-sk{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;background:var(--panel)}
   .pt-sk.sky{background:var(--sky)}.pt-sk.mint{background:var(--mint)}.pt-sk.butter{background:var(--butter)}.pt-sk.peach{background:var(--peach)}.pt-sk.lilac{background:var(--lilac)}
   .pt-ck{font:inherit;font-size:12px;font-weight:800;border:0;border-radius:99px;padding:5px 11px;background:var(--ink);color:#fff;cursor:pointer;white-space:nowrap}.pt-c.dn .pt-ck{background:var(--mint-ink)}
+  .pt-ob{font-size:12px;font-weight:800;border-radius:99px;padding:5px 10px;background:var(--butter);color:var(--ink);text-decoration:none;margin-left:auto;white-space:nowrap}
   .pt-ft{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
   .pt-open{font-weight:800;font-size:13.5px;color:#fff;background:#2f6bff;border-radius:99px;padding:8px 16px;text-decoration:none}
   .pt-tg{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line-2);background:var(--card);border-radius:99px;padding:7px 14px;cursor:pointer}
@@ -514,7 +515,7 @@
     const card = (r, big) => { const dn = !!PTS.done[r[0]], td = r[1] === t;
       return `<div class="pt-c ${dn ? 'dn' : ''} ${td ? 'td' : ''} ${big ? 'big' : ''}"><div class="pt-ch"><b>Buổi ${r[0]}</b><span class="pt-d">${td ? 'Hôm nay' : fmtD(r[1])}</span></div>
         <ul>${r[2].map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        <div class="pt-cf"><span class="pt-sk ${SKC[r[3]] || ''}">${esc(r[3])}</span><button class="pt-ck" data-pt="${r[0]}" title="Đánh dấu đã học">${dn ? '✓ Đã học' : 'Tick xong'}</button></div></div>`; };
+        <div class="pt-cf"><span class="pt-sk ${SKC[r[3]] || ''}">${esc(r[3])}</span>${lg === 'zh' && window.PREP_HSK_BAI ? `<a class="pt-ob" href="#/hsk-prep/${r[0]}/bai">Ôn bài</a>` : ''}<button class="pt-ck" data-pt="${r[0]}" title="Đánh dấu đã học">${dn ? '✓ Đã học' : 'Tick xong'}</button></div></div>`; };
     const up = nxt ? R.filter(r => r[0] > nxt[0]).slice(0, 4) : [];
     const months = {}; R.forEach(r => { const k = r[1].slice(0, 7); (months[k] = months[k] || []).push(r); });
     return `<div class="wb-h"><h2>🎯 Lộ trình Prep · ${esc(PT.course)}</h2><span class="wl-cnt">${nd}/${tot} buổi${late ? ` · <b style="color:#b4232c">trễ ${late} buổi</b>` : ''}</span></div>
@@ -522,6 +523,7 @@
         <div class="pt-bar"><i style="width:${Math.round(nd / tot * 100)}%"></i></div>
         <div class="pt-row">${nxt ? card(nxt, true) : '<div class="pt-c big dn"><b>Xong cả lộ trình 🎉</b></div>'}${up.map(r => card(r)).join('')}</div>
         <div class="pt-ft"><a class="pt-open" data-id="prep" href="https://app.prepedu.com/vi/learning-dashboard" target="_blank" rel="noopener noreferrer">Vào học trên Prep ↗</a>
+          ${lg === 'zh' && window.PREP_HSK_BAI ? '<a class="pt-tg" style="text-decoration:none;color:var(--ink)" href="#/hsk-prep">📘 Bài ôn 13 buổi</a>' : ''}
           <button id="pt-all" class="pt-tg">${PTS.open ? 'Thu gọn' : `Xem cả ${tot} buổi`}</button>
           <span class="pt-note">Lịch lấy từ Prep ngày ${fmtD(PT.synced)} · cúp ${PT.cups[0]}/${PT.cups[1]} · units ${PT.units[0]}/${PT.units[1]}</span></div>
         ${PTS.open ? Object.entries(months).map(([k, rs]) => `<div class="wb-sec">Tháng ${+k.slice(5)}/${k.slice(0, 4)}</div><div class="pt-all">${rs.map(r => `<label class="pt-li ${PTS.done[r[0]] ? 'dn' : ''} ${r[1] === t ? 'td' : ''}"><button class="pt-b" data-pt="${r[0]}">${PTS.done[r[0]] ? '✓' : ''}</button><b>${r[0]}</b><span class="pt-d">${fmtD(r[1])}</span><span class="pt-t">${esc(r[2].join(' · '))}</span><span class="pt-sk ${SKC[r[3]] || ''}">${esc(r[3])}</span></label>`).join('')}</div>`).join('') : ''}

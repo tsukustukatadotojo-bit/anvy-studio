@@ -327,7 +327,7 @@
   // "Sổ tay & lỗi sai" nằm trong Sổ lỗi trung tâm (trang cũ vẫn giữ nguyên, chỉ không đứng riêng ở thanh trái).
   const NAV_GROUPS = [
     ['Hằng ngày · cả 3 thứ tiếng', ['home', 'ngay', 'luyen', 'on']],
-    ['中 Tiếng Trung', ['lop', 'tv-zh', 'web-zh', 'nhap-mon', 'chu', 'cau', 'noi', 'video']],
+    ['中 Tiếng Trung', ['lop', 'hsk-prep', 'tv-zh', 'web-zh', 'nhap-mon', 'chu', 'cau', 'noi', 'video']],
     ['한 Tiếng Hàn', ['han', 'web-ko']],
     ['EN Tiếng Anh', ['toeic', 'tv-en', 'web-en']],
     ['Cả 3 thứ tiếng · thi, lỗi sai, tra từ', ['phong-thi', 'so-loi', 'tra']],
