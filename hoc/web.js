@@ -459,7 +459,7 @@
     const find = id => { const m = MINE.find(x => x[0] === id); if (m) return { id, name: m[1], url: m[2] }; const x = all.find(y => y[0] === id); return x ? { id, name: x[0], url: x[1] } : null; };
     const dow = new Date().getDay();
     let plan = (LPLAN[lg][dow] || []).slice();
-    const PT = window.PREP_TOEIC, ptToday = lg === 'en' && PT ? PT.rows.find(r => r[1] === TODAY()) : null;
+    const PT = PREPS[lg] && PREPS[lg].PT(), ptToday = PT ? PT.rows.find(r => r[1] === TODAY()) : null;
     if (ptToday){ plan = plan.filter(p => p[0] !== 'prep'); plan.unshift(['prep', `Buổi ${ptToday[0]} · ${ptToday[2][0]}`]); }
     const tasks = plan.map(([id, doo]) => Object.assign(find(id) || {}, { doo })).filter(t => t.url);
     const isToday = id => S.last[id] && dstr(new Date(S.last[id])) === TODAY();
@@ -484,7 +484,7 @@
           ${tasks.map(t => link(t.id, t.url, 'wb-task ' + (isToday(t.id) ? 'done' : ''), `<span class="ck">${isToday(t.id) ? '✓' : ''}</span><span class="tx"><b>${esc(t.name)}</b> — ${esc(t.doo)}</span><span class="wl-go">mở ↗</span>`)).join('') || '<p class="lp-muted">Hôm nay nghỉ — mở bất kỳ trang nào bên dưới cũng được tính.</p>'}
         </div>
       </div>
-      ${lg === 'en' ? prepBlock() : ''}
+      ${PREPS[lg] ? prepBlock(lg) : ''}
       ${mine.length ? `<div class="wb-h"><h2>★ Của tôi · đã đăng ký</h2></div><div class="wb-mine" style="grid-template-columns:repeat(${Math.max(mine.length, 3)},1fr)">${mine.map(m => { const cold = !S.last[m[0]] || Date.now() - S.last[m[0]] > 3 * 864e5;
         return link(m[0], m[2], `wb-big ${m[5]} ${cold ? 'cold' : ''}`, `<span class="go">Mở ↗</span><span class="lg">${esc(m[3])}</span><span class="nm">${esc(m[1])}</span><span class="do">${esc(m[4])}</span><span class="ag">${ago(S.last[m[0]])}</span>`); }).join('')}</div>` : ''}
       ${SITES[lg].map(([h, list], gi) => `<div class="wb-h"><h2>${h}</h2><span class="wl-cnt">${list.filter(x => S.last[x[0]]).length}/${list.length} đã thử</span></div><div class="wb-grid wl-g${gi}">${list.map(item).join('')}</div>`).join('')}
@@ -493,18 +493,21 @@
       `;
     $$('a[data-id]', main).forEach(a => a.addEventListener('click', () => { hit(a.dataset.id); if (!a.getAttribute('href').startsWith('#')) setTimeout(() => viewLang(main, lg), 300); }));
     $$('#nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === 'web-' + lg));
-    $$('[data-pt]', main).forEach(b => b.addEventListener('click', e => { e.preventDefault(); const n = b.dataset.pt; PTS.done[n] = !PTS.done[n]; ptSave(); viewLang(main, lg); }));
-    const tg = $('#pt-all', main); if (tg) tg.addEventListener('click', () => { PTS.open = !PTS.open; ptSave(); viewLang(main, lg); });
+    $$('[data-pt]', main).forEach(b => b.addEventListener('click', e => { e.preventDefault(); const n = b.dataset.pt, P = pts(lg); P.done[n] = !P.done[n]; ptSave(lg); viewLang(main, lg); }));
+    const tg = $('#pt-all', main); if (tg) tg.addEventListener('click', () => { const P = pts(lg); P.open = !P.open; ptSave(lg); viewLang(main, lg); });
   }
 
   /* ---- Lộ trình Prep TOEIC: lịch 52 buổi, tự tick khi học xong ---- */
-  const PTS = (() => { let o; try { o = JSON.parse(localStorage.getItem('prep-toeic-v1')); } catch (e) {} o = o || { done: {}, open: false };
-    const PT = window.PREP_TOEIC; if (PT && !o.seeded){ Object.entries(PT.prepDone || {}).forEach(([n, v]) => { if (v >= 6) o.done[n] = true; }); o.seeded = 1; } return o; })();
-  function ptSave(){ try { localStorage.setItem('prep-toeic-v1', JSON.stringify(PTS)); } catch (e) {} }
-  const SKC = { Listening: 'sky', Reading: 'mint', Vocabulary: 'butter', Speaking: 'peach', Writing: 'lilac' };
+  /* ---- và Lộ trình Prep HSK (chặng HSK 1) trên trang 中文 ---- */
+  const PREPS = { en: { PT: () => window.PREP_TOEIC, key: 'prep-toeic-v1' }, zh: { PT: () => window.PREP_HSK, key: 'prep-hsk-v1' } };
+  const PTST = {};
+  function pts(lg){ if (PTST[lg]) return PTST[lg]; let o; try { o = JSON.parse(localStorage.getItem(PREPS[lg].key)); } catch (e) {} o = o || { done: {}, open: false };
+    const PT = PREPS[lg].PT(); if (PT && !o.seeded){ Object.entries(PT.prepDone || {}).forEach(([n, v]) => { if (v >= 6) o.done[n] = true; }); o.seeded = 1; } return (PTST[lg] = o); }
+  function ptSave(lg){ try { localStorage.setItem(PREPS[lg].key, JSON.stringify(pts(lg))); } catch (e) {} }
+  const SKC = { Listening: 'sky', Reading: 'mint', Vocabulary: 'butter', Speaking: 'peach', Writing: 'lilac', Pronunciation: 'peach', Grammar: 'sky' };
   const fmtD = d => { const x = new Date(d + 'T00:00:00'); return `${DOW[x.getDay()].replace('Chủ nhật', 'CN')}, ${x.getDate()}/${x.getMonth() + 1}`; };
-  function prepBlock(){
-    const PT = window.PREP_TOEIC; if (!PT) return '';
+  function prepBlock(lg){
+    const PT = PREPS[lg].PT(); if (!PT) return ''; const PTS = pts(lg);
     const R = PT.rows, tot = R.length, nd = R.filter(r => PTS.done[r[0]]).length, t = TODAY();
     const nxt = R.find(r => !PTS.done[r[0]]);
     const late = R.filter(r => !PTS.done[r[0]] && r[1] < t).length;
