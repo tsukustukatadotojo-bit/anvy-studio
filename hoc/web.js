@@ -19,6 +19,7 @@
     ['quizlet', 'Quizlet · IELTS', 'https://quizlet.com/user/HaVy1208/sets', 'Q', 'Lướt 1 bộ thẻ IELTS (15 phút)', 'lilac'],
     ['parroto', 'Parroto · từ vựng', 'https://parroto.app/vocabulary', 'Pa', 'Ôn từ + nghe chép 1 đoạn', 'mint'],
     ['lop', 'Lớp C&E · tiếng Trung', '#/lop', '班', 'Học lại buổi vừa học trên lớp', 'peach'],
+    ['duo', 'Duolingo · tiếng Trung', 'https://vi.duolingo.com/learn', '🦉', 'Giữ chuỗi 🔥 · 1 bài mỗi ngày', 'mint'],
   ];
   const WORK = [
     ['sprint', 'Sprint Zero', 'https://sprint-zero-opal.vercel.app/#/level/w1-l01/from-home', 'SZ', 'Học kiến thức mới cho công việc'],
@@ -445,7 +446,9 @@
     zh: { 1: [['lop', 'Học lại buổi vừa học trên lớp'], ['HSK Online', 'Làm 10 câu đúng trình độ']], 2: [['Baolingo', 'Nghe chép 10 phút'], ['Hanzii · Trung–Việt', 'Tra & lưu 5 từ mới']], 3: [['lop', 'Học lại buổi vừa học'], ['Mandarin Bean', 'Đọc 1 bài ngắn']], 4: [['Baolingo', 'Nghe chép 10 phút'], ['Chinese Grammar Wiki', '1 điểm ngữ pháp của bài']], 5: [['lop', 'Học lại buổi vừa học'], ['StudyCLI · thi thử HSK 3.0', '1 phần đề thi thử']], 6: [['Mock Tangce · thi thử chính thức', 'Làm 1 đề có bấm giờ']], 0: [['Hanzi Yuan · 汉字源', 'Xem nguồn gốc 3 chữ vừa học']] },
     ko: { 1: [['How to Study Korean', 'Đọc 1 bài']], 2: [['Talk To Me In Korean', '1 bài nghe ngắn']], 3: [['How to Study Korean', 'Đọc 1 bài']], 4: [['Nuri-Sejong (King Sejong)', '1 bài trên lớp online']], 5: [['한국어기초사전 · Hàn–Việt', 'Tra & lưu 5 từ']], 6: [['TOPIK Guide', 'Làm 1 phần đề TOPIK']], 0: [['Talk To Me In Korean', 'Nghe thư giãn 1 bài']] },
   };
-  const LMINE = { en: ['prep', 'quizlet', 'parroto'], zh: ['lop'], ko: [] };
+  /* Duolingo: nhiệm vụ giữ chuỗi mỗi ngày trên trang 中文 */
+  Object.values(LPLAN.zh).forEach(a => { if (!a.some(t => t[0] === 'duo')) a.unshift(['duo', 'Giữ chuỗi 🔥 · làm 1 bài Duolingo']); });
+  const LMINE = { en: ['prep', 'quizlet', 'parroto'], zh: ['duo', 'prep', 'lop'], ko: [] };
   const LNAME = { en: ['English', 'Tiếng Anh · IELTS / TOEIC', 'A', 'sky', 'Little by little, a little becomes a lot.', 'Từng chút một, ít sẽ thành nhiều.'],
     zh: ['中文', 'Tiếng Trung · HSK', '学', 'peach', '学而时习之，不亦说乎', 'Học rồi thường xuyên ôn lại, chẳng phải vui sao? — Luận Ngữ'],
     ko: ['한국어', 'Tiếng Hàn · TOPIK', '한', 'mint', '천 리 길도 한 걸음부터', 'Đường nghìn dặm cũng bắt đầu từ một bước chân.'] };
