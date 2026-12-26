@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-26",
  "zh": {
   "lastLesson": 9,
   "note": "Bài 1–9 đã soạn (tuần 21/12: B8, B9, ôn B8–9, đề cuối tuần). Tuần sau: Bài 10 trở đi theo lo-trinh. Bài đọc mở rộng 10–12 câu. Ghi chú âm Hán-Việt: data.js ghi 上 \"thướng\" (thường đọc \"thượng\"), 只 \"chỉ\" (lượng từ 只 = phồn thể 隻 \"chích\") — bài tuần 21/12 đã ghi đúng, data.js chưa sửa (ngoài phạm vi hoc/tuan/).",
@@ -421,5 +421,6 @@
    "2027-06-30": null,
    "2027-09-30": null
   }
- }
+ },
+ "shift": "26/12/2026: lộ trình bắt đầu lại từ 22/12/2026. Bài soạn cũ giữ nguyên nội dung, chỉ dời ngày: tuần 30/11→21/12 (ngày 3–4/12 → 25–26/12), 7/12→28/12 (11/12 → Thứ 7 2/1), 14/12→4/1, 21/12→11/1 (+21 ngày). Lộ trình 2027 (Bài 8 trở đi) từ 9/1/2027. Tuần cần soạn tiếp: 18/1/2027 (Bài 10 trở đi)."
 }

@@ -9,7 +9,9 @@ new Function('window', fs.readFileSync(path.join(ROOT, 'ko.js'), 'utf8'))(win);
 const D = win.HOC_DATA, KD = win.KO_DATA;
 
 /* ---------- mốc thời gian ---------- */
-const FROM = '2026-12-21', TO = '2027-12-31';
+// Ngày bắt đầu học tập trung: 22/12/2026. Giai đoạn nhập môn (bài soạn 30/11–18/12 cũ: ngữ âm, HSK1 bài 1–7, Hangul)
+// được giữ nguyên nội dung, xếp lại lần lượt từ 22/12 (Thứ 2–Thứ 7, bỏ CN & ngày nghỉ); lộ trình 2027 nối ngay sau.
+const START = '2026-12-22', PRE_FROM = '2026-11-30', PRE_TO = '2026-12-18', TO = '2027-12-31';
 const E2 = '2027-03-22';          // tiếng Anh chuyển sang luyện đề TOEIC
 const TOEIC_EXAM = '2027-06-27';  // thi TOEIC thật (cuối tuần 26–27/6, chọn ngày cụ thể khi đăng ký)
 const H2 = '2027-07-05';          // nửa cuối năm: dồn giờ cho tiếng Hàn
@@ -21,6 +23,14 @@ for (let d = new Date('2027-02-04T00:00:00Z'); d <= new Date('2027-02-13T00:00:0
 
 const WD = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const iso = d => d.toISOString().slice(0, 10);
+
+/* ---------- giai đoạn nhập môn: dời nguyên các buổi cũ sang từ 22/12 ---------- */
+const PRE_SRC = D.days.filter(x => x.d >= PRE_FROM && x.d <= PRE_TO && !x.off);
+const preDays = [], MOVED = {};
+let cur = new Date(START + 'T00:00:00Z');
+const nextStudy = () => { for (;;) { const ds = iso(cur), w = cur.getUTCDay(); cur.setUTCDate(cur.getUTCDate() + 1); if (w === 0) continue; if (OFF[ds]) { preDays.push({ d: ds, wd: WD[w], off: OFF[ds] }); continue; } return [ds, w]; } };
+PRE_SRC.forEach(x => { const [ds, w] = nextStudy(); MOVED[x.d] = ds; preDays.push(Object.assign(JSON.parse(JSON.stringify(x)), { d: ds, wd: WD[w], was: x.d })); });
+const FROM = iso(cur);   // lộ trình 2027 bắt đầu ngay sau giai đoạn nhập môn
 
 /* ---------- tiếng Trung ---------- */
 const oldNew = {}; D.days.forEach(x => { if (x.zh && x.zh.kind === 'new') oldNew[x.zh.t.slice(0, 4) + ':' + x.zh.l] = x.zh; });
@@ -108,12 +118,13 @@ function enBlock(kind, ds, min){
 }
 
 /* ---------- dựng từng ngày ---------- */
-const days = []; let wk = 0;
+const days = preDays.slice(); let wk = 0;
 for (let d = new Date(FROM + 'T00:00:00Z'); iso(d) <= TO; d.setUTCDate(d.getUTCDate() + 1)){
   const ds = iso(d), w = d.getUTCDay(); if (w === 0) continue;
   if (w === 1) wk++;
   if (OFF[ds]) { days.push({ d: ds, wd: WD[w], off: OFF[ds] }); continue; }
-  const h2 = ds >= H2; const x = { d: ds, wd: WD[w] }; let order = [];
+  // Thứ 2 trước kỳ HSK3 (5/7, 12/7): nếu tiếng Trung còn bài/đề chưa xếp thì giữ khung cũ (Trung 120′ bài mới + Hàn 60′)
+  const h2 = ds >= H2 && !(w === 1 && ds < ZH_EXAM && zq.length); const x = { d: ds, wd: WD[w] }; let order = [];
   const put = (l, v) => { x[l] = v; order.push(l); };
   if (!h2){
     if (w === 1) { put('zh', zhNew(ds, 120)); put('ko', koBlock(ds, 1)); }
@@ -150,7 +161,8 @@ if (zq.length) console.warn('CẢNH BÁO: còn ' + zq.length + ' buổi tiếng 
 const span = lv => { const ds = days.filter(x => x.ko && (x.ko.parts || []).some(([u]) => unitLv(u) === lv && u !== 56)); return ds.length ? [ds[0].d, ds[ds.length - 1].d] : null; };
 const tc4 = span('TC4'); const mock = tc4 ? days.filter(x => x.d > tc4[1] && x.d <= KO_EXAM) : [];
 const stg = (lv, t, sp, goal, pace) => sp ? { lv, t, from: sp[0], to: sp[1], goal, pace } : null;
-const koStages = [KD.stages[0],
+const hg = preDays.filter(x => x.ko && x.ko.lv === 'Hangul' && x.ko.s >= 0);
+const koStages = [Object.assign({}, KD.stages[0], hg.length ? { from: hg[0].d, to: hg[hg.length - 1].d } : {}),
   stg('SC1', 'Sơ cấp 1 · TOPIK I cấp 1', span('SC1'), '≈ 800 từ, 37 mẫu ngữ pháp; tự giới thiệu, mua sắm, hẹn gặp; đọc biển hiệu, tin nhắn ngắn', '7 giờ/tuần · mỗi bài 3 suất 60′'),
   stg('SC2', 'Sơ cấp 2 · TOPIK I cấp 2', span('SC2'), '≈ 1.500–2.000 từ; đọc đoạn 200–300 chữ; thi thử TOPIK I ≥ 140/200 (cấp 2)', '7 giờ/tuần · mỗi bài 4 suất 60′'),
   stg('TC3', 'Trung cấp 3 · TOPIK II cấp 3', span('TC3'), '≈ 3.000 từ; câu gián tiếp, bị động/sai khiến; viết câu 51–53; thi thử TOPIK II ≥ 120/300', '7 giờ/tuần, từ 5/7 lên 11 giờ/tuần · mỗi bài 8 suất'),
@@ -181,7 +193,7 @@ const milestones = [
 ].filter(m => m.d).sort((a, b) => a.d < b.d ? -1 : 1);
 
 const PLAN = {
-  from: FROM, built: new Date().toISOString().slice(0, 10),
+  from: START, plan2027: FROM, moved: MOVED, built: new Date().toISOString().slice(0, 10),
   schedule: { work: 'Thứ 2–Thứ 7, 7:00–17:30', study: '19:00–22:00 · Thứ 7 19:00–21:00', morning: '6:30–6:45 ôn thẻ 15 phút + vitamin', sunday: 'Chủ nhật nghỉ hẳn: giặt giũ, dọn dẹp, xem phim', sleep: 'Ngủ trước 23:00' },
   goals: [
     { l: 'ko', n: 'Tiếng Hàn', must: 'TOPIK II cấp 4 (≥ 150/300)', hope: 'Cấp 5 (≥ 190/300)', when: 'Kỳ PBT tháng 10/2027, dự phòng tháng 11' },
@@ -190,7 +202,8 @@ const PLAN = {
     { l: 'car', n: 'Lái xe', must: 'Bằng hạng B (ô tô đến 8 chỗ)', hope: '', when: 'Học từ tháng 7, sát hạch tháng 11–12/2027' }
   ],
   templates: [
-    { n: 'Tháng 12/2026 – 3/7/2027', rows: [['T2', 'Trung 120′ (bài mới) · Hàn 60′'], ['T3', 'Hàn 120′ · Anh 60′ (ngữ pháp → Part 5–6)'], ['T4', 'Trung 120′ (bài mới) · Hàn 60′'], ['T5', 'Hàn 120′ · Anh 60′ (từ vựng → Part 7)'], ['T6', 'Anh 60′ (nghe) · Trung 60′ (ôn) · Hàn 60′'], ['T7', '19:00–21:00: đề cuối tuần cả 3 thứ tiếng (từ 4/2027: cách tuần một đề TOEIC đầy đủ)'], ['CN', 'Nghỉ']], sum: 'Hàn 7 giờ · Trung 5 giờ · Anh 3 giờ mỗi tuần, chưa kể Thứ 7' },
+    { n: `${preDays[0].d.slice(8)}/${preDays[0].d.slice(5, 7)} – ${preDays[preDays.length - 1].d.slice(8)}/${preDays[preDays.length - 1].d.slice(5, 7)}: nhập môn`, rows: [['T2–T7', 'Trung 90′ (ngữ âm → HSK1 bài 1–7) · Anh 45′ (TOEIC Part 5–7) · Hàn 45′ (Hangul)'], ['CN', 'Nghỉ']], sum: 'Bài soạn giữ nguyên như cũ, chỉ dời ngày học' },
+    { n: `${FROM.slice(8)}/${FROM.slice(5, 7)}/${FROM.slice(0, 4)} – 3/7/2027`, rows: [['T2', 'Trung 120′ (bài mới) · Hàn 60′'], ['T3', 'Hàn 120′ · Anh 60′ (ngữ pháp → Part 5–6)'], ['T4', 'Trung 120′ (bài mới) · Hàn 60′'], ['T5', 'Hàn 120′ · Anh 60′ (từ vựng → Part 7)'], ['T6', 'Anh 60′ (nghe) · Trung 60′ (ôn) · Hàn 60′'], ['T7', '19:00–21:00: đề cuối tuần cả 3 thứ tiếng (từ 4/2027: cách tuần một đề TOEIC đầy đủ)'], ['CN', 'Nghỉ']], sum: 'Hàn 7 giờ · Trung 5 giờ · Anh 3 giờ mỗi tuần, chưa kể Thứ 7' },
     { n: '5/7 – 31/12/2027', rows: [['T2', 'Hàn 120′ · Trung 60′ (ôn)'], ['T3', 'Hàn 180′'], ['T4', 'Trung 120′ (bài mới) · Hàn 60′'], ['T5', 'Hàn 180′'], ['T6', 'Hàn 120′ · Anh 60′ (IELTS 6.5)'], ['T7', '19:00–21:00: cách tuần một đề TOPIK II có giờ (từ 8/2027)'], ['CN', 'Sáng học lái xe (từ 7/2027) · còn lại nghỉ']], sum: 'Hàn 11 giờ · Trung 3 giờ · Anh 1 giờ mỗi tuần, chưa kể Thứ 7' }
   ],
   rules: ['Không quyết định lại mỗi ngày: 19:00 là ngồi vào bàn', 'Ngày mệt chỉ làm phiên bản 20 phút (nút “Mệt — bản nhẹ”), không bỏ hẳn', 'Không bao giờ bỏ hai ngày liên tiếp', 'Điện thoại để xa trong giờ học; chia hiệp 50′ học, 10′ nghỉ', 'Ngủ trước 23:00 · Chủ nhật nghỉ trọn ngày', 'Trong giờ làm: nói ít nhất 3 câu tiếng Trung mới với đồng nghiệp; biên bản họp tiếng Anh là bài luyện viết'],
@@ -199,9 +212,10 @@ const PLAN = {
 };
 const out = `/* Lộ trình 2027 của Phòng học — sinh tự động bởi tools/build-lo-trinh.mjs (${PLAN.built}). Đừng sửa tay: sửa script rồi chạy lại. */
 window.HOC_PLAN=${JSON.stringify(PLAN)};
-(function(){var P=window.HOC_PLAN,D=window.HOC_DATA,K=window.KO_DATA;if(D&&D.days)D.days=D.days.filter(function(x){return x.d<P.from;}).concat(P.days);if(K)K.stages=P.koStages;})();
+(function(){var P=window.HOC_PLAN,D=window.HOC_DATA,K=window.KO_DATA;if(D&&D.days)D.days=P.days;if(K)K.stages=P.koStages;})();
 `;
 fs.writeFileSync(path.join(ROOT, 'lo-trinh.js'), out);
+console.log('Nhập môn dời:', JSON.stringify(MOVED), '→ lộ trình 2027 từ', FROM);
 console.log(`lo-trinh.js: ${days.length} ngày (${days.filter(x => x.off).length} nghỉ), tiếng Hàn ${KQ_TOTAL} suất, còn dư ${kq.length}`);
 console.log('Giai đoạn tiếng Hàn:', koStages.map(s => `${s.lv} ${s.from}→${s.to}`).join(' | '));
 console.log('Mốc:\n' + milestones.map(m => `  ${m.d} [${m.k}] ${m.t}`).join('\n'));

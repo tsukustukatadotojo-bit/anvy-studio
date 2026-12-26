@@ -4,7 +4,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const win = {};
 new Function('window', fs.readFileSync(path.join(here, '..', 'data.js'), 'utf8'))(win);
 new Function('window', fs.readFileSync(path.join(here, '..', 'ko.js'), 'utf8'))(win);
-// lộ trình 2027 (Thứ 2–Thứ 7) ghi đè các ngày từ 21/12/2026 — xem tools/build-lo-trinh.mjs
+// lộ trình (Thứ 2–Thứ 7) bắt đầu 22/12/2026: nhập môn 22/12–8/1 (bài cũ 30/11–18/12 dời ngày) + lộ trình 2027 từ 9/1 — xem tools/build-lo-trinh.mjs
 if (fs.existsSync(path.join(here, '..', 'lo-trinh.js'))) new Function('window', fs.readFileSync(path.join(here, '..', 'lo-trinh.js'), 'utf8'))(win);
 export const D = win.HOC_DATA, KD = win.KO_DATA, PLAN = win.HOC_PLAN || null, ROOT = path.join(here, '..');
 export const EXTRA = new Set('一二三四五六七八九十两零了李文中北京王小语大兴'.split(''));
